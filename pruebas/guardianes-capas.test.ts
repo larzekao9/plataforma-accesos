@@ -51,10 +51,11 @@ describe("capas de gestion/src", () => {
     }
   });
 
-  test("el navegador no recibe código de servidor: los componentes solo importan react y su propia carpeta", () => {
+  test("el navegador no recibe código de servidor: los componentes solo importan react, íconos, next y su propia carpeta", () => {
     for (const f of todos.filter((x) => capa(x) === "componentes" || x.endsWith("page.tsx"))) {
       for (const m of importsDe(readFileSync(f, "utf8"))) {
-        const ok = m === "react" || m === "next" || m.startsWith("next/") || m.endsWith("componentes/api") || m.endsWith("componentes/panel") || m.startsWith("./") || m.endsWith(".css");
+        const propio = m.startsWith(".") && capa(resolve(dirname(f), m)) === "componentes";
+        const ok = m === "react" || m === "lucide-react" || m === "next" || m.startsWith("next/") || m.endsWith(".css") || propio;
         expect(ok, `${relative(SRC, f)} importa "${m}"`).toBe(true);
       }
     }

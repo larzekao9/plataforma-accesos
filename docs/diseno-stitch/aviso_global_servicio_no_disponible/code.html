@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "surface-dim": "#d8dadc", "outline-variant": "#c3c6d7", "on-primary-fixed": "#00174b", "status-destructive-text": "#b91c1c", "on-surface-variant": "#434655", "secondary-fixed": "#dae2fd", "status-pending-text": "#b45309", "primary": "#004ac6", "on-primary": "#ffffff", "on-secondary-container": "#5c647a", "surface-container": "#eceef0", "background": "#f7f9fb", "on-secondary-fixed": "#131b2e", "surface-container-low": "#f2f4f6", "on-tertiary-fixed": "#0b1c30", "text-main": "#0f172a", "surface-container-high": "#e6e8ea", "status-destructive": "#dc2626", "status-pending-subtle": "#fef3c7", "text-muted": "#64748b", "on-tertiary": "#ffffff", "primary-container": "#2563eb", "tertiary-fixed": "#d3e4fe", "whatsapp-brand": "#25d366", "status-active-subtle": "#dcfce7", "tertiary": "#46566c", "status-active-text": "#15803d", "surface-container-lowest": "#ffffff", "on-tertiary-fixed-variant": "#38485d", "surface": "#f7f9fb", "surface-border": "#e2e8f0", "inverse-on-surface": "#eff1f3", "inverse-primary": "#b4c5ff", "on-primary-fixed-variant": "#003ea8", "secondary-container": "#dae2fd", "secondary-fixed-dim": "#bec6e0", "tertiary-container": "#5e6e85", "secondary": "#565e74", "surface-container-highest": "#e0e3e5", "surface-bright": "#f7f9fb", "on-error-container": "#93000a", "status-active": "#16a34a", "surface-variant": "#e0e3e5", "on-error": "#ffffff", "outline": "#737686", "primary-fixed-dim": "#b4c5ff", "on-secondary": "#ffffff", "inverse-surface": "#2d3133", "on-tertiary-container": "#e9f0ff", "on-secondary-fixed-variant": "#3f465c", "on-background": "#191c1e", "code-surface": "#f1f5f9", "error": "#ba1a1a", "status-pending": "#d97706", "on-primary-container": "#eeefff", "tertiary-fixed-dim": "#b7c8e1", "surface-tint": "#0053db", "status-destructive-subtle": "#fee2e2", "error-container": "#ffdad6", "surface-card": "#ffffff", "primary-fixed": "#dbe1ff", "on-surface": "#191c1e" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin": "1rem", "gutter-desktop": "1.5rem", "gutter": "1rem", "space-md": "1rem", "space-xl": "2rem", "margin-desktop": "2rem", "space-sm": "0.5rem", "space-lg": "1.5rem", "space-xs": "0.25rem" }, fontFamily: { "code-inline": ["JetBrains Mono"], "body-md": ["Inter"], "body-lg": ["Inter"], "display-lg": ["Inter"], "headline-sm": ["Inter"], "label-md": ["Inter"], "body-sm": ["Inter"], "headline-md": ["Inter"], "code-display": ["JetBrains Mono"], "label-sm": ["Inter"] }, fontSize: { "code-inline": ["13px", { "lineHeight": "18px", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "code-display": ["28px", { "lineHeight": "34px", "letterSpacing": "0.2em", "fontWeight": "700" }], "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;font-family:'Inter',sans-serif;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter flex items-center justify-between"><div class="flex flex-col min-w-0 pr-space-sm"><span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Gestión de Accesos</span><h1 class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">Mis Productos</h1></div><div class="flex items-center gap-space-xs"><button aria-label="Cerrar sesión" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-on-surface-variant hover:text-status-destructive transition-colors"><span class="material-symbols-outlined text-[20px]">logout</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full px-margin pb-space-xl">
+<!-- Banner de Error Global / Service Unavailable -->
+<section aria-live="assertive" class="w-full bg-[#fef2f2] rounded-xl p-space-md shadow-sm mb-space-lg transition-all duration-300" role="alert">
+<div class="flex items-start gap-space-sm">
+<div class="shrink-0 w-10 h-10 rounded-lg bg-[#fee2e2] flex items-center justify-center text-[#991b1b]">
+<!-- SVG Nube Desconectada / Servidor con Alerta -->
+<svg class="w-6 h-6 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+<path d="m2 2 20 20"></path>
+<path d="M12 16v.01"></path>
+<path d="M12 12v1"></path>
+</svg>
+</div>
+<div class="flex flex-col flex-1 min-w-0 pt-0.5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<h2 class="font-headline-sm text-headline-sm text-[#991b1b] font-semibold leading-tight">
+            El servicio no está disponible. Intenta de nuevo.
+          </h2>
+<button class="inline-flex items-center justify-center min-h-[44px] px-space-md py-1.5 rounded-lg bg-surface-container-lowest text-[#991b1b] font-label-md text-label-md shadow-sm active:scale-95 transition-all w-fit" id="retry-btn" onclick="retryConnection()">
+<svg class="hidden animate-spin -ml-1 mr-2 h-4 w-4 text-[#991b1b]" fill="none" id="retry-spinner" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+<path class="opacity-75" d="M4 12a8 8 0 018-8v8H4z" fill="currentColor"></path>
+</svg>
+<span id="retry-label">Reintentar</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-[#991b1b]/80 mt-1 flex items-center gap-1">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-[#dc2626]"></span>
+          Error de conexión temporal con el nodo de validación (503).
+        </p>
+</div>
+</div>
+</section>
+<!-- Encabezado de Sección: Mis Productos & Emitir Acceso -->
+<div class="flex items-center justify-between gap-space-sm mb-space-md">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-text-main font-semibold">Mis productos</h2>
+<p class="font-body-sm text-body-sm text-text-muted">Catálogo asignado y cuotas de emisión</p>
+</div>
+<button aria-label="Emitir nuevo acceso" class="min-h-[44px] px-space-md rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center justify-center gap-1.5 active:scale-95 transition-transform shadow-sm">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 5v14M5 12h14"></path>
+</svg>
+<span>Emitir acceso</span>
+</button>
+</div>
+<!-- Vista Previa de Catálogo (Preservando Contexto del Usuario) -->
+<div class="flex flex-col gap-space-md">
+<!-- Tarjeta de Producto 1: Plan Premium Cloud -->
+<article class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-12 h-12 rounded-lg bg-secondary-container text-on-secondary-fixed flex items-center justify-center shrink-0">
+<svg class="w-6 h-6 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<rect height="14" rx="2" width="20" x="2" y="5"></rect>
+<line x1="2" x2="22" y1="10" y2="10"></line>
+</svg>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-text-muted uppercase">SaaS Corporativo</span>
+<h3 class="font-headline-sm text-headline-sm text-text-main font-semibold truncate">Suite Analítica Pro</h3>
+</div>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-status-active-subtle text-status-active-text font-label-sm text-label-sm shrink-0">
+          ACTIVO
+        </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs py-space-xs">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-text-muted">Cupo consumido</span>
+<span class="font-code-inline text-code-inline text-text-main font-medium">18 / 25 licencias</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-text-muted">Última emisión</span>
+<span class="font-body-sm text-body-sm text-text-main font-medium">Hoy, 10:42 AM</span>
+</div>
+</div>
+<!-- Barra de Cupo Dinámica -->
+<div class="w-full flex flex-col gap-1">
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-500" style="width: 72%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-text-muted self-end">72% utilizado</span>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="min-h-[44px] flex-1 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center justify-center gap-1 active:scale-95 transition-transform">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+<circle cx="12" cy="12" r="3"></circle>
+</svg>
+<span>Ver accesos</span>
+</button>
+<button aria-label="Opciones de producto" class="min-h-[44px] w-11 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center active:scale-95 transition-transform">
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<circle cx="12" cy="12" r="1"></circle>
+<circle cx="12" cy="5" r="1"></circle>
+<circle cx="12" cy="19" r="1"></circle>
+</svg>
+</button>
+</div>
+</article>
+<!-- Tarjeta de Producto 2: Módulo Facturación API -->
+<article class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-12 h-12 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0">
+<svg class="w-6 h-6 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<polyline points="16 18 22 12 16 6"></polyline>
+<polyline points="8 6 2 12 8 18"></polyline>
+</svg>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-text-muted">Integración Directa</span>
+<h3 class="font-headline-sm text-headline-sm text-text-main font-semibold truncate">API Pasarela Pagos</h3>
+</div>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-status-pending-subtle text-status-pending-text font-label-sm text-label-sm shrink-0">
+          CUPO CASI LLENO
+        </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs py-space-xs">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-text-muted">Cupo consumido</span>
+<span class="font-code-inline text-code-inline text-text-main font-medium">48 / 50 tokens</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-text-muted">Estado del nodo</span>
+<span class="font-body-sm text-body-sm text-status-pending font-medium">Limitado (503)</span>
+</div>
+</div>
+<!-- Barra de Cupo Dinámica (>90% Alerta) -->
+<div class="w-full flex flex-col gap-1">
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-status-pending h-full rounded-full transition-all duration-500" style="width: 96%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-status-pending-text font-medium self-end">96% utilizado (2 restantes)</span>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="min-h-[44px] flex-1 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center justify-center gap-1 active:scale-95 transition-transform">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+<circle cx="12" cy="12" r="3"></circle>
+</svg>
+<span>Ver accesos</span>
+</button>
+<button aria-label="Opciones de producto" class="min-h-[44px] w-11 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center active:scale-95 transition-transform">
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<circle cx="12" cy="12" r="1"></circle>
+<circle cx="12" cy="5" r="1"></circle>
+<circle cx="12" cy="19" r="1"></circle>
+</svg>
+</button>
+</div>
+</article>
+<!-- Tarjeta de Producto 3: Licencia Educativa -->
+<article class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-12 h-12 rounded-lg bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
+<svg class="w-6 h-6 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path>
+<path d="M6 6h10"></path>
+<path d="M6 10h10"></path>
+</svg>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-text-muted">Académico</span>
+<h3 class="font-headline-sm text-headline-sm text-text-main font-semibold truncate">Portal Campus Estudiantes</h3>
+</div>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-status-active-subtle text-status-active-text font-label-sm text-label-sm shrink-0">
+          ACTIVO
+        </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs py-space-xs">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-text-muted">Cupo consumido</span>
+<span class="font-code-inline text-code-inline text-text-main font-medium">5 / 100 accesos</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-text-muted">Modalidad</span>
+<span class="font-body-sm text-body-sm text-text-main font-medium">Mensual recurrente</span>
+</div>
+</div>
+<div class="w-full flex flex-col gap-1">
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full transition-all duration-500" style="width: 5%;"></div>
+</div>
+<span class="font-label-sm text-label-sm text-text-muted self-end">5% utilizado</span>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs">
+<button class="min-h-[44px] flex-1 rounded-lg bg-surface-container-high text-on-surface-variant font-label-md text-label-md flex items-center justify-center gap-1 active:scale-95 transition-transform">
+<svg class="w-4 h-4 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+<circle cx="12" cy="12" r="3"></circle>
+</svg>
+<span>Ver accesos</span>
+</button>
+<button aria-label="Opciones de producto" class="min-h-[44px] w-11 rounded-lg bg-surface-container-high text-on-surface-variant flex items-center justify-center active:scale-95 transition-transform">
+<svg class="w-5 h-5 stroke-current" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<circle cx="12" cy="12" r="1"></circle>
+<circle cx="12" cy="5" r="1"></circle>
+<circle cx="12" cy="19" r="1"></circle>
+</svg>
+</button>
+</div>
+</article>
+</div>
+</div>
+<script>
+  function retryConnection() {
+    const btn = document.getElementById('retry-btn');
+    const spinner = document.getElementById('retry-spinner');
+    const label = document.getElementById('retry-label');
+
+    btn.disabled = true;
+    btn.classList.add('opacity-75');
+    spinner.classList.remove('hidden');
+    label.textContent = 'Conectando...';
+
+    setTimeout(() => {
+      spinner.classList.add('hidden');
+      label.textContent = 'Reintentar';
+      btn.disabled = false;
+      btn.classList.remove('opacity-75');
+    }, 1800);
+  }
+</script></main><nav class="fixed bottom-0 w-full z-50 pb-safe bg-surface/80 backdrop-blur-xl shadow-[0_-1px_8px_rgba(0,0,0,0.04)]" data-active-classes="text-primary font-semibold"><div class="h-16 px-gutter flex items-center justify-around"><a aria-current="page" class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center transition-colors text-primary font-semibold" data-path="mis-productos" href="#"><span class="material-symbols-outlined text-[22px]">inventory_2</span><span class="font-label-sm text-label-sm mt-0.5">Mis productos</span></a><a class="min-h-[44px] min-w-[44px] flex-1 flex flex-col items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" data-path="mis-accesos" href="#"><span class="material-symbols-outlined text-[22px]">key</span><span class="font-label-sm text-label-sm mt-0.5">Mis accesos</span></a></div></nav></body></html>

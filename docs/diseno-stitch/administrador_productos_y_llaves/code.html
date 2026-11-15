@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {"darkMode":"class","theme":{"extend":{"colors":{"surface-container":"#eceef0","on-secondary-fixed-variant":"#3f465c","tertiary-fixed":"#d3e4fe","on-surface-variant":"#434655","on-tertiary-fixed-variant":"#38485d","error":"#ba1a1a","code-surface":"#f1f5f9","whatsapp-brand":"#25d366","secondary":"#565e74","on-secondary-fixed":"#131b2e","on-error":"#ffffff","on-secondary":"#ffffff","tertiary-fixed-dim":"#b7c8e1","status-pending-text":"#b45309","primary-fixed":"#dbe1ff","text-main":"#0f172a","background":"#f7f9fb","surface-container-high":"#e6e8ea","tertiary":"#46566c","on-secondary-container":"#5c647a","secondary-fixed-dim":"#bec6e0","status-destructive-text":"#b91c1c","primary-fixed-dim":"#b4c5ff","primary-container":"#2563eb","surface-container-lowest":"#ffffff","inverse-surface":"#2d3133","surface-container-highest":"#e0e3e5","surface-container-low":"#f2f4f6","status-pending-subtle":"#fef3c7","surface-card":"#ffffff","error-container":"#ffdad6","tertiary-container":"#5e6e85","status-active":"#16a34a","surface":"#f7f9fb","on-primary-fixed-variant":"#003ea8","status-pending":"#d97706","on-background":"#191c1e","surface-tint":"#0053db","text-muted":"#64748b","inverse-on-surface":"#eff1f3","status-active-text":"#15803d","surface-bright":"#f7f9fb","secondary-fixed":"#dae2fd","surface-dim":"#d8dadc","outline":"#737686","on-primary-fixed":"#00174b","status-destructive":"#dc2626","surface-border":"#e2e8f0","on-tertiary":"#ffffff","inverse-primary":"#b4c5ff","on-tertiary-container":"#e9f0ff","primary":"#004ac6","on-tertiary-fixed":"#0b1c30","on-primary":"#ffffff","on-surface":"#191c1e","on-primary-container":"#eeefff","status-active-subtle":"#dcfce7","surface-variant":"#e0e3e5","secondary-container":"#dae2fd","outline-variant":"#c3c6d7","on-error-container":"#93000a","status-destructive-subtle":"#fee2e2"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"1rem","space-xl":"2rem","space-xs":"0.25rem","gutter-desktop":"1.5rem","space-sm":"0.5rem","gutter":"1rem","margin":"1rem","margin-desktop":"2rem","space-lg":"1.5rem"},"fontFamily":{"body-sm":["Inter"],"code-display":["JetBrains Mono"],"display-lg":["Inter"],"headline-md":["Inter"],"code-inline":["JetBrains Mono"],"body-lg":["Inter"],"label-md":["Inter"],"body-md":["Inter"],"headline-sm":["Inter"],"label-sm":["Inter"]},"fontSize":{"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"code-display":["28px",{"lineHeight":"34px","letterSpacing":"0.2em","fontWeight":"700"}],"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"code-inline":["13px",{"lineHeight":"18px","fontWeight":"500"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="px-space-lg pt-space-lg pb-space-md"><div class="flex items-center gap-space-sm"><div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[22px]">shield_lock</span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Gestión Accesos</span><span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">v2.4</span></div><span class="font-body-sm text-body-sm text-on-surface-variant">Soberanía &amp; Control</span></div></div><div class="mt-space-md flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container-high"><span class="w-2 h-2 rounded-full bg-status-active shrink-0"></span><span class="font-label-sm text-label-sm text-on-surface">Entorno Seguro TLS 1.3</span></div></div><nav class="flex flex-col gap-1 px-space-sm mt-space-sm" data-active-classes="bg-primary-container text-on-primary font-label-md rounded-lg"><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="resumen" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label-md text-label-md">Resumen</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="asignaciones" href="#"><span class="material-symbols-outlined text-[20px]">pie_chart</span><span class="font-label-md text-label-md">Asignaciones</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="accesos" href="#"><span class="material-symbols-outlined text-[20px]">vpn_key</span><span class="font-label-md text-label-md">Accesos</span></a><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2.5 transition-colors bg-primary-container text-on-primary font-label-md rounded-lg" data-path="productos" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span class="font-label-md text-label-md">Productos</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="vendedores" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span class="font-label-md text-label-md">Vendedores</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="auditoria" href="#"><span class="material-symbols-outlined text-[20px]">verified_user</span><span class="font-label-md text-label-md">Auditoría</span></a></nav></div><div class="p-space-md"><div class="bg-surface-container rounded-lg p-space-sm flex items-center justify-between"><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface-variant">Motor Criptográfico</span><span class="font-code-inline text-code-inline text-on-surface">ECDSA_SHA256</span></div><span class="material-symbols-outlined text-status-active text-[18px]">lock</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter-desktop"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5 rounded-lg w-80 text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">search</span><span class="font-body-sm text-body-sm flex-1 select-none">Buscar credencial, cupo o vendedor...</span><span class="font-code-inline text-code-inline bg-surface-container px-1.5 py-0.5 rounded text-on-surface-variant text-[11px]">⌘K</span></div><div class="flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-status-active-subtle"><span class="w-2 h-2 rounded-full bg-status-active animate-pulse"></span><span class="font-label-sm text-label-sm text-status-active-text">Nodo Central Operativo</span></div></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface leading-tight">Carlos Admin</span><span class="font-body-sm text-body-sm text-on-surface-variant leading-tight">Administrador General</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors cursor-pointer"><span class="material-symbols-outlined text-[18px]">logout</span><span class="font-label-md text-label-md">Salir</span></button></div></header><main class="relative pt-16 bg-background min-h-screen"><div class="max-w-7xl mx-auto px-gutter-desktop py-space-lg"><div class="flex flex-col w-full gap-space-xl">
+<!-- Encabezado de Sección y Métricas Rápidas -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="flex flex-col gap-1 max-w-2xl">
+<div class="flex items-center gap-space-xs text-primary">
+<span class="material-symbols-outlined text-[18px]">key</span>
+<span class="font-label-sm text-label-sm uppercase tracking-wider">Infraestructura &amp; Credenciales</span>
+</div>
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Catálogo de Productos y Llaves de Integración</h1>
+<p class="font-body-md text-body-md text-on-surface-variant">Configura los productos digitales protegidos, la duración de sesiones y obtén las llaves maestras de API.</p>
+</div>
+<!-- Indicador de Criptografía de Llaves -->
+<div class="flex items-center gap-space-md bg-surface-container-low px-space-md py-space-sm rounded-xl shadow-sm">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Llaves Activas</span>
+<span class="font-code-inline text-code-inline font-bold text-on-surface">4 Producción / 0 Revocadas</span>
+</div>
+<div class="w-9 h-9 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">enhanced_encryption</span>
+</div>
+</div>
+</div>
+<!-- Tarjeta Destacada Superior: Ephemeral Secret Key Card (Se muestra UNA sola vez) -->
+<div class="relative overflow-hidden rounded-xl bg-status-pending-subtle/50 shadow-sm p-space-lg flex flex-col gap-space-md" id="ephemeral-key-banner">
+<!-- Barra lateral visual que destaca severidad sin usar bordes clásicos -->
+<div class="absolute left-0 top-0 bottom-0 w-1.5 bg-status-pending"></div>
+<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-full bg-status-pending text-on-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[18px]">priority_high</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-status-pending-text uppercase tracking-wide">Alerta de Seguridad Crítica</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Llave del producto recién generada: <span class="font-code-inline">Microcurso (demo local)</span></h2>
+</div>
+</div>
+<span class="font-label-sm text-label-sm px-2.5 py-1 rounded-full bg-surface-card text-status-pending-text shadow-sm font-semibold">
+        Exposición Única
+      </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant pl-space-md">
+<strong class="text-on-surface font-semibold">SE MUESTRA UNA SOLA VEZ.</strong> Cópiala ahora y guárdala en las variables de entorno del servidor del producto (<span class="font-code-inline text-code-inline bg-surface-container px-1 py-0.5 rounded">PLATAFORMA_API_KEY</span>). Nunca en el frontend ni en repositorios de código público.
+    </p>
+<!-- Caja Monoespaciada de la Llave -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-space-sm bg-surface-card p-space-sm rounded-lg shadow-sm">
+<div class="flex items-center gap-space-sm px-space-sm py-1 overflow-x-auto">
+<span class="material-symbols-outlined text-secondary text-[20px] select-none">vpn_key</span>
+<code class="font-code-inline text-code-inline text-text-main font-bold select-all tracking-wide" id="api-key-value">pak_live_9f82d1c7e4a08154b92c81726a5ef439b120</code>
+</div>
+<div class="flex items-center gap-space-xs shrink-0">
+<button class="flex items-center justify-center gap-1.5 h-10 px-4 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all active:scale-95 shadow-sm" id="btn-copy-key" onclick="copyApiKey()">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+<span id="btn-copy-text">Copiar Llave</span>
+</button>
+<button class="flex items-center justify-center h-10 px-4 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container transition-all" onclick="dismissKeyBanner()">
+          Ya la guardé
+        </button>
+</div>
+</div>
+</div>
+<!-- Grid Principal: Formulario Nuevo + Panel de Resumen/Contexto -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Formulario "Registrar nuevo producto" -->
+<div class="lg:col-span-8 bg-surface-card rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">add_box</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Registrar nuevo producto</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Define los parámetros de sesión y URL de resolución de token.</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container-low px-2 py-1 rounded">Paso 1 de 1</span>
+</div>
+<form class="flex flex-col gap-space-md" id="form-nuevo-producto" onsubmit="event.preventDefault(); handleNewProduct();">
+<!-- Fila 1: Nombre y Slug -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="prod-name">Nombre del producto</label>
+<input class="h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" id="prod-name" placeholder="Ej: Bootcamp Cloud 2026" required="" type="text" value="Microcurso Avanzado de Automatización"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Nombre público visible por el cliente.</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="prod-slug">Identificador (slug)</label>
+<div class="relative flex items-center">
+<span class="absolute left-3 font-code-inline text-code-inline text-on-surface-variant select-none">/</span>
+<input class="w-full h-11 pl-7 pr-3 rounded-lg bg-surface-container-low text-on-surface font-code-inline text-code-inline focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" id="prod-slug" placeholder="slug-unico" required="" type="text" value="microcurso-avanzado"/>
+</div>
+<span class="font-body-sm text-body-sm text-error">Identifica el producto; no se puede cambiar luego.</span>
+</div>
+</div>
+<!-- Fila 2: Tipo de Producto y URL de Resolución -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="prod-type">Tipo de producto</label>
+<div class="relative">
+<select class="w-full h-11 px-3 appearance-none rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary shadow-sm pr-9" id="prod-type">
+<option selected="" value="curso">Curso digital (protegido)</option>
+<option value="html">HTML local</option>
+<option value="externo">Servicio externo</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-3 top-3.5 pointer-events-none">expand_more</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Modo de verificación del payload firmado.</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="prod-url">URL del producto (Endpoint Receptor)</label>
+<input class="h-11 px-3 rounded-lg bg-surface-container-low text-on-surface font-body-md text-body-md focus:bg-surface-card focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" id="prod-url" placeholder="https://..." required="" type="url" value="https://curso.academia.dev/portal-acceso"/>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Donde el portal entrega y valida el token.</span>
+</div>
+</div>
+<!-- Fila 3: Vigencia y Duración Efímera -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md bg-surface-container-low/60 p-space-md rounded-lg">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="prod-validity-type">Vigencia del Acceso</label>
+<div class="relative">
+<select class="w-full h-11 px-3 appearance-none rounded-lg bg-surface-card text-on-surface font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary shadow-sm pr-9" id="prod-validity-type" onchange="toggleValidityDays(this.value)">
+<option value="vitalicia">Vitalicia</option>
+<option selected="" value="dias">Por días</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant absolute right-3 top-3.5 pointer-events-none">expand_more</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tiempo total de licencia</span>
+</div>
+<div class="flex flex-col gap-1.5" id="wrapper-validity-days">
+<label class="font-label-md text-label-md text-on-surface" for="prod-validity-days">Días de validez</label>
+<div class="relative flex items-center">
+<input class="w-full h-11 px-3 rounded-lg bg-surface-card text-on-surface font-code-inline text-code-inline focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" id="prod-validity-days" max="3650" min="1" placeholder="365" type="number" value="365"/>
+<span class="absolute right-3 font-label-sm text-label-sm text-on-surface-variant select-none">días</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Caducidad desde el canje</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface" for="prod-token-ttl">Vida del token (segundos)</label>
+<div class="relative flex items-center">
+<input class="w-full h-11 px-3 rounded-lg bg-surface-card text-on-surface font-code-inline text-code-inline focus:outline-none focus:ring-2 focus:ring-primary shadow-sm" id="prod-token-ttl" max="86400" min="60" placeholder="900" type="number" value="900"/>
+<span class="absolute right-3 font-label-sm text-label-sm text-on-surface-variant select-none">seg</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Sesión efímera del alumno (60 - 86400s)</span>
+</div>
+</div>
+<!-- Acciones del Formulario -->
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="h-11 px-4 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" type="reset">
+            Limpiar
+          </button>
+<button class="flex items-center gap-2 h-11 px-6 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all active:scale-98 shadow-sm" type="submit">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+<span>+ Registrar Producto</span>
+</button>
+</div>
+</form>
+</div>
+<!-- Panel Lateral: Guía de Integración Rápida & Diagrama de Token -->
+<div class="lg:col-span-4 flex flex-col gap-space-md">
+<!-- Tarjeta Explicativa -->
+<div class="bg-surface-card rounded-xl p-space-lg shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-xs text-on-surface">
+<span class="material-symbols-outlined text-primary text-[20px]">integration_instructions</span>
+<h4 class="font-headline-sm text-headline-sm">Handshake de Acceso</h4>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          El cliente final recibe un enlace con un token de canje temporal. Cuando entra al producto, este nodo valida la firma criptográfica contra tu servidor.
+        </p>
+<!-- Diagrama SVG Ultra Liviano de Arquitectura -->
+<div class="bg-surface-container-low p-space-sm rounded-lg my-1 flex items-center justify-center">
+<svg class="w-full h-24 text-on-surface-variant" fill="none" viewbox="0 0 320 80" xmlns="http://www.w3.org/2000/svg">
+<rect fill="#eceef0" height="36" rx="6" width="70" x="10" y="22"></rect>
+<text fill="#191c1e" font-family="Inter" font-size="10" font-weight="600" text-anchor="middle" x="45" y="44">Vendor</text>
+<path d="M85 40 L115 40" stroke="#004ac6" stroke-dasharray="3 3" stroke-width="2"></path>
+<polygon fill="#004ac6" points="115,40 109,36 109,44"></polygon>
+<rect fill="#2563eb" height="48" rx="8" width="80" x="125" y="16"></rect>
+<text fill="#ffffff" font-family="Inter" font-size="11" font-weight="700" text-anchor="middle" x="165" y="38">Central Key</text>
+<text fill="#dbe1ff" font-family="JetBrains Mono" font-size="8" text-anchor="middle" x="165" y="52">JWT HMAC</text>
+<path d="M210 40 L235 40" stroke="#16a34a" stroke-width="2"></path>
+<polygon fill="#16a34a" points="235,40 229,36 229,44"></polygon>
+<rect fill="#eceef0" height="36" rx="6" width="65" x="245" y="22"></rect>
+<text fill="#191c1e" font-family="Inter" font-size="10" font-weight="600" text-anchor="middle" x="277" y="44">Tu Servidor</text>
+</svg>
+</div>
+<div class="flex flex-col gap-1 bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Rotación Automática</span>
+<span class="font-code-inline text-code-inline text-status-active-text font-bold">Habilitada</span>
+</div>
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Algoritmo</span>
+<span class="font-code-inline text-code-inline text-on-surface">HS256 / SHA-256</span>
+</div>
+</div>
+</div>
+<!-- Tarjeta de Recomendación de Seguridad -->
+<div class="bg-surface-container-high rounded-xl p-space-md flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-status-pending text-[22px] shrink-0">security_update_warning</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Protección de la llave</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            Generar una <span class="font-semibold text-on-surface">Nueva llave</span> invalidará inmediatamente el hash anterior. Aplica la actualización con cero tiempo de inactividad programado.
+          </p>
+</div>
+</div>
+</div>
+</div>
+<!-- Listado / Catálogo: Tabla de Productos Registrados -->
+<div class="flex flex-col gap-space-md bg-surface-card rounded-xl shadow-sm p-space-lg">
+<div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">view_list</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Productos Registrados</h3>
+<span class="font-body-sm text-body-sm text-on-surface-variant">4 servicios configurados con control de revocación inmediata.</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs w-full sm:w-auto">
+<div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5 rounded-lg text-on-surface-variant w-full sm:w-64">
+<span class="material-symbols-outlined text-[18px]">filter_list</span>
+<input class="bg-transparent border-none focus:outline-none font-body-sm text-body-sm text-on-surface w-full" placeholder="Filtrar por slug o nombre..." type="text"/>
+</div>
+</div>
+</div>
+<!-- Data Table para Escritorio -->
+<div class="hidden md:block overflow-x-auto rounded-lg">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+<th class="py-3 px-space-md">Producto (Nombre &amp; Slug)</th>
+<th class="py-3 px-space-md">Tipo</th>
+<th class="py-3 px-space-md">Vigencia</th>
+<th class="py-3 px-space-md">Token (s)</th>
+<th class="py-3 px-space-md">Estado</th>
+<th class="py-3 px-space-md text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="font-body-md text-body-md text-on-surface divide-y-0">
+<!-- Item 1: Microcurso (demo local) -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Microcurso (demo local)</span>
+<span class="font-code-inline text-code-inline text-on-surface-variant">microcurso-local</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded text-on-surface-variant">Curso</span>
+</td>
+<td class="py-3.5 px-space-md font-body-sm">Vitalicia</td>
+<td class="py-3.5 px-space-md">
+<span class="font-code-inline text-code-inline font-semibold">60s</span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> ACTIVO
+              </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="flex items-center gap-1 h-9 px-3 rounded-lg bg-surface-container-low hover:bg-status-pending-subtle hover:text-status-pending-text text-on-surface-variant font-label-md text-label-md transition-colors" onclick="requestNewKey('Microcurso (demo local)')" title="Generar nueva llave">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+<span>Nueva llave</span>
+</button>
+<button class="flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors" title="Editar">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Item 2: Pack Masterclass SEO & IA -->
+<tr class="hover:bg-surface-container-low/50 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Pack Masterclass SEO &amp; IA</span>
+<span class="font-code-inline text-code-inline text-on-surface-variant">masterclass-seo</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded text-on-surface-variant">Curso</span>
+</td>
+<td class="py-3.5 px-space-md font-body-sm">31 dic 2026</td>
+<td class="py-3.5 px-space-md">
+<span class="font-code-inline text-code-inline font-semibold">900s</span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> ACTIVO
+              </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="flex items-center gap-1 h-9 px-3 rounded-lg bg-surface-container-low hover:bg-status-pending-subtle hover:text-status-pending-text text-on-surface-variant font-label-md text-label-md transition-colors" onclick="requestNewKey('Pack Masterclass SEO &amp; IA')">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+<span>Nueva llave</span>
+</button>
+<button class="flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Item 3: Portal Campus Estudiantil -->
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Portal Campus Estudiantil</span>
+<span class="font-code-inline text-code-inline text-on-surface-variant">portal-campus</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded text-on-surface-variant">HTML</span>
+</td>
+<td class="py-3.5 px-space-md font-body-sm">Vitalicia</td>
+<td class="py-3.5 px-space-md">
+<span class="font-code-inline text-code-inline font-semibold">1800s</span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> ACTIVO
+              </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="flex items-center gap-1 h-9 px-3 rounded-lg bg-surface-container-low hover:bg-status-pending-subtle hover:text-status-pending-text text-on-surface-variant font-label-md text-label-md transition-colors" onclick="requestNewKey('Portal Campus Estudiantil')">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+<span>Nueva llave</span>
+</button>
+<button class="flex items-center justify-center w-9 h-9 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Item 4: API Pasarela Directa -->
+<tr class="hover:bg-surface-container-low/50 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">API Pasarela Directa</span>
+<span class="font-code-inline text-code-inline text-on-surface-variant">api-pasarela</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded text-on-surface-variant">Externo</span>
+</td>
+<td class="py-3.5 px-space-md font-body-sm">30 días</td>
+<td class="py-3.5 px-space-md">
+<span class="font-code-inline text-code-inline font-semibold">300s</span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2.5 py-0.5 rounded-full bg-status-pending-subtle text-status-pending-text font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-pending"></span> PAUSADO
+              </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-space-xs">
+<button class="flex items-center gap-1 h-9 px-3 rounded-lg bg-status-active-subtle hover:bg-status-active text-status-active-text hover:text-on-primary font-label-md text-label-md transition-colors" onclick="reactivateProduct('API Pasarela Directa')">
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+<span>Reactivar</span>
+</button>
+<button class="flex items-center gap-1 h-9 px-3 rounded-lg bg-surface-container-low hover:bg-status-pending-subtle hover:text-status-pending-text text-on-surface-variant font-label-md text-label-md transition-colors" onclick="requestNewKey('API Pasarela Directa')">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+<span>Nueva llave</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Mobile Stacked Cards View (Transformación responsiva < 768px) -->
+<div class="flex flex-col gap-space-sm md:hidden">
+<!-- Tarjeta Mobile 1 -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Microcurso (demo local)</span>
+<span class="font-code-inline text-code-inline text-on-surface-variant">microcurso-local</span>
+</div>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-bold">
+            ACTIVO
+          </span>
+</div>
+<div class="grid grid-cols-3 gap-2 py-2 bg-surface-card rounded-lg px-space-sm text-center">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Tipo</span>
+<span class="font-body-sm text-body-sm font-semibold">Curso</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Vigencia</span>
+<span class="font-body-sm text-body-sm font-semibold">Vitalicia</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Token</span>
+<span class="font-code-inline text-code-inline font-bold">60s</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs pt-1">
+<button class="flex-1 h-11 flex items-center justify-center gap-1 rounded-lg bg-surface-card text-on-surface font-label-md text-label-md shadow-sm" onclick="requestNewKey('Microcurso (demo local)')">
+<span class="material-symbols-outlined text-[18px]">refresh</span> Nueva llave
+          </button>
+<button class="w-11 h-11 flex items-center justify-center rounded-lg bg-surface-card text-on-surface font-label-md text-label-md shadow-sm">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Tarjeta Mobile 2 -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Pack Masterclass SEO &amp; IA</span>
+<span class="font-code-inline text-code-inline text-on-surface-variant">masterclass-seo</span>
+</div>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-bold">
+            ACTIVO
+          </span>
+</div>
+<div class="grid grid-cols-3 gap-2 py-2 bg-surface-card rounded-lg px-space-sm text-center">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Tipo</span>
+<span class="font-body-sm text-body-sm font-semibold">Curso</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Vigencia</span>
+<span class="font-body-sm text-body-sm font-semibold">31 dic 2026</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Token</span>
+<span class="font-code-inline text-code-inline font-bold">900s</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs pt-1">
+<button class="flex-1 h-11 flex items-center justify-center gap-1 rounded-lg bg-surface-card text-on-surface font-label-md text-label-md shadow-sm" onclick="requestNewKey('Pack Masterclass SEO &amp; IA')">
+<span class="material-symbols-outlined text-[18px]">refresh</span> Nueva llave
+          </button>
+<button class="w-11 h-11 flex items-center justify-center rounded-lg bg-surface-card text-on-surface font-label-md text-label-md shadow-sm">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Tarjeta Mobile 3 -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Portal Campus Estudiantil</span>
+<span class="font-code-inline text-code-inline text-on-surface-variant">portal-campus</span>
+</div>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-bold">
+            ACTIVO
+          </span>
+</div>
+<div class="grid grid-cols-3 gap-2 py-2 bg-surface-card rounded-lg px-space-sm text-center">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Tipo</span>
+<span class="font-body-sm text-body-sm font-semibold">HTML</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Vigencia</span>
+<span class="font-body-sm text-body-sm font-semibold">Vitalicia</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Token</span>
+<span class="font-code-inline text-code-inline font-bold">1800s</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs pt-1">
+<button class="flex-1 h-11 flex items-center justify-center gap-1 rounded-lg bg-surface-card text-on-surface font-label-md text-label-md shadow-sm" onclick="requestNewKey('Portal Campus Estudiantil')">
+<span class="material-symbols-outlined text-[18px]">refresh</span> Nueva llave
+          </button>
+<button class="w-11 h-11 flex items-center justify-center rounded-lg bg-surface-card text-on-surface font-label-md text-label-md shadow-sm">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+</div>
+</div>
+<!-- Tarjeta Mobile 4 -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">API Pasarela Directa</span>
+<span class="font-code-inline text-code-inline text-on-surface-variant">api-pasarela</span>
+</div>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-status-pending-subtle text-status-pending-text font-bold">
+            PAUSADO
+          </span>
+</div>
+<div class="grid grid-cols-3 gap-2 py-2 bg-surface-card rounded-lg px-space-sm text-center">
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Tipo</span>
+<span class="font-body-sm text-body-sm font-semibold">Externo</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Vigencia</span>
+<span class="font-body-sm text-body-sm font-semibold">30 días</span>
+</div>
+<div>
+<span class="font-label-sm text-label-sm text-on-surface-variant block">Token</span>
+<span class="font-code-inline text-code-inline font-bold">300s</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs pt-1">
+<button class="flex-1 h-11 flex items-center justify-center gap-1 rounded-lg bg-status-active-subtle text-status-active-text font-label-md text-label-md shadow-sm" onclick="reactivateProduct('API Pasarela Directa')">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span> Reactivar
+          </button>
+<button class="flex-1 h-11 flex items-center justify-center gap-1 rounded-lg bg-surface-card text-on-surface font-label-md text-label-md shadow-sm" onclick="requestNewKey('API Pasarela Directa')">
+<span class="material-symbols-outlined text-[18px]">refresh</span> Nueva llave
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Modal de Diálogo para Confirmación de Regeneración de Llave -->
+<dialog class="rounded-xl p-0 bg-transparent backdrop:bg-slate-900/60 backdrop:backdrop-blur-sm max-w-md w-full" id="modal-confirm-key">
+<div class="bg-surface-card rounded-xl shadow-xl p-space-lg flex flex-col gap-space-md text-on-surface">
+<div class="flex items-center gap-space-sm text-status-destructive">
+<div class="w-10 h-10 rounded-full bg-status-destructive-subtle flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[24px]">warning</span>
+</div>
+<div class="flex flex-col">
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Regenerar Llave Maestra</h4>
+<span class="font-label-sm text-label-sm text-status-destructive">Acción destructiva irreversible</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        ¿Confirmas la rotación para <span class="font-semibold text-on-surface" id="modal-product-name"></span>?
+        <strong class="text-status-destructive block mt-1">La anterior dejará de funcionar de inmediato.</strong>
+</p>
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="h-11 px-4 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" onclick="closeKeyModal()">
+          Cancelar
+        </button>
+<button class="h-11 px-5 rounded-lg bg-status-destructive text-on-primary font-label-md text-label-md hover:opacity-95 transition-all shadow-sm" onclick="proceedKeyRegeneration()">
+          Sí, regenerar llave
+        </button>
+</div>
+</div>
+</dialog>
+<!-- Micro-interacciones JavaScript Vanilla -->
+<script>
+    function copyApiKey() {
+      const codeElement = document.getElementById('api-key-value');
+      const textToCopy = codeElement.innerText;
+      navigator.clipboard.writeText(textToCopy).then(() => {
+        const btnText = document.getElementById('btn-copy-text');
+        const originalText = btnText.innerText;
+        btnText.innerText = '¡Copiada!';
+        setTimeout(() => {
+          btnText.innerText = originalText;
+        }, 2200);
+      });
+    }
+
+    function dismissKeyBanner() {
+      const banner = document.getElementById('ephemeral-key-banner');
+      if (banner) {
+        banner.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        banner.style.opacity = '0';
+        banner.style.transform = 'scale(0.98)';
+        setTimeout(() => {
+          banner.style.display = 'none';
+        }, 250);
+      }
+    }
+
+    function toggleValidityDays(val) {
+      const wrapper = document.getElementById('wrapper-validity-days');
+      if (val === 'vitalicia') {
+        wrapper.style.opacity = '0.35';
+        wrapper.style.pointerEvents = 'none';
+      } else {
+        wrapper.style.opacity = '1';
+        wrapper.style.pointerEvents = 'auto';
+      }
+    }
+
+    let activeRegenTarget = '';
+    function requestNewKey(prodName) {
+      activeRegenTarget = prodName;
+      document.getElementById('modal-product-name').innerText = prodName;
+      const modal = document.getElementById('modal-confirm-key');
+      modal.showModal();
+    }
+
+    function closeKeyModal() {
+      const modal = document.getElementById('modal-confirm-key');
+      modal.close();
+    }
+
+    function proceedKeyRegeneration() {
+      closeKeyModal();
+      const banner = document.getElementById('ephemeral-key-banner');
+      const keyVal = document.getElementById('api-key-value');
+      // Genera un mockup pseudoaleatorio para feedback de regeneración
+      const randomHex = Array.from({length: 32}, () => Math.floor(Math.random()*16).toString(16)).join('');
+      keyVal.innerText = 'pak_live_' + randomHex;
+      banner.style.display = 'flex';
+      banner.style.opacity = '1';
+      banner.style.transform = 'scale(1)';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function reactivateProduct(name) {
+      alert('Producto "' + name + '" reactivado con éxito.');
+    }
+
+    function handleNewProduct() {
+      const slug = document.getElementById('prod-slug').value;
+      const name = document.getElementById('prod-name').value;
+      alert('Producto "' + name + '" (' + slug + ') registrado. Se ha generado la llave inicial en la bóveda.');
+      document.getElementById('form-nuevo-producto').reset();
+    }
+  </script>
+</div></div></main></div></body></html>

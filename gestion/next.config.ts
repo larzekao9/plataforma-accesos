@@ -9,6 +9,8 @@ const config: NextConfig = {
   transpilePackages: ["@plataforma/contratos"],
   turbopack: { root: fileURLToPath(new URL("..", import.meta.url)) },
   poweredByHeader: false,
+  // Sin el círculo "N" de Next.js en las pantallas (solo aparece en desarrollo).
+  devIndicators: false,
   async headers() {
     return [{
       source: "/(.*)",

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {"darkMode":"class","theme":{"extend":{"colors":{"surface-container":"#eceef0","on-secondary-fixed-variant":"#3f465c","tertiary-fixed":"#d3e4fe","on-surface-variant":"#434655","on-tertiary-fixed-variant":"#38485d","error":"#ba1a1a","code-surface":"#f1f5f9","whatsapp-brand":"#25d366","secondary":"#565e74","on-secondary-fixed":"#131b2e","on-error":"#ffffff","on-secondary":"#ffffff","tertiary-fixed-dim":"#b7c8e1","status-pending-text":"#b45309","primary-fixed":"#dbe1ff","text-main":"#0f172a","background":"#f7f9fb","surface-container-high":"#e6e8ea","tertiary":"#46566c","on-secondary-container":"#5c647a","secondary-fixed-dim":"#bec6e0","status-destructive-text":"#b91c1c","primary-fixed-dim":"#b4c5ff","primary-container":"#2563eb","surface-container-lowest":"#ffffff","inverse-surface":"#2d3133","surface-container-highest":"#e0e3e5","surface-container-low":"#f2f4f6","status-pending-subtle":"#fef3c7","surface-card":"#ffffff","error-container":"#ffdad6","tertiary-container":"#5e6e85","status-active":"#16a34a","surface":"#f7f9fb","on-primary-fixed-variant":"#003ea8","status-pending":"#d97706","on-background":"#191c1e","surface-tint":"#0053db","text-muted":"#64748b","inverse-on-surface":"#eff1f3","status-active-text":"#15803d","surface-bright":"#f7f9fb","secondary-fixed":"#dae2fd","surface-dim":"#d8dadc","outline":"#737686","on-primary-fixed":"#00174b","status-destructive":"#dc2626","surface-border":"#e2e8f0","on-tertiary":"#ffffff","inverse-primary":"#b4c5ff","on-tertiary-container":"#e9f0ff","primary":"#004ac6","on-tertiary-fixed":"#0b1c30","on-primary":"#ffffff","on-surface":"#191c1e","on-primary-container":"#eeefff","status-active-subtle":"#dcfce7","surface-variant":"#e0e3e5","secondary-container":"#dae2fd","outline-variant":"#c3c6d7","on-error-container":"#93000a","status-destructive-subtle":"#fee2e2"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"1rem","space-xl":"2rem","space-xs":"0.25rem","gutter-desktop":"1.5rem","space-sm":"0.5rem","gutter":"1rem","margin":"1rem","margin-desktop":"2rem","space-lg":"1.5rem"},"fontFamily":{"body-sm":["Inter"],"code-display":["JetBrains Mono"],"display-lg":["Inter"],"headline-md":["Inter"],"code-inline":["JetBrains Mono"],"body-lg":["Inter"],"label-md":["Inter"],"body-md":["Inter"],"headline-sm":["Inter"],"label-sm":["Inter"]},"fontSize":{"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"code-display":["28px",{"lineHeight":"34px","letterSpacing":"0.2em","fontWeight":"700"}],"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"code-inline":["13px",{"lineHeight":"18px","fontWeight":"500"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="px-space-lg pt-space-lg pb-space-md"><div class="flex items-center gap-space-sm"><div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[22px]">shield_lock</span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Gestión Accesos</span><span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">v2.4</span></div><span class="font-body-sm text-body-sm text-on-surface-variant">Soberanía &amp; Control</span></div></div><div class="mt-space-md flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container-high"><span class="w-2 h-2 rounded-full bg-status-active shrink-0"></span><span class="font-label-sm text-label-sm text-on-surface">Entorno Seguro TLS 1.3</span></div></div><nav class="flex flex-col gap-1 px-space-sm mt-space-sm" data-active-classes="bg-primary-container text-on-primary font-label-md rounded-lg"><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="resumen" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label-md text-label-md">Resumen</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="asignaciones" href="#"><span class="material-symbols-outlined text-[20px]">pie_chart</span><span class="font-label-md text-label-md">Asignaciones</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="accesos" href="#"><span class="material-symbols-outlined text-[20px]">vpn_key</span><span class="font-label-md text-label-md">Accesos</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="productos" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span class="font-label-md text-label-md">Productos</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="vendedores" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span class="font-label-md text-label-md">Vendedores</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="auditoria" href="#"><span class="material-symbols-outlined text-[20px]">verified_user</span><span class="font-label-md text-label-md">Auditoría</span></a></nav></div><div class="p-space-md"><div class="bg-surface-container rounded-lg p-space-sm flex items-center justify-between"><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface-variant">Motor Criptográfico</span><span class="font-code-inline text-code-inline text-on-surface">ECDSA_SHA256</span></div><span class="material-symbols-outlined text-status-active text-[18px]">lock</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter-desktop"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5 rounded-lg w-80 text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">search</span><span class="font-body-sm text-body-sm flex-1 select-none">Buscar credencial, cupo o vendedor...</span><span class="font-code-inline text-code-inline bg-surface-container px-1.5 py-0.5 rounded text-on-surface-variant text-[11px]">⌘K</span></div><div class="flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-status-active-subtle"><span class="w-2 h-2 rounded-full bg-status-active animate-pulse"></span><span class="font-label-sm text-label-sm text-status-active-text">Nodo Central Operativo</span></div></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface leading-tight">Carlos Admin</span><span class="font-body-sm text-body-sm text-on-surface-variant leading-tight">Administrador General</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors cursor-pointer"><span class="material-symbols-outlined text-[18px]">logout</span><span class="font-label-md text-label-md">Salir</span></button></div></header><main class="relative pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const activeLink = document.querySelector('aside nav a[data-path="vendedores"]');
+      if (activeLink) {
+        document.querySelectorAll('aside nav a').forEach(el => {
+          el.className = "flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors";
+        });
+        activeLink.className = "flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg bg-primary-container text-on-primary font-label-md";
+      }
+    });
+  </script>
+<div class="max-w-[1080px] w-full mx-auto px-gutter-desktop py-space-xl flex flex-col gap-space-xl">
+<!-- Header Section -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs text-text-muted">
+<span class="font-label-sm text-label-sm tracking-wider uppercase">GESTIÓN DE OPERADORES &amp; PERMISOS</span>
+<span class="text-[12px] opacity-40">/</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">VENDEDORES ACTIVOS</span>
+</div>
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
+<div>
+<h1 class="font-display-lg text-display-lg text-text-main tracking-tight">Directorio de Vendedores y Personal Autorizado</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Da de alta operadores comerciales, supervisa su actividad de emisión y gestiona sus credenciales de acceso.</p>
+</div>
+<div class="shrink-0 flex items-center gap-space-xs">
+<span class="font-code-inline text-code-inline bg-surface-container-high px-2.5 py-1 rounded text-on-surface-variant">API: v2.4/users/commercial</span>
+</div>
+</div>
+</div>
+<!-- Quick Metrics (Bento KPI Strip) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<!-- KPI 1 -->
+<div class="bg-surface-card p-space-lg rounded-xl shadow-sm flex flex-col justify-between relative overflow-hidden">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">Total Vendedores Registrados</span>
+<span class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+</span>
+</div>
+<div class="mt-space-md flex items-baseline gap-space-sm">
+<span class="font-display-lg text-display-lg text-text-main font-bold">6</span>
+<div class="flex items-center gap-1.5">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> 4 Activos
+            </span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-status-pending-subtle text-status-pending-text font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-pending"></span> 2 Pausados
+            </span>
+</div>
+</div>
+<div class="mt-space-sm w-full bg-surface-container rounded-full h-1.5 overflow-hidden flex">
+<div class="bg-status-active h-full" style="width: 66.6%;"></div>
+<div class="bg-status-pending h-full" style="width: 33.4%;"></div>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="bg-surface-card p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">Emisiones Hoy por Equipo</span>
+<span class="w-8 h-8 rounded-lg bg-whatsapp-brand/10 text-whatsapp-brand flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">send_time_extension</span>
+</span>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<div>
+<span class="font-display-lg text-display-lg text-text-main font-bold">34</span>
+<span class="font-body-sm text-body-sm text-text-muted ml-1">tokens emitidos</span>
+</div>
+<span class="font-label-sm text-label-sm text-status-active font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[16px]">trending_up</span> +18.2% vs ayer
+          </span>
+</div>
+<div class="mt-space-sm flex items-center gap-space-xs text-text-muted font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">speed</span>
+<span>Ritmo: 4.2 accesos / hora pico</span>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="bg-surface-card p-space-lg rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant">Cupo Total Red Comercial</span>
+<span class="w-8 h-8 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">pie_chart</span>
+</span>
+</div>
+<div class="mt-space-md flex items-baseline justify-between">
+<div class="flex items-baseline gap-1">
+<span class="font-display-lg text-display-lg text-text-main font-bold">96</span>
+<span class="font-headline-sm text-headline-sm text-text-muted">/ 140</span>
+</div>
+<span class="font-code-inline text-code-inline text-primary font-bold">68.5% Utilizado</span>
+</div>
+<div class="mt-space-sm w-full bg-surface-container rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary-container h-full rounded-full" style="width: 68.5%;"></div>
+</div>
+</div>
+</div>
+<!-- Creation Card Form -->
+<div class="bg-surface-card rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md relative">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+</div>
+<div>
+<h2 class="font-headline-sm text-headline-sm text-text-main">Registrar Nuevo Vendedor</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Crea una cuenta para que un operador pueda autenticarse y dispensar accesos asignados.</p>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-2.5 py-1 rounded">Rol: Operador de Venta</span>
+</div>
+<!-- Simulated Dismissible API Error Notification -->
+<div class="bg-error-container text-on-error-container p-space-md rounded-lg flex items-start justify-between gap-space-sm transition-all duration-200" id="api-error-alert">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-error text-[20px] mt-0.5">error</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-error">Conflicto de autenticación (HTTP 409)</span>
+<span class="font-body-sm text-body-sm mt-0.5">Ese usuario ya existe. El identificador <code class="font-code-inline bg-surface-card/60 px-1 py-0.5 rounded text-error font-semibold">mariana-ventas</code> se encuentra asignado a un perfil existente en la base central.</span>
+</div>
+</div>
+<button class="text-on-error-container hover:text-error transition-colors p-1 rounded" onclick="document.getElementById('api-error-alert').classList.add('hidden')" title="Descartar aviso">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Interactive Registration Form -->
+<form class="grid grid-cols-1 md:grid-cols-12 gap-space-md mt-1" onsubmit="event.preventDefault();">
+<!-- Full Name -->
+<div class="md:col-span-4 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-text-main flex items-center justify-between" for="full-name">
+<span>Nombre completo</span>
+<span class="font-label-sm text-label-sm text-text-muted">Requerido</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-text-muted text-[18px]">badge</span>
+<input class="w-full h-11 pl-10 pr-3 rounded-lg bg-surface-container-low text-text-main font-body-md text-body-md focus:outline-none focus:bg-surface-card focus:shadow-[0_0_0_2px_#2563eb] transition-all" id="full-name" placeholder="ej. Mariana Gómez" type="text" value="Mariana Gómez"/>
+</div>
+<span class="font-body-sm text-body-sm text-text-muted">Nombre visible en auditorías y recibos.</span>
+</div>
+<!-- Username -->
+<div class="md:col-span-3 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-text-main flex items-center justify-between" for="vendor-user">
+<span>Usuario (Login ID)</span>
+<span class="font-label-sm text-label-sm text-status-destructive">Min. 3 car.</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-text-muted text-[18px]">alternate_email</span>
+<input class="w-full h-11 pl-10 pr-3 rounded-lg bg-surface-container-low font-code-inline text-code-inline text-text-main focus:outline-none focus:bg-surface-card focus:shadow-[0_0_0_2px_#2563eb] transition-all" id="vendor-user" placeholder="ej. mariana-ventas" type="text" value="mariana-ventas"/>
+</div>
+<span class="font-body-sm text-body-sm text-text-muted">Identificador único de inicio de sesión.</span>
+</div>
+<!-- Initial Password + Strength Visualizer -->
+<div class="md:col-span-5 flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-text-main flex items-center justify-between" for="vendor-pass">
+<span>Contraseña inicial</span>
+<span class="font-label-sm text-label-sm text-status-active font-semibold" id="strength-label">Fortaleza: Alta</span>
+</label>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-text-muted text-[18px]">lock_open</span>
+<input class="w-full h-11 pl-10 pr-10 rounded-lg bg-surface-container-low font-code-inline text-code-inline text-text-main focus:outline-none focus:bg-surface-card focus:shadow-[0_0_0_2px_#2563eb] transition-all" id="vendor-pass" placeholder="Mínimo 10 caracteres" type="password" value="K9#mQpL29!xZ"/>
+<button class="absolute right-3 text-text-muted hover:text-text-main transition-colors p-0.5" onclick="togglePassVisibility()" title="Mostrar/Ocultar contraseña" type="button">
+<span class="material-symbols-outlined text-[18px]" id="pass-icon">visibility</span>
+</button>
+</div>
+<!-- Password Strength Bars -->
+<div class="flex flex-col gap-1 mt-1">
+<div class="grid grid-cols-3 gap-1.5 h-1.5 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="bg-status-active rounded-full h-full" id="bar-1"></div>
+<div class="bg-status-active rounded-full h-full" id="bar-2"></div>
+<div class="bg-status-active rounded-full h-full" id="bar-3"></div>
+</div>
+<div class="flex items-center justify-between text-text-muted font-label-sm text-label-sm mt-0.5">
+<span class="flex items-center gap-1 text-status-active-text"><span class="material-symbols-outlined text-[13px]">check_circle</span> Mínimo 10 caracteres</span>
+<span class="flex items-center gap-1 text-status-active-text"><span class="material-symbols-outlined text-[13px]">check_circle</span> Mayús &amp; minús</span>
+<span class="flex items-center gap-1 text-status-active-text"><span class="material-symbols-outlined text-[13px]">check_circle</span> Símbolos o núm</span>
+</div>
+</div>
+</div>
+<!-- Submit Button Row -->
+<div class="md:col-span-12 flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="h-11 px-space-md rounded-lg font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer" type="reset">
+            Limpiar campos
+          </button>
+<button class="h-11 px-space-lg rounded-lg bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md flex items-center gap-2 active:scale-98 transition-all shadow-sm cursor-pointer" type="button">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>+ Crear Vendedor</span>
+</button>
+</div>
+</form>
+</div>
+<!-- Vendors Directory Table Section -->
+<div class="bg-surface-card rounded-xl shadow-sm overflow-hidden flex flex-col">
+<!-- Toolbar Filter -->
+<div class="p-space-md bg-surface-card flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3 text-text-muted text-[18px]">search</span>
+<input class="h-9 w-72 pl-9 pr-3 rounded-lg bg-surface-container-low font-body-sm text-body-sm text-text-main focus:outline-none focus:bg-surface-card focus:shadow-[0_0_0_2px_#2563eb]" placeholder="Filtrar por nombre, usuario o producto..." type="text"/>
+</div>
+<div class="flex items-center gap-1 bg-surface-container-low p-1 rounded-lg">
+<button class="px-2.5 py-1 rounded-md bg-surface-card text-text-main font-label-sm text-label-sm shadow-xs">Todos (6)</button>
+<button class="px-2.5 py-1 rounded-md text-on-surface-variant hover:text-text-main font-label-sm text-label-sm">Activos (4)</button>
+<button class="px-2.5 py-1 rounded-md text-on-surface-variant hover:text-text-main font-label-sm text-label-sm">Pausados (2)</button>
+</div>
+</div>
+<div class="flex items-center gap-space-xs text-text-muted font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+<span>Sincronizado hace 2m</span>
+</div>
+</div>
+<!-- Desktop Table (multi-column) -->
+<div class="hidden md:block overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-space-md">Operador / Nombre</th>
+<th class="py-3 px-space-md">Usuario (Login ID)</th>
+<th class="py-3 px-space-md">Productos Asignados</th>
+<th class="py-3 px-space-md">Fecha de Alta</th>
+<th class="py-3 px-space-md">Estado</th>
+<th class="py-3 px-space-md text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 font-body-md text-body-md">
+<!-- Row 1: Carlos Mendoza (Activo) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center font-label-md text-label-md shrink-0">
+                    CM
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-text-main">Carlos Mendoza</span>
+<span class="font-body-sm text-body-sm text-text-muted">carlos.m@redcomercial.io</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-code-inline text-code-inline text-text-main bg-surface-container px-2 py-0.5 rounded">demo-vendedor</span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-wrap gap-1.5 max-w-xs">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+                    Microcurso local <span class="font-code-inline text-[10px] text-primary font-bold">(18/25)</span>
+</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+                    Pack SEO <span class="font-code-inline text-[10px] text-primary font-bold">(10/20)</span>
+</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-body-sm text-body-sm text-on-surface-variant">12 Ene 2025</span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> ACTIVO
+                </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="h-8 px-2.5 rounded-md hover:bg-surface-container font-label-sm text-label-sm text-text-main flex items-center gap-1 transition-colors" title="Ver Asignaciones de producto">
+<span class="material-symbols-outlined text-[16px]">pie_chart</span> Ver Asignaciones
+                  </button>
+<button class="h-8 px-2.5 rounded-md hover:bg-status-pending-subtle font-label-sm text-label-sm text-status-pending-text flex items-center gap-1 transition-colors" title="Pausar emisión de credenciales">
+<span class="material-symbols-outlined text-[16px]">pause_circle</span> Suspender
+                  </button>
+<button class="h-8 w-8 rounded-md hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" title="Restablecer Clave">
+<span class="material-symbols-outlined text-[18px]">rotate_left</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Marcos Valenzuela (Activo) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-secondary/15 text-secondary font-bold flex items-center justify-center font-label-md text-label-md shrink-0">
+                    MV
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-text-main">Marcos Valenzuela</span>
+<span class="font-body-sm text-body-sm text-text-muted">marcos.v@redcomercial.io</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-code-inline text-code-inline text-text-main bg-surface-container px-2 py-0.5 rounded">marcos-ventas</span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-wrap gap-1.5 max-w-xs">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+                    Master Finanzas <span class="font-code-inline text-[10px] text-primary font-bold">(24/30)</span>
+</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+                    Suscripción Pro <span class="font-code-inline text-[10px] text-status-destructive font-bold">(15/15)</span>
+</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-body-sm text-body-sm text-on-surface-variant">04 Feb 2025</span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> ACTIVO
+                </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="h-8 px-2.5 rounded-md hover:bg-surface-container font-label-sm text-label-sm text-text-main flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">pie_chart</span> Ver Asignaciones
+                  </button>
+<button class="h-8 px-2.5 rounded-md hover:bg-status-pending-subtle font-label-sm text-label-sm text-status-pending-text flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">pause_circle</span> Suspender
+                  </button>
+<button class="h-8 w-8 rounded-md hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" title="Restablecer Clave">
+<span class="material-symbols-outlined text-[18px]">rotate_left</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Elena Morales (Suspendida / Pausada) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm opacity-85">
+<div class="w-9 h-9 rounded-full bg-status-pending/15 text-status-pending font-bold flex items-center justify-center font-label-md text-label-md shrink-0">
+                    EM
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-text-main">Elena Morales</span>
+<span class="font-body-sm text-body-sm text-text-muted">elena.comercial@redcomercial.io</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-code-inline text-code-inline text-text-main bg-surface-container px-2 py-0.5 rounded">elena-comercial</span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-wrap gap-1.5 max-w-xs">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+                    Microcurso local <span class="font-code-inline text-[10px] text-text-muted font-bold">(0/10)</span>
+</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-body-sm text-body-sm text-on-surface-variant">18 Feb 2025</span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-pending-subtle text-status-pending-text font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-pending"></span> SUSPENDIDO
+                </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="h-8 px-2.5 rounded-md hover:bg-surface-container font-label-sm text-label-sm text-text-main flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">pie_chart</span> Ver Asignaciones
+                  </button>
+<button class="h-8 px-2.5 rounded-md bg-status-active-subtle hover:bg-status-active/20 font-label-sm text-label-sm text-status-active-text flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">play_circle</span> Reactivar
+                  </button>
+<button class="h-8 w-8 rounded-md hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" title="Restablecer Clave">
+<span class="material-symbols-outlined text-[18px]">rotate_left</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Roberto Salazar (Activo) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center font-label-md text-label-md shrink-0">
+                    RS
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-text-main">Roberto Salazar</span>
+<span class="font-body-sm text-body-sm text-text-muted">roberto.ventas@redcomercial.io</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-code-inline text-code-inline text-text-main bg-surface-container px-2 py-0.5 rounded">rsalazar-direct</span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-wrap gap-1.5 max-w-xs">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+                    Pack Marketing <span class="font-code-inline text-[10px] text-primary font-bold">(12/20)</span>
+</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+                    Acceso VIP Club <span class="font-code-inline text-[10px] text-primary font-bold">(5/10)</span>
+</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-body-sm text-body-sm text-on-surface-variant">25 Feb 2025</span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> ACTIVO
+                </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="h-8 px-2.5 rounded-md hover:bg-surface-container font-label-sm text-label-sm text-text-main flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">pie_chart</span> Ver Asignaciones
+                  </button>
+<button class="h-8 px-2.5 rounded-md hover:bg-status-pending-subtle font-label-sm text-label-sm text-status-pending-text flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">pause_circle</span> Suspender
+                  </button>
+<button class="h-8 w-8 rounded-md hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" title="Restablecer Clave">
+<span class="material-symbols-outlined text-[18px]">rotate_left</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Diana Figueroa (Pausada) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm opacity-85">
+<div class="w-9 h-9 rounded-full bg-status-pending/15 text-status-pending font-bold flex items-center justify-center font-label-md text-label-md shrink-0">
+                    DF
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-text-main">Diana Figueroa</span>
+<span class="font-body-sm text-body-sm text-text-muted">diana.f@redcomercial.io</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-code-inline text-code-inline text-text-main bg-surface-container px-2 py-0.5 rounded">diana-comercial</span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-wrap gap-1.5 max-w-xs">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+                    Taller Copywriting <span class="font-code-inline text-[10px] text-text-muted font-bold">(7/10)</span>
+</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-body-sm text-body-sm text-on-surface-variant">02 Mar 2025</span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-pending-subtle text-status-pending-text font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-pending"></span> SUSPENDIDO
+                </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="h-8 px-2.5 rounded-md hover:bg-surface-container font-label-sm text-label-sm text-text-main flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">pie_chart</span> Ver Asignaciones
+                  </button>
+<button class="h-8 px-2.5 rounded-md bg-status-active-subtle hover:bg-status-active/20 font-label-sm text-label-sm text-status-active-text flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">play_circle</span> Reactivar
+                  </button>
+<button class="h-8 w-8 rounded-md hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" title="Restablecer Clave">
+<span class="material-symbols-outlined text-[18px]">rotate_left</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: Tomás Herrera (Activo) -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center font-label-md text-label-md shrink-0">
+                    TH
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-text-main">Tomás Herrera</span>
+<span class="font-body-sm text-body-sm text-text-muted">tomas.h@redcomercial.io</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-code-inline text-code-inline text-text-main bg-surface-container px-2 py-0.5 rounded">tomas-ventas</span>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-wrap gap-1.5 max-w-xs">
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+                    Microcurso local <span class="font-code-inline text-[10px] text-primary font-bold">(5/10)</span>
+</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="font-body-sm text-body-sm text-on-surface-variant">10 Mar 2025</span>
+</td>
+<td class="py-3.5 px-space-md">
+<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> ACTIVO
+                </span>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<div class="flex items-center justify-end gap-1">
+<button class="h-8 px-2.5 rounded-md hover:bg-surface-container font-label-sm text-label-sm text-text-main flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">pie_chart</span> Ver Asignaciones
+                  </button>
+<button class="h-8 px-2.5 rounded-md hover:bg-status-pending-subtle font-label-sm text-label-sm text-status-pending-text flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">pause_circle</span> Suspender
+                  </button>
+<button class="h-8 w-8 rounded-md hover:bg-surface-container text-on-surface-variant flex items-center justify-center transition-colors" title="Restablecer Clave">
+<span class="material-symbols-outlined text-[18px]">rotate_left</span>
+</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Mobile Stacked Card Views (Responsive transformation) -->
+<div class="md:hidden flex flex-col p-space-md gap-space-md">
+<!-- Mobile Card 1 -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-sm">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center font-label-md text-label-md">CM</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-text-main">Carlos Mendoza</span>
+<span class="font-body-sm text-body-sm text-text-muted">carlos.m@redcomercial.io</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> ACTIVO
+            </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-1 text-body-sm">
+<div class="flex flex-col">
+<span class="text-text-muted font-label-sm text-label-sm">Usuario</span>
+<span class="font-code-inline text-code-inline text-text-main">demo-vendedor</span>
+</div>
+<div class="flex flex-col">
+<span class="text-text-muted font-label-sm text-label-sm">Alta</span>
+<span class="text-on-surface-variant">12 Ene 2025</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-text-muted font-label-sm text-label-sm">Asignaciones</span>
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">Microcurso (18/25)</span>
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">Pack SEO (10/20)</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-1 pt-space-xs">
+<button class="h-11 bg-surface-card rounded-lg font-label-sm text-label-sm text-text-main flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">pie_chart</span> Asignar
+            </button>
+<button class="h-11 bg-status-pending-subtle text-status-pending-text rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">pause_circle</span> Pausar
+            </button>
+<button class="h-11 bg-surface-card rounded-lg font-label-sm text-label-sm text-on-surface-variant flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">rotate_left</span> Clave
+            </button>
+</div>
+</div>
+<!-- Mobile Card 2: Elena Morales (Suspendida) -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-sm opacity-90">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-status-pending/20 text-status-pending font-bold flex items-center justify-center font-label-md text-label-md">EM</div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-text-main">Elena Morales</span>
+<span class="font-body-sm text-body-sm text-text-muted">elena.comercial@redcomercial.io</span>
+</div>
+</div>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-status-pending-subtle text-status-pending-text font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-status-pending"></span> SUSPENDIDO
+            </span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-1 text-body-sm">
+<div class="flex flex-col">
+<span class="text-text-muted font-label-sm text-label-sm">Usuario</span>
+<span class="font-code-inline text-code-inline text-text-main">elena-comercial</span>
+</div>
+<div class="flex flex-col">
+<span class="text-text-muted font-label-sm text-label-sm">Alta</span>
+<span class="text-on-surface-variant">18 Feb 2025</span>
+</div>
+</div>
+<div class="flex flex-col gap-1">
+<span class="text-text-muted font-label-sm text-label-sm">Asignaciones</span>
+<div class="flex flex-wrap gap-1">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface font-label-sm text-label-sm">Microcurso (0/10)</span>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-1 pt-space-xs">
+<button class="h-11 bg-surface-card rounded-lg font-label-sm text-label-sm text-text-main flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">pie_chart</span> Asignar
+            </button>
+<button class="h-11 bg-status-active-subtle text-status-active-text rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">play_circle</span> Reactivar
+            </button>
+<button class="h-11 bg-surface-card rounded-lg font-label-sm text-label-sm text-on-surface-variant flex items-center justify-center gap-1">
+<span class="material-symbols-outlined text-[16px]">rotate_left</span> Clave
+            </button>
+</div>
+</div>
+</div>
+<!-- Table Footer / Pagination -->
+<div class="p-space-md bg-surface-card flex items-center justify-between">
+<span class="font-body-sm text-body-sm text-text-muted">Mostrando 6 de 6 vendedores registrados</span>
+<div class="flex items-center gap-space-xs">
+<button class="h-8 px-3 rounded bg-surface-container text-text-muted font-label-sm text-label-sm opacity-50 cursor-not-allowed" disabled="">Anterior</button>
+<button class="h-8 w-8 rounded bg-primary-container text-on-primary font-label-sm text-label-sm">1</button>
+<button class="h-8 px-3 rounded bg-surface-container text-text-muted font-label-sm text-label-sm opacity-50 cursor-not-allowed" disabled="">Siguiente</button>
+</div>
+</div>
+</div>
+<!-- Security & Audit Footnote -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col md:flex-row items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">verified_user</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Todas las altas, bajas de contraseña y cambios de estado quedan registrados en la cadena de auditoría criptográfica SHA256.</span>
+</div>
+<a class="font-label-sm text-label-sm text-primary hover:underline shrink-0" href="#">Consultar registro de auditoría →</a>
+</div>
+</div>
+<!-- Inline Script for Password Visibility and Strength Feedback -->
+<script>
+    function togglePassVisibility() {
+      const input = document.getElementById('vendor-pass');
+      const icon = document.getElementById('pass-icon');
+      if (input.type === 'password') {
+        input.type = 'text';
+        icon.textContent = 'visibility_off';
+      } else {
+        input.type = 'password';
+        icon.textContent = 'visibility';
+      }
+    }
+
+    const passInput = document.getElementById('vendor-pass');
+    const b1 = document.getElementById('bar-1');
+    const b2 = document.getElementById('bar-2');
+    const b3 = document.getElementById('bar-3');
+    const strengthLabel = document.getElementById('strength-label');
+
+    passInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      const len = val.length >= 10;
+      const mixed = /[a-z]/.test(val) && /[A-Z]/.test(val);
+      const symbolOrNum = /[0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(val);
+
+      let score = 0;
+      if (val.length > 0) score++;
+      if (len && (mixed || symbolOrNum)) score++;
+      if (len && mixed && symbolOrNum) score++;
+
+      if (score <= 1) {
+        b1.className = 'bg-status-destructive rounded-full h-full';
+        b2.className = 'bg-surface-container rounded-full h-full';
+        b3.className = 'bg-surface-container rounded-full h-full';
+        strengthLabel.className = 'font-label-sm text-label-sm text-status-destructive font-semibold';
+        strengthLabel.textContent = 'Fortaleza: Débil';
+      } else if (score === 2) {
+        b1.className = 'bg-status-pending rounded-full h-full';
+        b2.className = 'bg-status-pending rounded-full h-full';
+        b3.className = 'bg-surface-container rounded-full h-full';
+        strengthLabel.className = 'font-label-sm text-label-sm text-status-pending font-semibold';
+        strengthLabel.textContent = 'Fortaleza: Media';
+      } else {
+        b1.className = 'bg-status-active rounded-full h-full';
+        b2.className = 'bg-status-active rounded-full h-full';
+        b3.className = 'bg-status-active rounded-full h-full';
+        strengthLabel.className = 'font-label-sm text-label-sm text-status-active font-semibold';
+        strengthLabel.textContent = 'Fortaleza: Alta';
+      }
+    });
+  </script>
+</div></main></div></body></html>

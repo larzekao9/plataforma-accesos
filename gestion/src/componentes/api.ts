@@ -10,7 +10,15 @@ export async function llamar<T = unknown>(metodo: "GET" | "POST", ruta: string, 
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
   });
   const datos = await res.json().catch(() => ({}));
-  if (!res.ok) throw new ErrorApi(datos.error ?? "interno", res.status, datos.mensaje);
+  if (!res.ok) {
+    const codigo: string = datos.error ?? "interno";
+    // Avisos globales: el panel los muestra arriba aunque quien llamó ya muestre su propio error
+    if (typeof window !== "undefined" && ruta !== "/api/login") {
+      if (codigo === "sesion") window.dispatchEvent(new Event("sesion-terminada"));
+      else if (["demasiadas_peticiones", "no_disponible"].includes(codigo)) window.dispatchEvent(new CustomEvent("aviso-global", { detail: codigo }));
+    }
+    throw new ErrorApi(codigo, res.status, datos.mensaje);
+  }
   return datos as T;
 }
 

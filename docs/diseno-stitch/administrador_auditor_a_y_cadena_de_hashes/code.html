@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {"darkMode":"class","theme":{"extend":{"colors":{"surface-container":"#eceef0","on-secondary-fixed-variant":"#3f465c","tertiary-fixed":"#d3e4fe","on-surface-variant":"#434655","on-tertiary-fixed-variant":"#38485d","error":"#ba1a1a","code-surface":"#f1f5f9","whatsapp-brand":"#25d366","secondary":"#565e74","on-secondary-fixed":"#131b2e","on-error":"#ffffff","on-secondary":"#ffffff","tertiary-fixed-dim":"#b7c8e1","status-pending-text":"#b45309","primary-fixed":"#dbe1ff","text-main":"#0f172a","background":"#f7f9fb","surface-container-high":"#e6e8ea","tertiary":"#46566c","on-secondary-container":"#5c647a","secondary-fixed-dim":"#bec6e0","status-destructive-text":"#b91c1c","primary-fixed-dim":"#b4c5ff","primary-container":"#2563eb","surface-container-lowest":"#ffffff","inverse-surface":"#2d3133","surface-container-highest":"#e0e3e5","surface-container-low":"#f2f4f6","status-pending-subtle":"#fef3c7","surface-card":"#ffffff","error-container":"#ffdad6","tertiary-container":"#5e6e85","status-active":"#16a34a","surface":"#f7f9fb","on-primary-fixed-variant":"#003ea8","status-pending":"#d97706","on-background":"#191c1e","surface-tint":"#0053db","text-muted":"#64748b","inverse-on-surface":"#eff1f3","status-active-text":"#15803d","surface-bright":"#f7f9fb","secondary-fixed":"#dae2fd","surface-dim":"#d8dadc","outline":"#737686","on-primary-fixed":"#00174b","status-destructive":"#dc2626","surface-border":"#e2e8f0","on-tertiary":"#ffffff","inverse-primary":"#b4c5ff","on-tertiary-container":"#e9f0ff","primary":"#004ac6","on-tertiary-fixed":"#0b1c30","on-primary":"#ffffff","on-surface":"#191c1e","on-primary-container":"#eeefff","status-active-subtle":"#dcfce7","surface-variant":"#e0e3e5","secondary-container":"#dae2fd","outline-variant":"#c3c6d7","on-error-container":"#93000a","status-destructive-subtle":"#fee2e2"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-md":"1rem","space-xl":"2rem","space-xs":"0.25rem","gutter-desktop":"1.5rem","space-sm":"0.5rem","gutter":"1rem","margin":"1rem","margin-desktop":"2rem","space-lg":"1.5rem"},"fontFamily":{"body-sm":["Inter"],"code-display":["JetBrains Mono"],"display-lg":["Inter"],"headline-md":["Inter"],"code-inline":["JetBrains Mono"],"body-lg":["Inter"],"label-md":["Inter"],"body-md":["Inter"],"headline-sm":["Inter"],"label-sm":["Inter"]},"fontSize":{"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"code-display":["28px",{"lineHeight":"34px","letterSpacing":"0.2em","fontWeight":"700"}],"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}],"code-inline":["13px",{"lineHeight":"18px","fontWeight":"500"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}]}}}};</script></head><body class="bg-background font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-50 flex flex-col justify-between select-none"><div class="flex flex-col"><div class="px-space-lg pt-space-lg pb-space-md"><div class="flex items-center gap-space-sm"><div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[22px]">shield_lock</span></div><div class="flex flex-col"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Gestión Accesos</span><span class="font-label-sm text-label-sm text-on-surface-variant bg-surface-container px-1.5 py-0.5 rounded">v2.4</span></div><span class="font-body-sm text-body-sm text-on-surface-variant">Soberanía &amp; Control</span></div></div><div class="mt-space-md flex items-center gap-space-xs px-space-sm py-1 rounded bg-surface-container-high"><span class="w-2 h-2 rounded-full bg-status-active shrink-0"></span><span class="font-label-sm text-label-sm text-on-surface">Entorno Seguro TLS 1.3</span></div></div><nav class="flex flex-col gap-1 px-space-sm mt-space-sm" data-active-classes="bg-primary-container text-on-primary font-label-md rounded-lg"><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="resumen" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-label-md text-label-md">Resumen</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="asignaciones" href="#"><span class="material-symbols-outlined text-[20px]">pie_chart</span><span class="font-label-md text-label-md">Asignaciones</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="accesos" href="#"><span class="material-symbols-outlined text-[20px]">vpn_key</span><span class="font-label-md text-label-md">Accesos</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="productos" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span class="font-label-md text-label-md">Productos</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="vendedores" href="#"><span class="material-symbols-outlined text-[20px]">badge</span><span class="font-label-md text-label-md">Vendedores</span></a><a class="flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="auditoria" href="#"><span class="material-symbols-outlined text-[20px]">verified_user</span><span class="font-label-md text-label-md">Auditoría</span></a></nav></div><div class="p-space-md"><div class="bg-surface-container rounded-lg p-space-sm flex items-center justify-between"><div class="flex flex-col"><span class="font-label-sm text-label-sm text-on-surface-variant">Motor Criptográfico</span><span class="font-code-inline text-code-inline text-on-surface">ECDSA_SHA256</span></div><span class="material-symbols-outlined text-status-active text-[18px]">lock</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-gutter-desktop"><div class="flex items-center gap-space-md"><div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1.5 rounded-lg w-80 text-on-surface-variant"><span class="material-symbols-outlined text-[18px]">search</span><span class="font-body-sm text-body-sm flex-1 select-none">Buscar credencial, cupo o vendedor...</span><span class="font-code-inline text-code-inline bg-surface-container px-1.5 py-0.5 rounded text-on-surface-variant text-[11px]">⌘K</span></div><div class="flex items-center gap-space-xs px-2.5 py-1 rounded-full bg-status-active-subtle"><span class="w-2 h-2 rounded-full bg-status-active animate-pulse"></span><span class="font-label-sm text-label-sm text-status-active-text">Nodo Central Operativo</span></div></div><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-sm"><div class="flex flex-col text-right"><span class="font-label-md text-label-md text-on-surface leading-tight">Carlos Admin</span><span class="font-body-sm text-body-sm text-on-surface-variant leading-tight">Administrador General</span></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div><button class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors cursor-pointer"><span class="material-symbols-outlined text-[18px]">logout</span><span class="font-label-md text-label-md">Salir</span></button></div></header><main class="relative pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<div class="w-full max-w-[1080px] mx-auto px-gutter-desktop py-space-lg flex flex-col gap-space-lg">
+<!-- Header Section: Security & Cryptographic Breadcrumb & Title -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-sm text-label-sm text-primary tracking-wider uppercase">SEGURIDAD &amp; CUMPLIMIENTO</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">/</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant tracking-wider uppercase">REGISTRO INMUTABLE</span>
+</div>
+<div class="flex flex-col sm:flex-row sm:items-end justify-between gap-space-md">
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Auditoría Criptográfica y Registro de Acciones</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl mt-1">
+            Trazabilidad determinista sellada por hashes encadenados. Cada evento administrativo o de emisión se verifica contra el bloque anterior.
+          </p>
+</div>
+<div class="flex items-center gap-2 bg-surface-container px-3 py-1.5 rounded-lg shrink-0">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">verified</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Consenso Local: <span class="font-code-inline text-code-inline text-on-surface">VALIDADO</span></span>
+</div>
+</div>
+</div>
+<!-- Cryptographic Seal Banner & Tamper Simulator -->
+<div class="flex flex-col gap-space-xs">
+<!-- Simulated State Toggle Switcher -->
+<div class="flex items-center justify-between px-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px]">science</span>
+          Simulador de Integridad de Cadena
+        </span>
+<button class="flex items-center gap-2 px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high transition-colors text-on-surface cursor-pointer" id="toggle-tamper-btn" onclick="toggleChainState()">
+<span class="font-label-sm text-label-sm" id="toggle-label">Simular Incidente de Manipulación</span>
+<span class="material-symbols-outlined text-[16px] text-status-pending" id="toggle-icon">warning</span>
+</button>
+</div>
+<!-- Verified Integrity State (Active by Default) -->
+<div class="bg-surface-card rounded-xl p-space-lg shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg transition-all duration-300" id="banner-valid">
+<div class="flex items-start sm:items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-status-active-subtle flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-status-active text-[28px]" style="font-variation-settings: 'FILL' 1;">shield_with_heart</span>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-on-surface">Cadena de hashes: Íntegra</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-semibold">27 registros verificados</span>
+</div>
+<div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-on-surface-variant">
+<span class="font-code-inline text-code-inline text-body-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">terminal</span> SHA-256 + ECDSA_SECP256R1
+              </span>
+<span class="text-on-surface-variant/40">·</span>
+<span class="font-body-sm text-body-sm">Bloque génesis validado</span>
+<span class="text-on-surface-variant/40">·</span>
+<span class="font-body-sm text-body-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> Último sello hace 3 min
+              </span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="flex items-center justify-center gap-1.5 h-11 px-4 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors cursor-pointer" onclick="runVerification()">
+<span class="material-symbols-outlined text-[18px]">rule</span>
+<span>Verificar Integridad Ahora</span>
+</button>
+<button class="flex items-center justify-center gap-1.5 h-11 px-4 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-all cursor-pointer" onclick="exportJsonLog()">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span>Exportar Registro (.json)</span>
+</button>
+</div>
+</div>
+<!-- Tamper Incident Alert Banner (Hidden by Default) -->
+<div class="hidden bg-status-destructive-subtle rounded-xl p-space-lg shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg transition-all duration-300" id="banner-tampered">
+<div class="flex items-start sm:items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-status-destructive flex items-center justify-center shrink-0 animate-bounce">
+<span class="material-symbols-outlined text-on-primary text-[28px]" style="font-variation-settings: 'FILL' 1;">gpp_bad</span>
+</div>
+<div class="flex flex-col">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-headline-sm text-headline-sm text-status-destructive-text">CADENA ROTA en el registro #14</span>
+<span class="font-label-sm text-label-sm px-2 py-0.5 rounded-full bg-status-destructive text-on-primary font-semibold animate-pulse">ALERTA CRÍTICA</span>
+</div>
+<p class="font-body-md text-body-md text-status-destructive-text mt-1 max-w-xl">
+              Posible manipulación de firmas criptográficas o modificación de payload histórico en el nodo. Notificación de emergencia emitida al equipo de seguridad.
+            </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="flex items-center justify-center gap-1.5 h-11 px-4 rounded-lg bg-surface-card hover:bg-surface-container text-on-surface font-label-md text-label-md transition-colors cursor-pointer" onclick="restoreChainState()">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+<span>Restaurar Consenso</span>
+</button>
+<button class="flex items-center justify-center gap-1.5 h-11 px-4 rounded-lg bg-status-destructive text-on-primary font-label-md text-label-md hover:bg-red-700 transition-all cursor-pointer shadow-sm">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Bloqueo Preventivo de Emisión</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Filter & Query Control Center -->
+<div class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-space-md">
+<div class="flex flex-wrap items-center gap-space-sm flex-1">
+<!-- Action Type Filter -->
+<div class="flex items-center gap-2 bg-surface-container-low px-3 py-2 rounded-lg min-w-[200px]">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">filter_list</span>
+<div class="flex flex-col flex-1">
+<label class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider leading-none">Tipo de Acción</label>
+<select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer mt-0.5" id="filter-action">
+<option value="all">Todas las acciones (27)</option>
+<option value="concesion.emitida">Concesiones emitidas (concesion.emitida)</option>
+<option value="asignacion.otorgada">Asignaciones otorgadas (asignacion.otorgada)</option>
+<option value="cupo.ajustado">Modificación de cupos (cupo.ajustado)</option>
+<option value="producto.llave_generada">Claves rotadas/generadas (llave_generada)</option>
+<option value="concesion.suspendida">Suspensiones / Revocaciones</option>
+</select>
+</div>
+</div>
+<!-- Role Filter -->
+<div class="flex items-center gap-2 bg-surface-container-low px-3 py-2 rounded-lg min-w-[150px]">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">group</span>
+<div class="flex flex-col flex-1">
+<label class="font-label-sm text-[10px] text-on-surface-variant uppercase tracking-wider leading-none">Rol</label>
+<select class="bg-transparent font-label-md text-label-md text-on-surface focus:outline-none cursor-pointer mt-0.5" id="filter-role">
+<option value="all">Todos los roles</option>
+<option value="admin">Administrador</option>
+<option value="vendor">Vendedor</option>
+</select>
+</div>
+</div>
+</div>
+<!-- Quick Hash / Actor Search Input -->
+<div class="flex items-center gap-2 bg-surface-container-low px-3 py-2 rounded-lg w-full md:w-72">
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">fingerprint</span>
+<input class="bg-transparent font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none w-full" placeholder="ID corto, hash 0x o actor..." type="text"/>
+<span class="font-code-inline text-[11px] text-on-surface-variant bg-surface-container px-1 py-0.5 rounded">ID</span>
+</div>
+</div>
+<!-- Cryptographic Ledger Table Container -->
+<div class="bg-surface-card rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="px-space-lg py-space-md bg-surface-container-low flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[20px]">account_tree</span>
+<span class="font-label-md text-label-md text-on-surface">Libro Mayor de Eventos (Merkle Tree Root #0027)</span>
+</div>
+<span class="font-code-inline text-code-inline text-body-sm text-on-surface-variant">27 BLOQUES ENCRIPTADOS</span>
+</div>
+<!-- Desktop Data Grid (768px+) -->
+<div class="hidden md:block overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low/50 text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-space-md w-14 text-center">#</th>
+<th class="py-3 px-space-md w-36">Cuándo</th>
+<th class="py-3 px-space-md w-52">Quién</th>
+<th class="py-3 px-space-md">Acción y Contexto</th>
+<th class="py-3 px-space-md w-60">Hash (Merkle Proof)</th>
+<th class="py-3 px-space-md w-24 text-right">Detalle</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface">
+<!-- Record #27: concesion.emitida -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md text-center font-code-inline text-code-inline text-on-surface font-bold">#27</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Hoy, 16:42:10</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">hace 3m</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-label-sm text-label-sm font-bold">
+                    ER
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface leading-tight">Elena R.</span>
+<span class="font-code-inline text-[11px] text-on-surface-variant">usr_vnd_04 · Vendedor</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col gap-1">
+<span class="font-body-md text-body-md text-on-surface font-medium">Elena R. emitió un acceso a Microcurso (demo local)</span>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-code-inline text-[11px] bg-status-active-subtle text-status-active-text px-1.5 py-0.5 rounded">accion: concesion.emitida</span>
+<span class="font-code-inline text-[11px] bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">objeto: concesion #tk_8942</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<button class="font-code-inline text-code-inline text-on-surface bg-surface-container hover:bg-surface-container-high px-2 py-1 rounded flex items-center gap-1 transition-colors cursor-pointer" onclick="copyHash('0x7f4ac9b12fe0a9d8')" title="Copiar hash completo">
+<span>0x7f4a...9b12</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">content_copy</span>
+</button>
+<span class="font-label-sm text-[11px] px-1.5 py-0.5 rounded bg-status-active-subtle text-status-active-text font-semibold flex items-center gap-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> OK
+                  </span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="h-8 px-2.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center gap-1 ml-auto transition-colors cursor-pointer" onclick="openPayloadModal('27')">
+<span class="material-symbols-outlined text-[15px]">code</span>
+<span>JSON</span>
+</button>
+</td>
+</tr>
+<!-- Record #26: cupo.ajustado -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md text-center font-code-inline text-code-inline text-on-surface font-bold">#26</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Hoy, 15:30:04</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">hace 1h 15m</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-label-sm text-label-sm font-bold">
+                    CA
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface leading-tight">Carlos Admin</span>
+<span class="font-code-inline text-[11px] text-on-surface-variant">usr_adm_01 · Admin</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col gap-1">
+<span class="font-body-md text-body-md text-on-surface font-medium">Incrementó cupo de Marcos V. (+15 cupos)</span>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-code-inline text-[11px] bg-secondary-fixed text-on-secondary-fixed-variant px-1.5 py-0.5 rounded">accion: cupo.ajustado</span>
+<span class="font-code-inline text-[11px] bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">delta: +15 | total: 45</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<button class="font-code-inline text-code-inline text-on-surface bg-surface-container hover:bg-surface-container-high px-2 py-1 rounded flex items-center gap-1 transition-colors cursor-pointer" onclick="copyHash('0x3a9e41b80c55d142')" title="Copiar hash completo">
+<span>0x3a9e...d142</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">content_copy</span>
+</button>
+<span class="font-label-sm text-[11px] px-1.5 py-0.5 rounded bg-status-active-subtle text-status-active-text font-semibold flex items-center gap-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> OK
+                  </span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="h-8 px-2.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center gap-1 ml-auto transition-colors cursor-pointer" onclick="openPayloadModal('26')">
+<span class="material-symbols-outlined text-[15px]">code</span>
+<span>JSON</span>
+</button>
+</td>
+</tr>
+<!-- Record #25: asignacion.otorgada -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md text-center font-code-inline text-code-inline text-on-surface font-bold">#25</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Hoy, 14:18:22</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">hace 2h 27m</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-label-sm text-label-sm font-bold">
+                    CA
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface leading-tight">Carlos Admin</span>
+<span class="font-code-inline text-[11px] text-on-surface-variant">usr_adm_01 · Admin</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col gap-1">
+<span class="font-body-md text-body-md text-on-surface font-medium">Asignación de producto 'Taller Pro v2' a Elena R.</span>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-code-inline text-[11px] bg-tertiary-fixed text-on-tertiary-fixed-variant px-1.5 py-0.5 rounded">accion: asignacion.otorgada</span>
+<span class="font-code-inline text-[11px] bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">asig_id: #asg_4412</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<button class="font-code-inline text-code-inline text-on-surface bg-surface-container hover:bg-surface-container-high px-2 py-1 rounded flex items-center gap-1 transition-colors cursor-pointer" onclick="copyHash('0x92f8cc5170d10ea3')" title="Copiar hash completo">
+<span>0x92f8...0ea3</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">content_copy</span>
+</button>
+<span class="font-label-sm text-[11px] px-1.5 py-0.5 rounded bg-status-active-subtle text-status-active-text font-semibold flex items-center gap-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> OK
+                  </span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="h-8 px-2.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center gap-1 ml-auto transition-colors cursor-pointer" onclick="openPayloadModal('25')">
+<span class="material-symbols-outlined text-[15px]">code</span>
+<span>JSON</span>
+</button>
+</td>
+</tr>
+<!-- Record #24: producto.llave_generada -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-lowest">
+<td class="py-3.5 px-space-md text-center font-code-inline text-code-inline text-on-surface font-bold">#24</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Hoy, 11:05:51</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">hace 5h 40m</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-label-sm text-label-sm font-bold">
+                    CA
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface leading-tight">Carlos Admin</span>
+<span class="font-code-inline text-[11px] text-on-surface-variant">usr_adm_01 · Admin</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col gap-1">
+<span class="font-body-md text-body-md text-on-surface font-medium">Rotación periódica del par de llaves ECDSA (Nodo Local)</span>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-code-inline text-[11px] bg-status-pending-subtle text-status-pending-text px-1.5 py-0.5 rounded">accion: producto.llave_generada</span>
+<span class="font-code-inline text-[11px] bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">alg: secp256r1</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<button class="font-code-inline text-code-inline text-on-surface bg-surface-container hover:bg-surface-container-high px-2 py-1 rounded flex items-center gap-1 transition-colors cursor-pointer" onclick="copyHash('0xbb41a0e19483dc28')" title="Copiar hash completo">
+<span>0xbb41...dc28</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">content_copy</span>
+</button>
+<span class="font-label-sm text-[11px] px-1.5 py-0.5 rounded bg-status-active-subtle text-status-active-text font-semibold flex items-center gap-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> OK
+                  </span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="h-8 px-2.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center gap-1 ml-auto transition-colors cursor-pointer" onclick="openPayloadModal('24')">
+<span class="material-symbols-outlined text-[15px]">code</span>
+<span>JSON</span>
+</button>
+</td>
+</tr>
+<!-- Record #23: concesion.suspendida -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-3.5 px-space-md text-center font-code-inline text-code-inline text-on-surface font-bold">#23</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface">Ayer, 19:12:00</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">hace 21h</span>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-2">
+<div class="w-7 h-7 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-label-sm text-label-sm font-bold">
+                    MV
+                  </div>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface leading-tight">Marcos V.</span>
+<span class="font-code-inline text-[11px] text-on-surface-variant">usr_vnd_02 · Vendedor</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex flex-col gap-1">
+<span class="font-body-md text-body-md text-on-surface font-medium">Suspensión cautelar de credencial solicitada por cliente</span>
+<div class="flex items-center gap-2 flex-wrap">
+<span class="font-code-inline text-[11px] bg-status-destructive-subtle text-status-destructive-text px-1.5 py-0.5 rounded">accion: concesion.suspendida</span>
+<span class="font-code-inline text-[11px] bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">id: #tk_7301</span>
+</div>
+</div>
+</td>
+<td class="py-3.5 px-space-md">
+<div class="flex items-center gap-1.5">
+<button class="font-code-inline text-code-inline text-on-surface bg-surface-container hover:bg-surface-container-high px-2 py-1 rounded flex items-center gap-1 transition-colors cursor-pointer" onclick="copyHash('0x65dc77fe8902ba14')" title="Copiar hash completo">
+<span>0x65dc...ba14</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">content_copy</span>
+</button>
+<span class="font-label-sm text-[11px] px-1.5 py-0.5 rounded bg-status-active-subtle text-status-active-text font-semibold flex items-center gap-0.5">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> OK
+                  </span>
+</div>
+</td>
+<td class="py-3.5 px-space-md text-right">
+<button class="h-8 px-2.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center gap-1 ml-auto transition-colors cursor-pointer" onclick="openPayloadModal('23')">
+<span class="material-symbols-outlined text-[15px]">code</span>
+<span>JSON</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Mobile Data Representation (Cards stacked, <768px) -->
+<div class="block md:hidden p-space-md space-y-space-md">
+<!-- Card #27 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-code-inline text-code-inline font-bold text-on-surface">Bloque #27</span>
+<span class="font-label-sm text-[11px] px-2 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> Hash OK
+            </span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center font-label-sm text-[10px] font-bold">
+              ER
+            </div>
+<span class="font-label-md text-label-md text-on-surface">Elena R. (usr_vnd_04)</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm ml-auto">hace 3m</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface">Elena R. emitió un acceso a Microcurso (demo local)</p>
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="font-code-inline text-[10px] bg-status-active-subtle text-status-active-text px-1.5 py-0.5 rounded">concesion.emitida</span>
+<span class="font-code-inline text-[10px] bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">#tk_8942</span>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs mt-1">
+<button class="flex-1 h-11 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center justify-center gap-1 transition-colors" onclick="copyHash('0x7f4ac9b12fe0a9d8')">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>Copiar Hash</span>
+</button>
+<button class="flex-1 h-11 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm flex items-center justify-center gap-1 transition-colors" onclick="openPayloadModal('27')">
+<span class="material-symbols-outlined text-[16px]">code</span>
+<span>Ver Payload</span>
+</button>
+</div>
+</div>
+<!-- Card #26 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-code-inline text-code-inline font-bold text-on-surface">Bloque #26</span>
+<span class="font-label-sm text-[11px] px-2 py-0.5 rounded-full bg-status-active-subtle text-status-active-text font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> Hash OK
+            </span>
+</div>
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-primary-fixed text-on-primary-fixed flex items-center justify-center font-label-sm text-[10px] font-bold">
+              CA
+            </div>
+<span class="font-label-md text-label-md text-on-surface">Carlos Admin (usr_adm_01)</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm ml-auto">hace 1h</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface">Incrementó cupo de Marcos V. (+15 cupos)</p>
+<div class="flex flex-wrap items-center gap-1.5">
+<span class="font-code-inline text-[10px] bg-secondary-fixed text-on-secondary-fixed-variant px-1.5 py-0.5 rounded">cupo.ajustado</span>
+<span class="font-code-inline text-[10px] bg-surface-container text-on-surface-variant px-1.5 py-0.5 rounded">+15 / total 45</span>
+</div>
+<div class="flex items-center gap-space-sm pt-space-xs mt-1">
+<button class="flex-1 h-11 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center justify-center gap-1 transition-colors" onclick="copyHash('0x3a9e41b80c55d142')">
+<span class="material-symbols-outlined text-[16px]">content_copy</span>
+<span>Copiar Hash</span>
+</button>
+<button class="flex-1 h-11 rounded-lg bg-primary-container text-on-primary font-label-sm text-label-sm flex items-center justify-center gap-1 transition-colors" onclick="openPayloadModal('26')">
+<span class="material-symbols-outlined text-[16px]">code</span>
+<span>Ver Payload</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Pagination & Ledger Summary Footer -->
+<div class="px-space-lg py-space-md bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm">
+<span class="font-body-sm text-body-sm text-on-surface-variant">
+          Mostrando los últimos 5 de 27 eventos criptográficamente auditados
+        </span>
+<div class="flex items-center gap-1">
+<button class="h-8 px-2.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm cursor-not-allowed opacity-60">Anterior</button>
+<span class="font-code-inline text-[12px] px-2 text-on-surface font-semibold">1 / 6</span>
+<button class="h-8 px-2.5 rounded bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm transition-colors cursor-pointer">Siguiente</button>
+</div>
+</div>
+</div>
+<!-- Security Guarantee & Immutability Micro-card -->
+<div class="bg-surface-container rounded-xl p-space-md flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-primary text-[22px]">enhanced_encryption</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Validación Automática de Bloques Pasados</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Cada transacción calcula <span class="font-code-inline text-[11px] text-on-surface">H(i) = SHA256(H(i-1) + Payload + Sign)</span> previniendo repudios retroactivos.</span>
+</div>
+</div>
+<div class="flex items-center gap-2 shrink-0">
+<span class="font-code-inline text-[11px] text-on-surface-variant bg-surface-container-high px-2 py-1 rounded">Soberanía de Nodo: Local</span>
+</div>
+</div>
+</div>
+<!-- Interactive Modal for Cryptographic Verified JSON Payload -->
+<div class="fixed inset-0 z-50 hidden flex items-center justify-center p-space-md bg-inverse-surface/60 backdrop-blur-sm" id="payload-modal">
+<div class="bg-surface-card rounded-xl max-w-xl w-full p-space-lg shadow-xl flex flex-col gap-space-md max-h-[921px] overflow-hidden">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[22px]">data_object</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface" id="modal-title">Payload del Registro #27</h3>
+</div>
+<button class="w-8 h-8 rounded-lg flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors cursor-pointer" onclick="closePayloadModal()">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        Payload firmado inmutable con firma determinista ECDSA generada al registrar el evento.
+      </p>
+<div class="bg-code-surface p-space-md rounded-lg overflow-x-auto max-h-72">
+<pre class="font-code-inline text-code-inline text-text-main text-[12px] leading-relaxed" id="modal-json"></pre>
+</div>
+<div class="flex items-center justify-between pt-space-xs">
+<button class="h-11 px-4 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center gap-2 transition-colors cursor-pointer" onclick="copyModalJson()">
+<span class="material-symbols-outlined text-[18px]">copy_all</span>
+<span>Copiar Payload</span>
+</button>
+<button class="h-11 px-6 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md hover:bg-primary transition-colors cursor-pointer" onclick="closePayloadModal()">
+          Entendido
+        </button>
+</div>
+</div>
+</div>
+<!-- Toast Notification for Clipboards and Integrity Checks -->
+<div class="fixed bottom-6 right-6 z-50 hidden bg-inverse-surface text-inverse-on-surface px-4 py-2.5 rounded-lg shadow-lg flex items-center gap-2 transition-all" id="toast">
+<span class="material-symbols-outlined text-[18px] text-status-active" id="toast-icon">check_circle</span>
+<span class="font-body-md text-body-md" id="toast-message">Hash copiado al portapapeles</span>
+</div>
+</div>
+<script>
+  // Ensure the sidebar navigation shows 'Auditoría' as active
+  document.addEventListener("DOMContentLoaded", () => {
+    const auditoriaLink = document.querySelector('aside nav a[data-path="auditoria"]');
+    if (auditoriaLink) {
+      document.querySelectorAll('aside nav a').forEach(el => {
+        el.className = "flex items-center gap-space-sm px-space-sm py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors";
+      });
+      auditoriaLink.className = "flex items-center gap-space-sm px-space-sm py-2.5 bg-primary-container text-on-primary font-label-md rounded-lg";
+    }
+  });
+
+  // State Management for Tampering Simulation
+  let isTampered = false;
+
+  function toggleChainState() {
+    isTampered = !isTampered;
+    const bannerValid = document.getElementById('banner-valid');
+    const bannerTampered = document.getElementById('banner-tampered');
+    const toggleLabel = document.getElementById('toggle-label');
+    const toggleIcon = document.getElementById('toggle-icon');
+
+    if (isTampered) {
+      bannerValid.classList.add('hidden');
+      bannerTampered.classList.remove('hidden');
+      toggleLabel.innerText = "Restablecer Cadena Íntegra";
+      toggleIcon.innerText = "verified";
+      toggleIcon.className = "material-symbols-outlined text-[16px] text-status-active";
+      showToast("ALERTA: Simulación de discrepancia criptográfica activada", "warning", "text-status-pending");
+    } else {
+      bannerValid.classList.remove('hidden');
+      bannerTampered.classList.add('hidden');
+      toggleLabel.innerText = "Simular Incidente de Manipulación";
+      toggleIcon.innerText = "warning";
+      toggleIcon.className = "material-symbols-outlined text-[16px] text-status-pending";
+      showToast("Cadena restaurada. 27 bloques verificados con éxito", "check_circle", "text-status-active");
+    }
+  }
+
+  function restoreChainState() {
+    isTampered = true;
+    toggleChainState();
+  }
+
+  function runVerification() {
+    showToast("Verificando árboles de Merkle... 27/27 firmas válidas", "verified", "text-primary");
+  }
+
+  function exportJsonLog() {
+    showToast("Descargando ledger_inmutable_v2.4.json...", "download", "text-primary");
+  }
+
+  // Toast System
+  function showToast(text, icon = "check_circle", iconColor = "text-status-active") {
+    const toast = document.getElementById('toast');
+    const msg = document.getElementById('toast-message');
+    const iconEl = document.getElementById('toast-icon');
+    msg.innerText = text;
+    iconEl.innerText = icon;
+    iconEl.className = `material-symbols-outlined text-[18px] ${iconColor}`;
+    toast.classList.remove('hidden');
+    setTimeout(() => {
+      toast.classList.add('hidden');
+    }, 3200);
+  }
+
+  // Copy Hash
+  function copyHash(hashStr) {
+    navigator.clipboard.writeText(hashStr).then(() => {
+      showToast("Hash copiado: " + hashStr);
+    }).catch(() => {
+      showToast("Copiado al portapapeles");
+    });
+  }
+
+  // Payload Samples per Block ID
+  const payloadData = {
+    "27": {
+      "block_index": 27,
+      "timestamp": "2025-05-18T16:42:10.842Z",
+      "prev_hash": "0x3a9e41b80c55d142cbf1098849ad7b21e84a8bb8",
+      "merkle_root": "0x7f4ac9b12fe0a9d8001e56cf998a44b1c2098b12",
+      "actor": {
+        "id": "usr_vnd_04",
+        "name": "Elena Ramos",
+        "role": "vendedor"
+      },
+      "event": {
+        "accion": "concesion.emitida",
+        "concesion_id": "tk_8942",
+        "producto_slug": "microcurso-demo-local",
+        "vencimiento": "2025-06-18T16:42:10.000Z",
+        "cupo_restante_vendedor": 14
+      },
+      "signature": "MEQCIG9X2eZ8U+4fDk7y0A7Fj5W4K6u9N8b7P0v3k7J6m9aAAiBe6m0x1p2q3r4s5t6u7v8w9x0y1z2a3b4c5d6e7f8g=="
+    },
+    "26": {
+      "block_index": 26,
+      "timestamp": "2025-05-18T15:30:04.120Z",
+      "prev_hash": "0x92f8cc5170d10ea38891029cba4839211029b932",
+      "merkle_root": "0x3a9e41b80c55d142cbf1098849ad7b21e84a8bb8",
+      "actor": {
+        "id": "usr_adm_01",
+        "name": "Carlos Admin",
+        "role": "administrador"
+      },
+      "event": {
+        "accion": "cupo.ajustado",
+        "target_vendedor": "usr_vnd_02",
+        "delta": 15,
+        "cupo_anterior": 30,
+        "cupo_actualizado": 45,
+        "motivo": "Ampliación de campaña mayo"
+      },
+      "signature": "MEUCIQDx4eY7V+2gCj6x1B6Ei4V3L5t8M7a6O9u2j5I4l8bAAiEAw8m9x0p1q2r3s4t5u6v7w8x9y0z1a2b3c4d5e6f7g8=="
+    },
+    "25": {
+      "block_index": 25,
+      "timestamp": "2025-05-18T14:18:22.019Z",
+      "prev_hash": "0xbb41a0e19483dc2847bb1002ca87593cba394801",
+      "merkle_root": "0x92f8cc5170d10ea38891029cba4839211029b932",
+      "actor": {
+        "id": "usr_adm_01",
+        "name": "Carlos Admin",
+        "role": "administrador"
+      },
+      "event": {
+        "accion": "asignacion.otorgada",
+        "asignacion_id": "asg_4412",
+        "vendedor_id": "usr_vnd_04",
+        "producto_slug": "taller-pro-v2",
+        "cupo_inicial": 20
+      },
+      "signature": "MEQCIF9Y3fZ9V+5hEl8z2B8Gk6X5L7v0O9c8Q1w4l8K7n0bAAiBf7n1y2q3r4s5t6u7v8w9x0y1z2a3b4c5d6e7f8g9h=="
+    },
+    "24": {
+      "block_index": 24,
+      "timestamp": "2025-05-18T11:05:51.552Z",
+      "prev_hash": "0x65dc77fe8902ba141938bca8793010bfe1192837",
+      "merkle_root": "0xbb41a0e19483dc2847bb1002ca87593cba394801",
+      "actor": {
+        "id": "usr_adm_01",
+        "name": "Carlos Admin",
+        "role": "administrador"
+      },
+      "event": {
+        "accion": "producto.llave_generada",
+        "algoritmo": "ECDSA_SECP256R1",
+        "public_key_fingerprint": "SHA256:4f99b22a019d...eec8",
+        "tipo": "rotacion_programada"
+      },
+      "signature": "MEUCIEv2dX6U+3fBj5w0A5Dh3U2K4s7L6z9N8t1i4H3k7aAAiEAv7l8w9o0p1q2r3s4t5u6v7w8x9y0z1a2b3c4d5e6f=="
+    },
+    "23": {
+      "block_index": 23,
+      "timestamp": "2025-05-17T19:12:00.004Z",
+      "prev_hash": "0x12a9bc837e012fe901a87bca678902ba11928399",
+      "merkle_root": "0x65dc77fe8902ba141938bca8793010bfe1192837",
+      "actor": {
+        "id": "usr_vnd_02",
+        "name": "Marcos Valenzuela",
+        "role": "vendedor"
+      },
+      "event": {
+        "accion": "concesion.suspendida",
+        "concesion_id": "tk_7301",
+        "motivo": "solicitud_cliente_perdida_dispositivo"
+      },
+      "signature": "MEQCIG7W1dY7T+1eCj4v9Z2Eg2T1J3r5K4y7M6s0g2F1j5AAiAcu6k7v8n9o0p1q2r3s4t5u6v7w8x9y0z1a2b3c4d5e=="
+    }
+  };
+
+  let activeModalJsonText = "";
+
+  function openPayloadModal(blockId) {
+    const modal = document.getElementById('payload-modal');
+    const title = document.getElementById('modal-title');
+    const code = document.getElementById('modal-json');
+    const data = payloadData[blockId] || payloadData["27"];
+    
+    title.innerText = `Payload del Registro #${data.block_index}`;
+    activeModalJsonText = JSON.stringify(data, null, 2);
+    code.innerText = activeModalJsonText;
+    modal.classList.remove('hidden');
+  }
+
+  function closePayloadModal() {
+    document.getElementById('payload-modal').classList.add('hidden');
+  }
+
+  function copyModalJson() {
+    if (activeModalJsonText) {
+      navigator.clipboard.writeText(activeModalJsonText).then(() => {
+        showToast("JSON copiado al portapapeles");
+      });
+    }
+  }
+</script></main></div></body></html>

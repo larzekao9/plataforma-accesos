@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_blank" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "tertiary-fixed-dim": "#b7c8e1", "on-secondary-fixed": "#131b2e", "tertiary": "#46566c", "surface-tint": "#0053db", "surface-card": "#ffffff", "on-surface-variant": "#434655", "outline-variant": "#c3c6d7", "surface-container-lowest": "#ffffff", "on-tertiary-container": "#e9f0ff", "on-tertiary-fixed-variant": "#38485d", "on-primary": "#ffffff", "secondary-fixed-dim": "#bec6e0", "inverse-primary": "#b4c5ff", "status-active": "#16a34a", "error-container": "#ffdad6", "surface-border": "#e2e8f0", "secondary": "#565e74", "tertiary-container": "#5e6e85", "status-pending-text": "#b45309", "status-destructive": "#dc2626", "primary-fixed": "#dbe1ff", "on-secondary-container": "#5c647a", "on-error": "#ffffff", "tertiary-fixed": "#d3e4fe", "surface-container-low": "#f2f4f6", "on-secondary": "#ffffff", "inverse-on-surface": "#eff1f3", "on-tertiary-fixed": "#0b1c30", "surface": "#f7f9fb", "whatsapp-brand": "#25d366", "surface-container-highest": "#e0e3e5", "on-primary-fixed-variant": "#003ea8", "status-destructive-subtle": "#fee2e2", "status-pending": "#d97706", "surface-bright": "#f7f9fb", "on-primary-fixed": "#00174b", "code-surface": "#f1f5f9", "surface-variant": "#e0e3e5", "surface-container-high": "#e6e8ea", "on-background": "#191c1e", "on-tertiary": "#ffffff", "background": "#f7f9fb", "status-pending-subtle": "#fef3c7", "on-secondary-fixed-variant": "#3f465c", "status-destructive-text": "#b91c1c", "primary-container": "#2563eb", "text-main": "#0f172a", "surface-dim": "#d8dadc", "error": "#ba1a1a", "surface-container": "#eceef0", "primary": "#004ac6", "primary-fixed-dim": "#b4c5ff", "secondary-fixed": "#dae2fd", "text-muted": "#64748b", "status-active-subtle": "#dcfce7", "on-surface": "#191c1e", "status-active-text": "#15803d", "on-primary-container": "#eeefff", "secondary-container": "#dae2fd", "inverse-surface": "#2d3133", "on-error-container": "#93000a", "outline": "#737686" }, borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, spacing: { "margin": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "gutter-desktop": "1.5rem", "gutter": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "space-md": "1rem", "margin-desktop": "2rem" }, fontFamily: { "label-sm": ["Inter"], "body-lg": ["Inter"], "code-inline": ["JetBrains Mono"], "display-lg": ["Inter"], "headline-sm": ["Inter"], "headline-md": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "code-display": ["JetBrains Mono"], "label-md": ["Inter"] }, fontSize: { "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "600" }], "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }], "code-inline": ["13px", { lineHeight: "18px", fontWeight: "500" }], "display-lg": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "700" }], "headline-sm": ["18px", { lineHeight: "26px", letterSpacing: "-0.01em", fontWeight: "600" }], "headline-md": ["24px", { lineHeight: "32px", letterSpacing: "-0.015em", fontWeight: "600" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "body-sm": ["12px", { lineHeight: "16px", fontWeight: "400" }], "code-display": ["28px", { lineHeight: "34px", letterSpacing: "0.2em", fontWeight: "700" }], "label-md": ["13px", { lineHeight: "18px", letterSpacing: "0.01em", fontWeight: "600" }] } } } };</script><style>@layer base { html, body { width: 100%; min-height: 100%; margin: 0; padding: 0; } body { overscroll-behavior-y: none; } .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); } .pt-safe { padding-top: env(safe-area-inset-top, 0px); } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased flex flex-col min-h-screen"><main class="flex-1 flex flex-col w-full bg-surface pt-safe pb-safe"><div class="flex flex-col w-full px-margin pb-space-xl">
+<!-- Brand & Identity Header -->
+<header class="flex flex-col items-center text-center mt-space-md mb-space-lg">
+<!-- Institutional Shield Emblem -->
+<div class="w-14 h-14 rounded-xl bg-primary-fixed flex items-center justify-center text-primary-container shadow-sm mb-space-sm">
+<svg aria-hidden="true" class="w-8 h-8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+<path d="M9.5 12h5"></path>
+<path d="M12 9.5v5"></path>
+</svg>
+</div>
+<!-- Hierarchy & Meta -->
+<h1 class="font-headline-md text-headline-md text-text-main font-semibold tracking-tight">
+      Gestión de Accesos
+    </h1>
+<p class="font-body-md text-body-md text-text-muted mt-space-xs max-w-xs leading-snug">
+      Panel operativo para personal autorizado (administrador o vendedor)
+    </p>
+<!-- Environment Security Chip -->
+<div class="mt-space-md inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant">
+<svg aria-hidden="true" class="w-3.5 h-3.5 text-status-active shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewbox="0 0 24 24">
+<rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect>
+<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+</svg>
+<span class="font-label-sm text-label-sm tracking-wide">
+        Conexión cifrada TLS 1.3 · CSP Estricto
+      </span>
+</div>
+</header>
+<!-- Interactive Security Alert Section (role="alert") -->
+<section aria-label="Contenedor de alertas del sistema" class="flex flex-col mb-space-lg">
+<!-- Mode Switcher for Design Review -->
+<div class="flex items-center justify-between mb-space-xs">
+<span class="font-label-sm text-label-sm text-text-muted uppercase tracking-wider">
+        Simulador de Respuestas
+      </span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Demostración UX</span>
+</div>
+<div aria-label="Selector de alertas simuladas" class="grid grid-cols-3 gap-1.5 p-1 bg-surface-container rounded-lg mb-space-sm" role="tablist">
+<button aria-controls="alert-container" aria-selected="true" class="h-9 px-1 rounded font-label-sm text-label-sm font-semibold transition-all bg-surface-card text-text-main shadow-sm truncate text-center" id="tab-err-1" onclick="selectAlert(1)" role="tab" type="button">
+        Inválido
+      </button>
+<button aria-controls="alert-container" aria-selected="false" class="h-9 px-1 rounded font-label-sm text-label-sm font-medium transition-all text-text-muted hover:text-text-main truncate text-center" id="tab-err-2" onclick="selectAlert(2)" role="tab" type="button">
+        Rate Limit
+      </button>
+<button aria-controls="alert-container" aria-selected="false" class="h-9 px-1 rounded font-label-sm text-label-sm font-medium transition-all text-text-muted hover:text-text-main truncate text-center" id="tab-err-3" onclick="selectAlert(3)" role="tab" type="button">
+        Conexión
+      </button>
+</div>
+<!-- Dynamic Alert Box -->
+<div class="bg-status-destructive-subtle text-status-destructive-text rounded-xl p-space-md shadow-sm transition-all duration-200" id="alert-container" role="alert">
+<!-- Variant 1: Credentials Invalid (Default) -->
+<div class="flex flex-col gap-2" id="alert-content-1">
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-status-destructive/15 flex items-center justify-center shrink-0 mt-0.5">
+<svg aria-hidden="true" class="w-5 h-5 text-status-destructive" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<line x1="12" x2="12" y1="8" y2="12"></line>
+<line x1="12" x2="12.01" y1="16" y2="16"></line>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-label-md text-label-md font-semibold text-status-destructive-text">
+              Usuario o contraseña incorrectos.
+            </h2>
+<p class="font-body-sm text-body-sm text-status-destructive-text/90 mt-0.5">
+              Por protocolo de seguridad, no se especifica si el fallo corresponde al usuario o a la contraseña.
+            </p>
+</div>
+</div>
+</div>
+<!-- Variant 2: Rate Limit / Cooldown -->
+<div class="hidden flex-col gap-2.5" id="alert-content-2">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-status-pending/20 flex items-center justify-center shrink-0 mt-0.5">
+<svg aria-hidden="true" class="w-5 h-5 text-status-pending" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<polyline points="12 6 12 12 16 14"></polyline>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-label-md text-label-md font-semibold text-status-pending-text">
+                Demasiados intentos.
+              </h2>
+<p class="font-body-sm text-body-sm text-status-pending-text/90 mt-0.5">
+                Vuelve a probar en <span class="font-semibold">2 minuto(s)</span> para proteger la terminal.
+              </p>
+</div>
+</div>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-status-pending-subtle text-status-pending-text font-code-inline text-code-inline font-bold self-start shrink-0">
+            01:59
+          </span>
+</div>
+<!-- Progress Bar -->
+<div aria-valuemax="100" aria-valuemin="0" aria-valuenow="65" class="w-full bg-surface-border rounded-full h-1.5 overflow-hidden mt-1" role="progressbar">
+<div class="bg-status-pending h-full rounded-full transition-all duration-300" style="width: 65%;"></div>
+</div>
+</div>
+<!-- Variant 3: Network / Gateway Unreachable -->
+<div class="hidden flex-col gap-2" id="alert-content-3">
+<div class="flex items-start gap-3">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center shrink-0 mt-0.5">
+<svg aria-hidden="true" class="w-5 h-5 text-secondary" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<line x1="1" x2="23" y1="1" y2="23"></line>
+<path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+<path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+<path d="M10.71 5.05A16 16 0 0 1 22.58 9"></path>
+<path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+<path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+<line x1="12" x2="12.01" y1="20" y2="20"></line>
+</svg>
+</div>
+<div class="flex flex-col">
+<h2 class="font-label-md text-label-md font-semibold text-text-main">
+              No se pudo conectar.
+            </h2>
+<p class="font-body-sm text-body-sm text-text-muted mt-0.5">
+              Comprueba la red local e intenta de nuevo. Los detalles de infraestructura permanecen restringidos.
+            </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Login Form Surface Card -->
+<form class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col gap-space-md" id="login-form" novalidate="" onsubmit="handleLoginSubmit(event)">
+<!-- Field: Username -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md font-semibold text-text-main flex items-center justify-between" for="username-input">
+<span>Usuario</span>
+<span class="font-label-sm text-label-sm text-text-muted font-normal">ID de operador</span>
+</label>
+<div class="relative flex items-center">
+<div class="absolute left-3.5 text-text-muted pointer-events-none flex items-center justify-center">
+<svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+<circle cx="12" cy="7" r="4"></circle>
+</svg>
+</div>
+<input autocomplete="username" class="w-full h-12 pl-11 pr-4 bg-surface-container-lowest text-text-main font-body-md text-body-md rounded-lg outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary placeholder:text-text-muted/60 transition-all duration-150" id="username-input" name="username" placeholder="ej. admin.central o vend_04" required="" type="text"/>
+</div>
+</div>
+<!-- Field: Password -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md font-semibold text-text-main" for="password-input">
+          Contraseña
+        </label>
+<span class="font-label-sm text-label-sm text-text-muted font-normal">Mín. 8 caracteres</span>
+</div>
+<div class="relative flex items-center">
+<div class="absolute left-3.5 text-text-muted pointer-events-none flex items-center justify-center">
+<svg aria-hidden="true" class="w-5 h-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<rect height="11" rx="2" ry="2" width="18" x="3" y="11"></rect>
+<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+</svg>
+</div>
+<input autocomplete="current-password" class="w-full h-12 pl-11 pr-12 bg-surface-container-lowest text-text-main font-body-md text-body-md rounded-lg outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary placeholder:text-text-muted/60 transition-all duration-150 font-code-inline" id="password-input" name="password" placeholder="••••••••••••" required="" type="password"/>
+<!-- Toggle Visibility Button (touch target >= 44px) -->
+<button aria-label="Mostrar contraseña" class="absolute right-1 w-11 h-11 flex items-center justify-center text-text-muted hover:text-text-main active:scale-95 transition-all rounded-md focus:outline-none focus:ring-2 focus:ring-primary" id="toggle-pwd-btn" onclick="togglePasswordVisibility()" type="button">
+<!-- Eye Icon (hidden by default) -->
+<svg aria-hidden="true" class="w-5 h-5 hidden" fill="none" id="icon-eye" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+<circle cx="12" cy="12" r="3"></circle>
+</svg>
+<!-- Eye Off Icon (shown by default) -->
+<svg aria-hidden="true" class="w-5 h-5" fill="none" id="icon-eye-off" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+<line x1="1" x2="23" y1="1" y2="23"></line>
+</svg>
+</button>
+</div>
+</div>
+<!-- Submit Action Button (50px height) -->
+<button class="mt-space-xs w-full h-[50px] min-h-[50px] bg-primary-container text-on-primary font-label-md text-label-md font-semibold rounded-lg flex items-center justify-center gap-2 active:scale-[0.98] transition-all shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary" id="submit-btn" type="submit">
+<span id="btn-text">Entrar</span>
+<svg aria-hidden="true" class="w-5 h-5 animate-spin hidden text-on-primary" fill="none" id="btn-spinner" viewbox="0 0 24 24">
+<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+<path class="opacity-75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" fill="currentColor"></path>
+</svg>
+</button>
+</form>
+<!-- Technical Recovery & Central Help Footer -->
+<footer class="mt-space-lg flex flex-col items-center text-center gap-space-sm px-space-xs">
+<div class="flex items-center gap-2 text-text-muted">
+<svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewbox="0 0 24 24">
+<circle cx="12" cy="12" r="10"></circle>
+<path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+<line x1="12" x2="12.01" y1="17" y2="17"></line>
+</svg>
+<span class="font-body-sm text-body-sm">
+        ¿Credenciales olvidadas o usuario suspendido?
+      </span>
+</div>
+<!-- WhatsApp / Direct Administrator Contact Trigger -->
+<a class="w-full min-h-[44px] h-11 px-4 rounded-lg bg-surface-card text-text-main font-label-md text-label-md font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-[0.99] transition-all hover:bg-surface-container-low" href="https://wa.me/message/ADMINSUPPORT" rel="noopener noreferrer" target="_blank">
+<svg aria-hidden="true" class="w-4 h-4 text-whatsapp-brand shrink-0" fill="currentColor" viewbox="0 0 24 24">
+<path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.04 14.69 2 12.04 2ZM12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.68 12.04 3.68C14.25 3.68 16.31 4.54 17.87 6.1C19.42 7.66 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15Z"></path>
+</svg>
+<span>Contactar con Administrador Central</span>
+</a>
+<!-- Terminal Operational Details -->
+<div class="mt-space-xs flex items-center justify-center gap-2 font-body-sm text-body-sm text-text-muted">
+<span>Nodo: <strong class="font-code-inline font-medium text-text-main">auth-pri-01</strong></span>
+<span>•</span>
+<span>Versión <strong class="font-code-inline font-medium text-text-main">v4.18.2</strong></span>
+</div>
+</footer>
+</div>
+<script>
+  // Password Visibility Toggle
+  function togglePasswordVisibility() {
+    const input = document.getElementById('password-input');
+    const eyeIcon = document.getElementById('icon-eye');
+    const eyeOffIcon = document.getElementById('icon-eye-off');
+    const btn = document.getElementById('toggle-pwd-btn');
+
+    if (input.type === 'password') {
+      input.type = 'text';
+      eyeIcon.classList.remove('hidden');
+      eyeOffIcon.classList.add('hidden');
+      btn.setAttribute('aria-label', 'Ocultar contraseña');
+    } else {
+      input.type = 'password';
+      eyeIcon.classList.add('hidden');
+      eyeOffIcon.classList.remove('hidden');
+      btn.setAttribute('aria-label', 'Mostrar contraseña');
+    }
+  }
+
+  // Interactive Tab Switcher for Design Review Variants
+  function selectAlert(variantIndex) {
+    const container = document.getElementById('alert-container');
+    const c1 = document.getElementById('alert-content-1');
+    const c2 = document.getElementById('alert-content-2');
+    const c3 = document.getElementById('alert-content-3');
+
+    const t1 = document.getElementById('tab-err-1');
+    const t2 = document.getElementById('tab-err-2');
+    const t3 = document.getElementById('tab-err-3');
+
+    // Reset tabs
+    [t1, t2, t3].forEach(tab => {
+      tab.classList.remove('bg-surface-card', 'text-text-main', 'shadow-sm', 'font-semibold');
+      tab.classList.add('text-text-muted', 'font-medium');
+      tab.setAttribute('aria-selected', 'false');
+    });
+
+    // Reset contents
+    c1.classList.add('hidden');
+    c1.classList.remove('flex');
+    c2.classList.add('hidden');
+    c2.classList.remove('flex');
+    c3.classList.add('hidden');
+    c3.classList.remove('flex');
+
+    // Reset container theme classes
+    container.className = 'rounded-xl p-space-md shadow-sm transition-all duration-200';
+
+    if (variantIndex === 1) {
+      t1.classList.add('bg-surface-card', 'text-text-main', 'shadow-sm', 'font-semibold');
+      t1.classList.remove('text-text-muted', 'font-medium');
+      t1.setAttribute('aria-selected', 'true');
+      container.classList.add('bg-status-destructive-subtle', 'text-status-destructive-text');
+      c1.classList.remove('hidden');
+      c1.classList.add('flex');
+    } else if (variantIndex === 2) {
+      t2.classList.add('bg-surface-card', 'text-text-main', 'shadow-sm', 'font-semibold');
+      t2.classList.remove('text-text-muted', 'font-medium');
+      t2.setAttribute('aria-selected', 'true');
+      container.classList.add('bg-status-pending-subtle', 'text-status-pending-text');
+      c2.classList.remove('hidden');
+      c2.classList.add('flex');
+    } else if (variantIndex === 3) {
+      t3.classList.add('bg-surface-card', 'text-text-main', 'shadow-sm', 'font-semibold');
+      t3.classList.remove('text-text-muted', 'font-medium');
+      t3.setAttribute('aria-selected', 'true');
+      container.classList.add('bg-surface-card', 'text-text-main');
+      c3.classList.remove('hidden');
+      c3.classList.add('flex');
+    }
+  }
+
+  // Submit Simulation
+  function handleLoginSubmit(event) {
+    event.preventDefault();
+    const btn = document.getElementById('submit-btn');
+    const text = document.getElementById('btn-text');
+    const spinner = document.getElementById('btn-spinner');
+
+    // Simulate Network Request Transition
+    btn.disabled = true;
+    text.textContent = 'Entrando…';
+    spinner.classList.remove('hidden');
+    btn.classList.add('opacity-90', 'cursor-not-allowed');
+
+    setTimeout(() => {
+      btn.disabled = false;
+      text.textContent = 'Entrar';
+      spinner.classList.add('hidden');
+      btn.classList.remove('opacity-90', 'cursor-not-allowed');
+      selectAlert(1);
+    }, 1200);
+  }
+</script></main></body></html>

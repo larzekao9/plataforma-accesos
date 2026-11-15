@@ -5,6 +5,8 @@
 > contratos de la API y los flujos de "mostrar una sola vez". Cuando algo de este documento diga **"NO CAMBIAR"**, es una regla de seguridad o de negocio.
 
 **Actualizado:** 2026-11-15 · Repo: `larzekao9/plataforma-accesos` · Rama `main`.
+
+> **ESTADO: el rediseño de Stitch YA SE IMPLEMENTÓ en el panel** (referencias de diseño en [`diseno-stitch/`](diseno-stitch/): una carpeta por pantalla con `screen.png` y `code.html`, y `DESIGN.md` con el sistema). Adaptaciones: Tailwind v4 + tipografías (Inter, JetBrains Mono) e íconos (lucide) **autoalojados** por la CSP; se quitó lo que el diseño inventaba y el sistema no tiene (algoritmos criptográficos, editar productos, hash/JSON por evento, búsqueda por PIN, "renovar acceso"); todo con datos reales. El resto de este documento queda como especificación de comportamiento.
 Documentos hermanos: [`GUIA_COMPLETA.md`](GUIA_COMPLETA.md) (cómo funciona todo), [`PRUEBA_LOCAL.md`](PRUEBA_LOCAL.md) (cómo levantarlo con datos de ejemplo).
 
 ---

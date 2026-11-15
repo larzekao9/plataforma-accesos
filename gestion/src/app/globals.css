@@ -1,44 +1,47 @@
+@import "tailwindcss";
+
+/*
+ * Sistema de diseño "Gestión de Accesos" (rediseño de Stitch, adaptado). Las variables --c-* tienen el modo claro y,
+ * con prefers-color-scheme: dark, el oscuro; los utilitarios de Tailwind (bg-card, text-muted…) leen esas variables,
+ * así NO hace falta repetir `dark:` en cada clase. Tipografías autoalojadas (la CSP no permite CDN).
+ */
 :root {
-  --fondo: #f6f7f9; --tarjeta: #ffffff; --texto: #16181d; --suave: #5b6270; --borde: #dfe2e8;
-  --primario: #1f4fd8; --primario-texto: #ffffff; --peligro: #b3261e; --ok: #1b7a3d; --aviso: #8a5a00;
-  --radio: 10px;
+  --c-surface: #f7f9fb; --c-card: #ffffff; --c-soft: #f1f5f9; --c-border: #e2e8f0; --c-text: #0f172a; --c-muted: #64748b;
+  --c-primary: #2563eb; --c-primary-strong: #004ac6; --c-primary-soft: #dbe1ff; --c-on-primary: #ffffff;
+  --c-ok: #16a34a; --c-ok-soft: #dcfce7; --c-ok-text: #15803d;
+  --c-warn: #d97706; --c-warn-soft: #fef3c7; --c-warn-text: #b45309;
+  --c-bad: #dc2626; --c-bad-soft: #fee2e2; --c-bad-text: #b91c1c;
+  --c-whatsapp: #25d366; --c-overlay: rgba(15, 23, 42, 0.6);
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #0f1115; --tarjeta: #181b22; --texto: #eceef2; --suave: #9aa2b1; --borde: #2b303b;
-    --primario: #6d8dff; --primario-texto: #0f1115; --peligro: #ff8a80; --ok: #6fd08c; --aviso: #f0c36a;
+    --c-surface: #0f172a; --c-card: #1e293b; --c-soft: #0b1220; --c-border: #334155; --c-text: #f1f5f9; --c-muted: #94a3b8;
+    --c-primary: #3b82f6; --c-primary-strong: #93c5fd; --c-primary-soft: rgba(59, 130, 246, 0.18); --c-on-primary: #ffffff;
+    --c-ok: #4ade80; --c-ok-soft: rgba(74, 222, 128, 0.15); --c-ok-text: #4ade80;
+    --c-warn: #fbbf24; --c-warn-soft: rgba(251, 191, 36, 0.15); --c-warn-text: #fbbf24;
+    --c-bad: #f87171; --c-bad-soft: rgba(248, 113, 113, 0.15); --c-bad-text: #f87171;
   }
 }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--fondo); color: var(--texto); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 1080px; margin: 0 auto; padding: 16px; }
-h1 { font-size: 1.25rem; margin: 0; }
-h2 { font-size: 1.05rem; margin: 0 0 12px; }
-.barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0 16px; flex-wrap: wrap; }
-.pestanas { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--borde); margin-bottom: 16px; }
-.pestanas button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 12px; color: var(--suave); cursor: pointer; font: inherit; }
-.pestanas button[aria-selected="true"] { color: var(--texto); border-bottom-color: var(--primario); font-weight: 600; }
-.tarjeta { background: var(--tarjeta); border: 1px solid var(--borde); border-radius: var(--radio); padding: 16px; margin-bottom: 16px; }
-.tabla { width: 100%; border-collapse: collapse; }
-.envoltura { overflow-x: auto; }
-.tabla th, .tabla td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--borde); vertical-align: middle; white-space: nowrap; }
-.tabla th { color: var(--suave); font-weight: 500; font-size: 0.85rem; }
-.fila-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; align-items: end; }
-label { display: grid; gap: 4px; font-size: 0.85rem; color: var(--suave); }
-input, select { font: inherit; padding: 8px 10px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); color: var(--texto); min-width: 0; }
-button.boton { font: inherit; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--primario); background: var(--primario); color: var(--primario-texto); cursor: pointer; }
-button.boton.suave { background: transparent; color: var(--texto); border-color: var(--borde); padding: 4px 10px; font-size: 0.85rem; }
-button.boton.peligro { background: transparent; color: var(--peligro); border-color: var(--peligro); padding: 4px 10px; font-size: 0.85rem; }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-.acciones { display: flex; gap: 6px; }
-.etiqueta { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 0.78rem; border: 1px solid var(--borde); }
-.etiqueta.ok { color: var(--ok); border-color: var(--ok); }
-.etiqueta.aviso { color: var(--aviso); border-color: var(--aviso); }
-.etiqueta.mal { color: var(--peligro); border-color: var(--peligro); }
-.error { color: var(--peligro); margin: 8px 0 0; }
-.aviso-unico { border: 2px solid var(--aviso); }
-.secreto { font: 1rem ui-monospace, Menlo, monospace; word-break: break-all; background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; padding: 8px 10px; margin: 6px 0; }
-.suave { color: var(--suave); }
-.centro { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
-.login { width: min(380px, 100%); }
-.login form { display: grid; gap: 12px; }
+
+@theme inline {
+  --color-surface: var(--c-surface); --color-card: var(--c-card); --color-soft: var(--c-soft); --color-borde: var(--c-border);
+  --color-texto: var(--c-text); --color-muted: var(--c-muted);
+  --color-primary: var(--c-primary); --color-primary-strong: var(--c-primary-strong); --color-primary-soft: var(--c-primary-soft); --color-on-primary: var(--c-on-primary);
+  --color-ok: var(--c-ok); --color-ok-soft: var(--c-ok-soft); --color-ok-text: var(--c-ok-text);
+  --color-warn: var(--c-warn); --color-warn-soft: var(--c-warn-soft); --color-warn-text: var(--c-warn-text);
+  --color-bad: var(--c-bad); --color-bad-soft: var(--c-bad-soft); --color-bad-text: var(--c-bad-text);
+  --color-whatsapp: var(--c-whatsapp);
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html { background: var(--c-surface); }
+body { margin: 0; background: var(--c-surface); color: var(--c-text); font-family: var(--font-sans); font-size: 14px; line-height: 20px; -webkit-font-smoothing: antialiased; }
+.tnum { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.pb-seguro { padding-bottom: env(safe-area-inset-bottom, 0px); }
+@keyframes pulso { 50% { opacity: .5; } }
+.esqueleto { animation: pulso 1.4s ease-in-out infinite; background: var(--c-border); border-radius: 8px; }
+@keyframes subir { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.entrada { animation: subir .18s ease-out; }

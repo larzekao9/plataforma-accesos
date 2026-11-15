@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {"darkMode":"class","theme":{"extend":{"colors":{"on-primary-fixed-variant":"#003ea8","surface-container-high":"#e6e8ea","on-error":"#ffffff","on-background":"#191c1e","text-muted":"#64748b","inverse-on-surface":"#eff1f3","tertiary":"#46566c","on-surface-variant":"#434655","surface-container-highest":"#e0e3e5","status-pending":"#d97706","surface-container":"#eceef0","on-surface":"#191c1e","on-secondary-container":"#5c647a","error":"#ba1a1a","on-primary":"#ffffff","inverse-primary":"#b4c5ff","status-active-subtle":"#dcfce7","primary-container":"#2563eb","status-active":"#16a34a","tertiary-container":"#5e6e85","on-secondary":"#ffffff","on-tertiary-fixed-variant":"#38485d","status-destructive-text":"#b91c1c","status-destructive-subtle":"#fee2e2","on-primary-container":"#eeefff","surface-card":"#ffffff","status-active-text":"#15803d","background":"#f7f9fb","secondary-fixed":"#dae2fd","primary-fixed-dim":"#b4c5ff","outline-variant":"#c3c6d7","surface-bright":"#f7f9fb","status-pending-text":"#b45309","text-main":"#0f172a","tertiary-fixed":"#d3e4fe","status-pending-subtle":"#fef3c7","primary-fixed":"#dbe1ff","tertiary-fixed-dim":"#b7c8e1","status-destructive":"#dc2626","on-tertiary-container":"#e9f0ff","surface-tint":"#0053db","surface-container-low":"#f2f4f6","inverse-surface":"#2d3133","surface-variant":"#e0e3e5","surface-dim":"#d8dadc","on-secondary-fixed-variant":"#3f465c","on-tertiary-fixed":"#0b1c30","on-tertiary":"#ffffff","on-error-container":"#93000a","surface":"#f7f9fb","outline":"#737686","code-surface":"#f1f5f9","on-secondary-fixed":"#131b2e","surface-container-lowest":"#ffffff","surface-border":"#e2e8f0","secondary-fixed-dim":"#bec6e0","on-primary-fixed":"#00174b","primary":"#004ac6","whatsapp-brand":"#25d366","secondary":"#565e74","error-container":"#ffdad6","secondary-container":"#dae2fd"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-desktop":"1.5rem","space-lg":"1.5rem","space-md":"1rem","space-xl":"2rem","space-xs":"0.25rem","margin-desktop":"2rem","space-sm":"0.5rem","margin":"1rem"},"fontFamily":{"headline-sm":["Inter"],"display-lg":["Inter"],"label-sm":["Inter"],"code-inline":["JetBrains Mono"],"code-display":["JetBrains Mono"],"body-md":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"body-lg":["Inter"],"headline-md":["Inter"]},"fontSize":{"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"display-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"600"}],"code-inline":["13px",{"lineHeight":"18px","fontWeight":"500"}],"code-display":["28px",{"lineHeight":"34px","letterSpacing":"0.2em","fontWeight":"700"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"600"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.015em","fontWeight":"600"}]}}}};</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/90 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm min-w-0"><img alt="Gestión de Accesos Logo" class="h-8 w-auto object-contain flex-shrink-0" src="https://lh3.googleusercontent.com/aida/ALJJyrDT2vQKUMw1nDEj4Pmo0lPUW9wEylS7uE60iAj95LO20XX7W8jWjSr46mhzi2teQZWaK36j0gnzmVTUrrktZ9jfIGpmvi1PGF9R8tYTSlrnIQXfhP66Ri5EyWTgmy19r40e-YtCNO_5zu3JSRQrfpX2Oh91loEkH6GE5KGvregBmyLLppFoQbgWWaf3L9LU7Zg3eY6gaIKle2qP2Xzx49xWm0MIdr8MTPZ6NIgQpg0jGQ"/><div class="flex flex-col min-w-0"><span class="font-label-md text-label-md text-text-main truncate leading-tight">Gestión de accesos</span><span class="font-label-sm text-label-sm text-text-muted truncate leading-tight">Mis Productos</span></div></div><div class="flex items-center gap-space-sm flex-shrink-0"><div class="flex items-center gap-1.5 px-2 py-1 bg-surface-container-low rounded-full"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><span class="font-label-sm text-label-sm text-on-surface-variant hidden sm:inline max-w-[100px] truncate">demo-vendedor</span></div><button class="min-h-[44px] min-w-[44px] px-2.5 flex items-center justify-center gap-1 text-on-surface-variant hover:text-error transition-colors rounded-lg" title="Cerrar sesión" type="button"><span class="material-symbols-outlined text-[20px]">logout</span><span class="font-label-sm text-label-sm hidden xs:inline">Salir</span></button></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-28 px-gutter bg-surface"><div class="flex flex-col w-full max-w-lg mx-auto gap-space-md">
+<!-- Resumen superior táctil y estado del vendedor -->
+<section class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm relative overflow-hidden">
+<div class="absolute -right-6 -bottom-6 w-28 h-28 bg-primary/5 rounded-full pointer-events-none"></div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="relative flex items-center justify-center">
+<div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">storefront</span>
+</div>
+<span class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-status-active ring-2 ring-surface-card" title="Conexión activa"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-text-main leading-tight">Hola, Vendedor demo</span>
+<span class="font-label-sm text-label-sm text-status-active-text flex items-center gap-1 font-semibold">
+<span class="w-1.5 h-1.5 rounded-full bg-status-active"></span> En línea • Modo emisión rápida
+          </span>
+</div>
+</div>
+<div class="px-2.5 py-1 rounded-full bg-surface-container-low flex items-center gap-1">
+<span class="material-symbols-outlined text-text-muted text-[16px]">bolt</span>
+<span class="font-label-sm text-label-sm text-text-muted font-code-inline font-bold">28 disp.</span>
+</div>
+</div>
+<!-- Indicador global ágil -->
+<div class="bg-surface-container-lowest rounded-lg p-space-sm flex items-center justify-between gap-space-sm shadow-xs mt-1">
+<div class="flex items-center gap-2 min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px] flex-shrink-0">token</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Cupo total asignado a tu cuenta:</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-text-main font-code-inline flex-shrink-0">28 / 60</span>
+</div>
+</section>
+<!-- Barra de búsqueda rápida de producto para vendedores móviles -->
+<div class="relative w-full">
+<div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-text-muted">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="w-full min-h-[44px] pl-10 pr-4 bg-surface-card rounded-xl font-body-sm text-body-sm text-text-main placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 shadow-sm transition-all" id="productSearch" placeholder="Filtrar por nombre o slug..." type="text"/>
+</div>
+<!-- Lista de Asignaciones de Productos -->
+<div class="flex flex-col gap-space-md" id="productsContainer">
+<!-- Tarjeta 1: Microcurso (vitalicio, cupo abundante) -->
+<article class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col gap-space-md relative product-card" data-slug="microcurso-local">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="font-label-sm text-label-sm font-code-inline text-text-muted bg-surface-container-low px-2 py-0.5 rounded">microcurso-local</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-text-main truncate">Microcurso (demo local)</h2>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold bg-status-active-subtle text-status-active-text flex-shrink-0">
+          ACTIVA
+        </span>
+</div>
+<!-- Cupo y progreso visual -->
+<div class="flex flex-col gap-1.5 bg-surface-container-lowest p-space-sm rounded-lg">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-text-muted flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">pie_chart</span>
+            Uso del cupo
+          </span>
+<span class="font-code-inline font-bold text-text-main">4 / 30 usados <span class="text-status-active-text font-normal font-body-sm">(26 disp.)</span></span>
+</div>
+<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full transition-all duration-500" style="width: 13.33%;"></div>
+</div>
+</div>
+<!-- Metadatos de vigencia -->
+<div class="flex items-center justify-between text-text-muted font-body-sm text-body-sm px-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">all_inclusive</span>
+<span>Vence: — <strong class="text-text-main font-medium">(Vitalicio)</strong></span>
+</div>
+<span class="text-text-muted text-[11px] font-label-sm">Acceso inmediato</span>
+</div>
+<!-- Botón de acción ergonómico para una mano -->
+<button class="w-full min-h-[50px] bg-primary active:scale-[0.98] text-on-primary font-headline-sm text-headline-sm rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none" onclick="openIssueModal('Microcurso (demo local)', 'microcurso-local', 26)" type="button">
+<span class="material-symbols-outlined text-[20px]">vpn_key</span>
+<span>Emitir acceso</span>
+</button>
+</article>
+<!-- Tarjeta 2: Pack Masterclass SEO & IA (cupo crítico, fecha límite) -->
+<article class="bg-surface-card rounded-xl p-space-md shadow-sm flex flex-col gap-space-md relative product-card" data-slug="masterclass-seo">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="font-label-sm text-label-sm font-code-inline text-text-muted bg-surface-container-low px-2 py-0.5 rounded">masterclass-seo</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-text-main truncate">Pack Masterclass SEO &amp; IA</h2>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold bg-status-active-subtle text-status-active-text flex-shrink-0">
+          ACTIVA
+        </span>
+</div>
+<!-- Cupo con alerta visual ámbar -->
+<div class="flex flex-col gap-1.5 bg-surface-container-lowest p-space-sm rounded-lg">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[15px] text-status-pending">warning</span>
+<span class="text-status-pending-text font-bold">Quedan pocos cupos</span>
+</div>
+<span class="font-code-inline font-bold text-text-main">18 / 20 usados <span class="text-status-pending-text font-semibold font-body-sm">(2 disp.)</span></span>
+</div>
+<div class="w-full h-2 bg-surface-container-high rounded-full overflow-hidden">
+<div class="h-full bg-status-pending rounded-full transition-all duration-500" style="width: 90%;"></div>
+</div>
+</div>
+<!-- Metadatos de vigencia -->
+<div class="flex items-center justify-between text-text-muted font-body-sm text-body-sm px-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">calendar_today</span>
+<span>Vence: <strong class="text-text-main font-medium">31 dic 2026</strong></span>
+</div>
+<span class="text-status-pending font-label-sm text-[11px] font-semibold">90% emitido</span>
+</div>
+<!-- Botón de acción ergonómico -->
+<button class="w-full min-h-[50px] bg-primary active:scale-[0.98] text-on-primary font-headline-sm text-headline-sm rounded-lg flex items-center justify-center gap-2 shadow-sm transition-all focus:outline-none" onclick="openIssueModal('Pack Masterclass SEO &amp; IA', 'masterclass-seo', 2)" type="button">
+<span class="material-symbols-outlined text-[20px]">vpn_key</span>
+<span>Emitir acceso</span>
+</button>
+</article>
+<!-- Tarjeta 3: Bootcamp Frontend Pro (Agotada / Deshabilitada) -->
+<article class="bg-surface-card/70 rounded-xl p-space-md shadow-sm flex flex-col gap-space-md opacity-90 product-card" data-slug="bootcamp-front">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 mb-1">
+<span class="font-label-sm text-label-sm font-code-inline text-text-muted bg-surface-container-high px-2 py-0.5 rounded">bootcamp-front</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-text-muted truncate">Bootcamp Frontend Pro</h2>
+</div>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full font-label-sm text-label-sm font-semibold bg-surface-container-highest text-on-surface-variant flex-shrink-0">
+          AGOTADA
+        </span>
+</div>
+<!-- Cupo al 100% -->
+<div class="flex flex-col gap-1.5 bg-surface-container-low p-space-sm rounded-lg">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-text-muted flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">block</span>
+            Cupo agotado
+          </span>
+<span class="font-code-inline font-bold text-text-muted">10 / 10 usados (0 disp.)</span>
+</div>
+<div class="w-full h-2 bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-status-destructive rounded-full" style="width: 100%;"></div>
+</div>
+</div>
+<!-- Metadatos de vigencia -->
+<div class="flex items-center justify-between text-text-muted font-body-sm text-body-sm px-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+<span>Vence: 15 nov 2025</span>
+</div>
+<span class="text-status-destructive-text font-label-sm text-[11px] font-semibold">Sin cupos</span>
+</div>
+<!-- Botón deshabilitado no interactivo -->
+<div class="relative w-full">
+<button class="w-full min-h-[50px] bg-surface-container-high text-on-surface-variant/60 font-headline-sm text-headline-sm rounded-lg flex items-center justify-center gap-2 cursor-not-allowed select-none" disabled="" type="button">
+<span class="material-symbols-outlined text-[18px]">lock</span>
+<span>Cupo agotado</span>
+</button>
+</div>
+</article>
+</div>
+<!-- Estado vacío dinámico / condicional sutil -->
+<div class="hidden flex-col items-center justify-center p-space-xl bg-surface-card rounded-xl text-center shadow-sm my-space-md" id="emptyState">
+<div class="w-16 h-16 rounded-full bg-surface-container-low flex items-center justify-center text-text-muted mb-space-sm">
+<span class="material-symbols-outlined text-[32px]">inventory_2</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-text-main mb-1">Sin productos asignados</h3>
+<p class="font-body-md text-body-md text-text-muted max-w-xs leading-relaxed">
+      El administrador todavía no te asignó ningún producto o la búsqueda no arrojó resultados.
+    </p>
+<button class="mt-space-md px-4 min-h-[44px] rounded-lg bg-surface-container-high text-text-main font-label-md text-label-md flex items-center gap-1.5" id="resetSearchBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">restart_alt</span>
+      Restablecer filtro
+    </button>
+</div>
+<!-- Sheet modal de emisión con foco en WhatsApp (Diseño defensivo de Secreto Epímero) -->
+<div class="fixed inset-0 z-50 bg-on-background/60 backdrop-blur-xs hidden flex-col justify-end p-0 sm:p-4" id="issueModal">
+<div class="bg-surface-card rounded-t-2xl sm:rounded-2xl max-w-lg w-full mx-auto p-space-md flex flex-col gap-space-md shadow-xl max-h-[795px] overflow-y-auto">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-2">
+<div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[20px]">key</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-text-main leading-tight" id="modalProductTitle">Emitir acceso</h3>
+<span class="font-label-sm text-label-sm text-text-muted font-code-inline" id="modalProductSlug">slug-del-producto</span>
+</div>
+</div>
+<button class="w-9 h-9 rounded-full bg-surface-container-low flex items-center justify-center text-on-surface-variant hover:text-text-main" onclick="closeIssueModal()" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Tarjeta de advertencia efímera (Secreto de 1 sola vez) -->
+<div class="bg-status-pending-subtle/40 rounded-xl p-space-md flex flex-col gap-space-sm">
+<div class="flex items-center gap-2 text-status-pending-text font-label-sm text-label-sm font-bold uppercase tracking-wider">
+<span class="material-symbols-outlined text-[18px]">lock_clock</span>
+          Importante: Se muestra UNA sola vez
+        </div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+          Genera un código temporal para tu cliente. Una vez enviado no podrás volver a consultar este PIN secreto.
+        </p>
+<!-- PIN simulado de visualización destacada -->
+<div class="bg-surface-card rounded-lg p-space-sm flex flex-col items-center justify-center shadow-xs my-1">
+<span class="font-label-sm text-label-sm text-text-muted uppercase">PIN de Activación</span>
+<span class="font-code-display text-code-display text-primary tracking-widest my-1 font-bold">842-195</span>
+<span class="font-label-sm text-label-sm text-text-muted">Válido por 48 horas</span>
+</div>
+</div>
+<!-- Acciones de entrega directa al comprador -->
+<div class="flex flex-col gap-space-sm">
+<!-- Botón prioritario: Compartir por WhatsApp -->
+<button class="w-full min-h-[50px] bg-whatsapp-brand active:scale-[0.98] text-white font-headline-sm text-headline-sm rounded-xl flex items-center justify-center gap-2 shadow-sm transition-transform" onclick="shareViaWhatsApp()" type="button">
+<span class="material-symbols-outlined text-[22px]">chat</span>
+<span>Compartir en WhatsApp</span>
+</button>
+<!-- Botón secundario: Copiar enlace directo -->
+<button class="w-full min-h-[46px] bg-surface-container-low text-text-main font-label-md text-label-md rounded-xl flex items-center justify-center gap-2 transition-colors active:bg-surface-container" onclick="copyIssueLink(this)" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+<span id="copyLinkText">Copiar enlace directo</span>
+</button>
+</div>
+<!-- Confirmación de cierre seguro -->
+<div class="pt-1 flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-text-muted">Cupos disponibles restantes: <strong class="text-text-main" id="modalRemaining">26</strong></span>
+<button class="font-label-sm text-label-sm text-primary font-semibold min-h-[44px] px-3 flex items-center" onclick="closeIssueModal()" type="button">
+          Listo, ya lo entregué
+        </button>
+</div>
+</div>
+</div>
+<!-- Toast flotante de confirmación táctil -->
+<div class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-text-main text-on-primary px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 font-label-md text-label-md transition-all duration-300 opacity-0 pointer-events-none transform -translate-y-2" id="toastNotification">
+<span class="material-symbols-outlined text-status-active text-[18px]">check_circle</span>
+<span id="toastMessage">Texto copiado al portapapeles</span>
+</div>
+</div>
+<script>
+  // Control de búsqueda fluida
+  const searchInput = document.getElementById('productSearch');
+  const emptyState = document.getElementById('emptyState');
+  const resetSearchBtn = document.getElementById('resetSearchBtn');
+  const cards = document.querySelectorAll('.product-card');
+
+  function filterCards() {
+    const query = (searchInput.value || '').toLowerCase().trim();
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+      const title = card.querySelector('h2')?.textContent.toLowerCase() || '';
+      const slug = card.getAttribute('data-slug') || '';
+      const matches = title.includes(query) || slug.includes(query);
+      if (matches) {
+        card.style.display = 'flex';
+        visibleCount++;
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    if (visibleCount === 0) {
+      emptyState.classList.remove('hidden');
+      emptyState.classList.add('flex');
+    } else {
+      emptyState.classList.add('hidden');
+      emptyState.classList.remove('flex');
+    }
+  }
+
+  searchInput.addEventListener('input', filterCards);
+  resetSearchBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    filterCards();
+    searchInput.focus();
+  });
+
+  // Modal de Emisión Rápida
+  const issueModal = document.getElementById('issueModal');
+  const modalProductTitle = document.getElementById('modalProductTitle');
+  const modalProductSlug = document.getElementById('modalProductSlug');
+  const modalRemaining = document.getElementById('modalRemaining');
+
+  window.openIssueModal = function(title, slug, remaining) {
+    modalProductTitle.textContent = title;
+    modalProductSlug.textContent = slug;
+    modalRemaining.textContent = remaining;
+    issueModal.classList.remove('hidden');
+    issueModal.classList.add('flex');
+  };
+
+  window.closeIssueModal = function() {
+    issueModal.classList.add('hidden');
+    issueModal.classList.remove('flex');
+  };
+
+  // Toast notification
+  function showToast(message) {
+    const toast = document.getElementById('toastNotification');
+    const toastMessage = document.getElementById('toastMessage');
+    toastMessage.textContent = message;
+    toast.classList.remove('opacity-0', '-translate-y-2', 'pointer-events-none');
+    toast.classList.add('opacity-100', 'translate-y-0');
+    
+    setTimeout(() => {
+      toast.classList.add('opacity-0', '-translate-y-2', 'pointer-events-none');
+      toast.classList.remove('opacity-100', 'translate-y-0');
+    }, 2400);
+  }
+
+  // Acciones de compartir
+  window.shareViaWhatsApp = function() {
+    const title = modalProductTitle.textContent;
+    const pin = "842-195";
+    const text = encodeURIComponent(`¡Hola! Aquí tienes tu acceso para *${title}*:\n\n🔑 PIN de activación: *${pin}*\n🔗 Ingresa en: https://accesos.app/canjear\n\n_Válido por 48 horas._`);
+    window.open(`https://wa.me/?text=${text}`, '_blank');
+    showToast('Abriendo WhatsApp...');
+  };
+
+  window.copyIssueLink = function(btn) {
+    const textToCopy = `https://accesos.app/canjear?pin=842195&slug=${modalProductSlug.textContent}`;
+    navigator.clipboard?.writeText(textToCopy).then(() => {
+      showToast('Enlace copiado');
+      const label = document.getElementById('copyLinkText');
+      const prevText = label.textContent;
+      label.textContent = '¡Copiado!';
+      setTimeout(() => { label.textContent = prevText; }, 1800);
+    }).catch(() => {
+      showToast('Enlace listo para enviar');
+    });
+  };
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/95 backdrop-blur-xl shadow-[0_-2px_12px_rgba(0,0,0,0.05)]" data-active-classes="text-primary font-bold"><div class="grid grid-cols-2 items-center h-16 max-w-lg mx-auto px-gutter"><a aria-current="page" class="flex flex-col items-center justify-center gap-0.5 min-h-[44px] py-1 transition-colors text-primary font-bold" data-path="mis-productos" href="#"><span class="material-symbols-outlined text-[24px]">inventory_2</span><span class="font-label-sm text-label-sm">Mis productos</span></a><a class="flex flex-col items-center justify-center gap-0.5 min-h-[44px] py-1 text-on-surface-variant transition-colors" data-path="mis-accesos" href="#"><span class="material-symbols-outlined text-[24px]">vpn_key</span><span class="font-label-sm text-label-sm">Mis accesos</span></a></div></nav></body></html>

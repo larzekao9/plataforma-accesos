@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_blank" name="shell-type"/><title>Authentication Core</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "tertiary-fixed-dim": "#b7c8e1", "on-secondary-fixed": "#131b2e", "tertiary": "#46566c", "surface-tint": "#0053db", "surface-card": "#ffffff", "on-surface-variant": "#434655", "outline-variant": "#c3c6d7", "surface-container-lowest": "#ffffff", "on-tertiary-container": "#e9f0ff", "on-tertiary-fixed-variant": "#38485d", "on-primary": "#ffffff", "secondary-fixed-dim": "#bec6e0", "inverse-primary": "#b4c5ff", "status-active": "#16a34a", "error-container": "#ffdad6", "surface-border": "#e2e8f0", "secondary": "#565e74", "tertiary-container": "#5e6e85", "status-pending-text": "#b45309", "status-destructive": "#dc2626", "primary-fixed": "#dbe1ff", "on-secondary-container": "#5c647a", "on-error": "#ffffff", "tertiary-fixed": "#d3e4fe", "surface-container-low": "#f2f4f6", "on-secondary": "#ffffff", "inverse-on-surface": "#eff1f3", "on-tertiary-fixed": "#0b1c30", "surface": "#f7f9fb", "whatsapp-brand": "#25d366", "surface-container-highest": "#e0e3e5", "on-primary-fixed-variant": "#003ea8", "status-destructive-subtle": "fee2e2", "status-pending": "#d97706", "surface-bright": "#f7f9fb", "on-primary-fixed": "#00174b", "code-surface": "#f1f5f9", "surface-variant": "#e0e3e5", "surface-container-high": "#e6e8ea", "on-background": "#191c1e", "on-tertiary": "#ffffff", "background": "#f7f9fb", "status-pending-subtle": "#fef3c7", "on-secondary-fixed-variant": "#3f465c", "status-destructive-text": "#b91c1c", "primary-container": "#2563eb", "text-main": "#0f172a", "surface-dim": "#d8dadc", "error": "#ba1a1a", "surface-container": "#eceef0", "primary": "#004ac6", "primary-fixed-dim": "#b4c5ff", "secondary-fixed": "#dae2fd", "text-muted": "#64748b", "status-active-subtle": "#dcfce7", "on-surface": "#191c1e", "status-active-text": "#15803d", "on-primary-container": "#eeefff", "secondary-container": "#dae2fd", "inverse-surface": "#2d3133", "on-error-container": "#93000a", "outline": "#737686" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "gutter-desktop": "1.5rem", "gutter": "1rem", "space-lg": "1.5rem", "space-xl": "2rem", "space-md": "1rem", "margin-desktop": "2rem" }, "fontFamily": { "label-sm": ["Inter"], "body-lg": ["Inter"], "code-inline": ["JetBrains Mono"], "display-lg": ["Inter"], "headline-sm": ["Inter"], "headline-md": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "code-display": ["JetBrains Mono"], "label-md": ["Inter"] }, "fontSize": { "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }], "code-inline": ["13px", { "lineHeight": "18px", "fontWeight": "500" }], "display-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "16px", "fontWeight": "400" }], "code-display": ["28px", { "lineHeight": "34px", "letterSpacing": "0.2em", "fontWeight": "700" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600" }] } } } };</script></head><body class="min-h-screen flex flex-col justify-between bg-surface font-body-md text-on-surface"><main class="flex-1 flex flex-col items-center justify-center w-full px-margin"><div class="flex flex-col w-full items-center justify-center py-space-xl">
+<div class="w-full max-w-[480px] flex flex-col gap-space-lg">
+<!-- Switcher de Estado de Diagnóstico Operativo -->
+<div class="bg-surface-container-high rounded-lg p-space-xs flex items-center justify-between shadow-sm">
+<div class="flex items-center gap-space-xs px-space-xs">
+<span class="material-symbols-outlined text-[16px] text-tertiary">tune</span>
+<span class="font-label-sm text-on-surface-variant uppercase tracking-wider">Simular Estado:</span>
+</div>
+<div class="flex items-center gap-1 overflow-x-auto">
+<button class="state-pill px-space-sm py-1 rounded-full font-label-sm transition-all bg-surface-card text-primary font-semibold shadow-sm" id="btn-state-normal" onclick="setScreenState('normal')" type="button">
+          Normal
+        </button>
+<button class="state-pill px-space-sm py-1 rounded-full font-label-sm transition-all text-on-surface-variant hover:text-on-surface" id="btn-state-auth-err" onclick="setScreenState('auth-error')" type="button">
+          Credenciales
+        </button>
+<button class="state-pill px-space-sm py-1 rounded-full font-label-sm transition-all text-on-surface-variant hover:text-on-surface" id="btn-state-lockout" onclick="setScreenState('lockout')" type="button">
+          Bloqueo
+        </button>
+<button class="state-pill px-space-sm py-1 rounded-full font-label-sm transition-all text-on-surface-variant hover:text-on-surface" id="btn-state-network" onclick="setScreenState('network')" type="button">
+          Red
+        </button>
+</div>
+</div>
+<!-- Tarjeta Principal de Autenticación -->
+<div class="relative bg-surface-card rounded-xl shadow-xl overflow-hidden p-space-xl flex flex-col gap-space-lg">
+<!-- Detalle técnico de encabezado -->
+<div class="flex flex-col items-center text-center gap-space-sm">
+<!-- Insignia / Ícono técnico de seguridad -->
+<div class="relative flex items-center justify-center w-14 h-14 rounded-xl bg-primary-fixed text-primary shadow-sm">
+<svg class="w-8 h-8" fill="none" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2Z" fill="currentColor" fill-opacity="0.15"></path>
+<path d="M12 2L4 5V11.09C4 16.14 7.41 20.85 12 22C16.59 20.85 20 16.14 20 11.09V5L12 2ZM12 4.14L18 6.39V11.09C18 15.02 15.45 18.68 12 19.81C8.55 18.68 6 15.02 6 11.09V6.39L12 4.14Z" fill="currentColor"></path>
+<path d="M12 9C10.9 9 10 9.9 10 11C10 11.76 10.42 12.42 11.05 12.75L10.5 15.5H13.5L12.95 12.75C13.58 12.42 14 11.76 14 11C14 9.9 13.1 9 12 9Z" fill="currentColor"></path>
+</svg>
+<span class="absolute -top-1 -right-1 flex h-3 w-3">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-3 w-3 bg-primary"></span>
+</span>
+</div>
+<div class="flex flex-col gap-1 mt-1">
+<div class="inline-flex items-center justify-center gap-space-xs self-center bg-surface-container-high px-space-sm py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-on-surface-variant uppercase tracking-wider">Acceso para Administrador y Vendedor</span>
+</div>
+<h1 class="font-headline-md text-text-main mt-1">Gestión de Accesos</h1>
+<p class="font-body-md text-text-muted">Panel de control de credenciales y productos digitales</p>
+</div>
+</div>
+<!-- Banner de Alertas Dinámicas (Variantes de Error) -->
+<div class="hidden flex-col" id="alert-container">
+<!-- Error Variante A: Credenciales Incorrectas -->
+<div class="hidden flex-row items-start gap-space-sm p-space-md rounded-lg bg-status-destructive-subtle text-status-destructive-text" id="alert-auth-error">
+<span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">error</span>
+<div class="flex-1 flex flex-col">
+<span class="font-label-md">Acceso Denegado</span>
+<span class="font-body-sm text-status-destructive-text">Usuario o contraseña incorrectos. Verifique sus datos e intente nuevamente.</span>
+</div>
+</div>
+<!-- Error Variante B: Bloqueo Temporal -->
+<div class="hidden flex-col gap-space-xs p-space-md rounded-lg bg-status-pending-subtle text-status-pending-text" id="alert-lockout">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">timer</span>
+<div class="flex-1 flex flex-col">
+<span class="font-label-md">Demasiados intentos fallidos</span>
+<span class="font-body-sm">Por políticas de seguridad, el acceso se ha bloqueado temporalmente.</span>
+</div>
+</div>
+<div class="flex items-center justify-between mt-space-xs pt-space-xs bg-surface-card/60 p-space-sm rounded">
+<span class="font-label-sm text-status-pending-text uppercase">Tiempo de espera restante:</span>
+<span class="font-code-inline font-bold text-status-pending-text tracking-widest text-[15px]" id="countdown-timer">01:59</span>
+</div>
+</div>
+<!-- Error Variante C: Falla de Conexión / Red -->
+<div class="hidden flex-col gap-space-sm p-space-md rounded-lg bg-status-destructive-subtle text-status-destructive-text" id="alert-network">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-[20px] shrink-0 mt-0.5">wifi_off</span>
+<div class="flex-1 flex flex-col">
+<span class="font-label-md">Fallo de comunicación</span>
+<span class="font-body-sm text-status-destructive-text">No se pudo conectar con el servidor de autenticación de licencias.</span>
+</div>
+</div>
+<button class="self-end inline-flex items-center gap-space-xs px-space-md py-1.5 rounded-lg bg-status-destructive text-on-error font-label-sm shadow-sm hover:opacity-90 active:scale-95 transition-all" onclick="retryConnection()" type="button">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+<span>Reintentar conexión</span>
+</button>
+</div>
+</div>
+<!-- Formulario de Autenticación -->
+<form class="flex flex-col gap-space-md" id="login-form" onsubmit="handleFormSubmit(event)">
+<!-- Campo: Usuario -->
+<div class="flex flex-col gap-1">
+<label class="font-label-md text-text-main flex items-center justify-between" for="username">
+<span>Usuario o ID de Operador</span>
+<span class="font-label-sm text-text-muted">Obligatorio</span>
+</label>
+<div class="relative flex items-center">
+<div class="absolute left-space-md flex items-center pointer-events-none text-tertiary">
+<span class="material-symbols-outlined text-[20px]">badge</span>
+</div>
+<input autocomplete="username" class="w-full h-11 pl-11 pr-space-md bg-surface-container-low text-text-main rounded-lg font-body-md placeholder:text-outline focus:outline-none focus:bg-surface-card focus:shadow-md transition-all" id="username" name="username" placeholder="ej. demo-vendedor" required="" type="text"/>
+</div>
+</div>
+<!-- Campo: Contraseña -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-text-main" for="password">Contraseña</label>
+<span class="font-code-inline text-[11px] text-text-muted uppercase">E2EE Cifrado</span>
+</div>
+<div class="relative flex items-center">
+<div class="absolute left-space-md flex items-center pointer-events-none text-tertiary">
+<span class="material-symbols-outlined text-[20px]">lock</span>
+</div>
+<input autocomplete="current-password" class="w-full h-11 pl-11 pr-12 bg-surface-container-low text-text-main rounded-lg font-body-md placeholder:text-outline focus:outline-none focus:bg-surface-card focus:shadow-md transition-all" id="password" name="password" placeholder="••••••••••••" required="" type="password"/>
+<button aria-label="Ver u ocultar contraseña" class="absolute right-0 h-11 w-11 flex items-center justify-center text-tertiary hover:text-text-main transition-colors" id="toggle-password-btn" onclick="togglePasswordVisibility()" type="button">
+<span class="material-symbols-outlined text-[20px]" id="eye-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Credencial de Rol / Opciones Contextuales -->
+<div class="flex items-center justify-between text-body-sm text-text-muted py-0.5">
+<label class="flex items-center gap-space-xs cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-primary-container focus:ring-0 cursor-pointer accent-primary-container" type="checkbox"/>
+<span class="font-body-sm text-text-main">Recordar sesión técnica</span>
+</label>
+<span class="font-label-sm text-primary-container hover:underline cursor-pointer">¿Problemas con el token?</span>
+</div>
+<!-- Botón de Envío / Entrar -->
+<button class="w-full h-11 mt-1 flex items-center justify-center gap-space-xs rounded-lg bg-primary-container text-on-primary font-label-md shadow-md hover:opacity-95 active:scale-[0.98] transition-all cursor-pointer" id="submit-button" type="submit">
+<span class="hidden animate-spin material-symbols-outlined text-[18px]" id="submit-spinner">progress_activity</span>
+<span id="submit-text">Entrar al Panel</span>
+<span class="material-symbols-outlined text-[18px]" id="submit-arrow">arrow_forward</span>
+</button>
+</form>
+<!-- Pie Informativo de Seguridad Interno de la Tarjeta -->
+<div class="pt-space-md flex flex-col items-center gap-space-xs bg-surface-container-lowest/50 rounded-lg p-space-sm text-center">
+<div class="flex items-center gap-space-xs text-status-active-text font-label-sm">
+<span class="w-2 h-2 rounded-full bg-status-active"></span>
+<span>Servidor de licencias: Operativo</span>
+<span class="text-outline-variant">•</span>
+<span class="text-text-muted">CSP estricto</span>
+</div>
+<p class="font-body-sm text-text-muted text-[11px] leading-tight">
+          Todas las solicitudes se firman criptográficamente con tokens de sesión efímeros.
+        </p>
+</div>
+</div>
+<!-- Guía y Atajos Operativos del Sistema -->
+<div class="bg-surface-card rounded-lg p-space-md shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-9 h-9 rounded-lg bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed">
+<span class="material-symbols-outlined text-[20px]">admin_panel_settings</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-md text-text-main">Roles Autorizados</span>
+<span class="font-body-sm text-text-muted">Administrador General y Operador de Ventas</span>
+</div>
+</div>
+<div class="flex items-center gap-1 font-code-inline text-[12px] bg-code-surface px-space-sm py-1 rounded text-on-surface-variant">
+<span>v2.4.0</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  let countdownSeconds = 119;
+  let countdownInterval = null;
+
+  function togglePasswordVisibility() {
+    const pwdInput = document.getElementById('password');
+    const eyeIcon = document.getElementById('eye-icon');
+    if (!pwdInput || !eyeIcon) return;
+    
+    if (pwdInput.type === 'password') {
+      pwdInput.type = 'text';
+      eyeIcon.textContent = 'visibility_off';
+    } else {
+      pwdInput.type = 'password';
+      eyeIcon.textContent = 'visibility';
+    }
+  }
+
+  function setScreenState(state) {
+    const alertContainer = document.getElementById('alert-container');
+    const alertAuth = document.getElementById('alert-auth-error');
+    const alertLockout = document.getElementById('alert-lockout');
+    const alertNetwork = document.getElementById('alert-network');
+    const submitBtn = document.getElementById('submit-button');
+
+    const pills = {
+      'normal': document.getElementById('btn-state-normal'),
+      'auth-error': document.getElementById('btn-state-auth-err'),
+      'lockout': document.getElementById('btn-state-lockout'),
+      'network': document.getElementById('btn-state-network')
+    };
+
+    // Reset buttons appearance
+    Object.values(pills).forEach(p => {
+      if (p) {
+        p.className = 'state-pill px-space-sm py-1 rounded-full font-label-sm transition-all text-on-surface-variant hover:text-on-surface';
+      }
+    });
+
+    if (pills[state]) {
+      pills[state].className = 'state-pill px-space-sm py-1 rounded-full font-label-sm transition-all bg-surface-card text-primary font-semibold shadow-sm';
+    }
+
+    // Reset visibility
+    alertContainer.classList.add('hidden');
+    alertAuth.classList.add('hidden');
+    alertLockout.classList.add('hidden');
+    alertNetwork.classList.add('hidden');
+    
+    if (countdownInterval) {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+
+    if (state === 'normal') {
+      return;
+    }
+
+    alertContainer.classList.remove('hidden');
+
+    if (state === 'auth-error') {
+      alertAuth.classList.remove('hidden');
+      alertAuth.classList.add('flex');
+    } else if (state === 'lockout') {
+      alertLockout.classList.remove('hidden');
+      alertLockout.classList.add('flex');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      }
+      startCountdown();
+    } else if (state === 'network') {
+      alertNetwork.classList.remove('hidden');
+      alertNetwork.classList.add('flex');
+    }
+  }
+
+  function startCountdown() {
+    countdownSeconds = 119;
+    updateCountdownDisplay();
+    countdownInterval = setInterval(() => {
+      countdownSeconds--;
+      if (countdownSeconds <= 0) {
+        clearInterval(countdownInterval);
+        countdownSeconds = 0;
+        setScreenState('normal');
+      }
+      updateCountdownDisplay();
+    }, 1000);
+  }
+
+  function updateCountdownDisplay() {
+    const timerElem = document.getElementById('countdown-timer');
+    if (!timerElem) return;
+    const mins = Math.floor(countdownSeconds / 60);
+    const secs = countdownSeconds % 60;
+    timerElem.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+
+  function retryConnection() {
+    const alertNet = document.getElementById('alert-network');
+    const submitText = document.getElementById('submit-text');
+    const submitSpinner = document.getElementById('submit-spinner');
+    
+    if (submitText && submitSpinner) {
+      submitSpinner.classList.remove('hidden');
+      submitText.textContent = 'Comprobando enlace...';
+    }
+
+    setTimeout(() => {
+      if (submitText && submitSpinner) {
+        submitSpinner.classList.add('hidden');
+        submitText.textContent = 'Entrar al Panel';
+      }
+      setScreenState('normal');
+    }, 1200);
+  }
+
+  function handleFormSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('submit-button');
+    const text = document.getElementById('submit-text');
+    const spinner = document.getElementById('submit-spinner');
+    const arrow = document.getElementById('submit-arrow');
+
+    if (!btn || !text || !spinner || !arrow) return;
+
+    btn.disabled = true;
+    arrow.classList.add('hidden');
+    spinner.classList.remove('hidden');
+    text.textContent = 'Entrando…';
+
+    setTimeout(() => {
+      btn.disabled = false;
+      spinner.classList.add('hidden');
+      arrow.classList.remove('hidden');
+      text.textContent = 'Entrar al Panel';
+      // Muestra variante de autenticación tras simular solicitud
+      setScreenState('auth-error');
+    }, 1400);
+  }
+</script></main><footer class="w-full py-space-md"><div class="max-w-[1080px] mx-auto px-margin-desktop flex flex-col sm:flex-row items-center justify-between gap-space-sm font-body-sm text-on-surface-variant"><div class="flex items-center gap-space-sm"><span class="inline-block w-2 h-2 rounded-full bg-status-active"></span><span class="font-label-sm text-status-active-text">SISTEMA OPERATIVO</span><span class="text-outline-variant">•</span><span>Tokens v2.4.0</span></div><div class="flex items-center gap-space-md"><span class="font-code-inline text-on-surface-variant">TLS 1.3 / E2EE</span><span class="text-outline-variant">•</span><span>Control de Acceso Seguro</span></div></div></footer></body></html>
