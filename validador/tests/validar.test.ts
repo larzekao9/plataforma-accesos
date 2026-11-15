@@ -132,3 +132,44 @@ describe("errores unificados", () => {
     expect(j.id_peticion).toBe(r.headers.get("x-request-id"));
   });
 });
+
+const renovar = (token: string, apiKey: string | null) =>
+  e.app.request("/v1/renovar", { method: "POST", body: JSON.stringify({ token }), headers: { "content-type": "application/json", ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}) } });
+
+describe("POST /v1/renovar", () => {
+  test("token vigente → token nuevo (otro jti, exp renovado, mismo sub) que también valida", async () => {
+    const key = await crearKey(e, "microcurso");
+    const { c, jwt } = await entrarYObtenerToken("microcurso", 600);
+    e.reloj.ahora = new Date(e.reloj.ahora.getTime() + 400_000); // pasó 2/3 de la vida
+    const r = await (await renovar(jwt, key)).json();
+    expect(r).toMatchObject({ renovado: true, version_sesion: 1 });
+    expect(r.token).not.toBe(jwt);
+    expect(r.exp - Math.floor(e.reloj.ahora.getTime() / 1000)).toBe(600);
+    expect(await (await validar(e, r.token, key)).json()).toMatchObject({ valido: true, sub: c.concesionId });
+  });
+
+  test("sin API key: 401; token de otro producto, vencido o basura: no se renueva", async () => {
+    const key = await crearKey(e, "microcurso");
+    const keyB = await crearKey(e, "otro");
+    const { jwt } = await entrarYObtenerToken("microcurso", 60);
+    expect((await renovar(jwt, null)).status).toBe(401);
+    expect(await (await renovar(jwt, keyB)).json()).toEqual({ renovado: false, motivo: "invalido" });
+    expect(await (await renovar("basura-basura-basura-basura", key)).json()).toEqual({ renovado: false, motivo: "invalido" });
+    e.reloj.ahora = new Date(e.reloj.ahora.getTime() + 61_000);
+    expect(await (await renovar(jwt, key)).json()).toEqual({ renovado: false, motivo: "vencido" }); // vencido: hay que volver a entrar con el PIN
+  });
+
+  test("suspendida o revocada: NO se renueva (así se nota la suspensión en los productos que verifican offline)", async () => {
+    const key = await crearKey(e, "microcurso");
+    const { c, jwt } = await entrarYObtenerToken();
+    await entrega(e, eventoCambio(e, "concesion.suspendida", c.concesionId));
+    expect(await (await renovar(jwt, key)).json()).toEqual({ renovado: false, motivo: "suspendido" });
+    await entrega(e, eventoCambio(e, "concesion.revocada", c.concesionId));
+    expect(await (await renovar(jwt, key)).json()).toEqual({ renovado: false, motivo: "revocado" });
+  });
+
+  test("cuerpo inválido: 400", async () => {
+    const key = await crearKey(e, "microcurso");
+    expect((await e.app.request("/v1/renovar", { method: "POST", body: "{}", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" } })).status).toBe(400);
+  });
+});

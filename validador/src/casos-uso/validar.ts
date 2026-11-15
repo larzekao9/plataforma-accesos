@@ -2,15 +2,17 @@ import { TYP_TOKEN, errorApp } from "@plataforma/contratos";
 import type { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { jwtVerify, errors } from "jose";
-import type { ValidarRespuestaSchema } from "@plataforma/contratos";
+import type { RenovarRespuestaSchema, ValidarRespuestaSchema } from "@plataforma/contratos";
 import { apiKeysProducto, credenciales } from "../datos/esquema.ts";
 import { motivoDeRechazo } from "../dominio/index.ts";
 import { hashApiKey, nuevaApiKey, pareceApiKey } from "../seguridad/apikeys.ts";
 import { ALGORITMO } from "../seguridad/claves.ts";
-import { conjuntoLocal } from "./claves.ts";
+import { firmarToken } from "../seguridad/tokens.ts";
+import { claveActiva, conjuntoLocal } from "./claves.ts";
 import type { Deps } from "./comun.ts";
 
 export type RespuestaValidar = z.infer<typeof ValidarRespuestaSchema>;
+export type RespuestaRenovar = z.infer<typeof RenovarRespuestaSchema>;
 
 /** Autentica al PRODUCTO con su API key (Authorization: Bearer pak_…). Devuelve el slug al que pertenece. */
 export async function productoDeApiKey(d: Deps, cabecera: string | null): Promise<string> {
@@ -27,8 +29,10 @@ export async function productoDeApiKey(d: Deps, cabecera: string | null): Promis
  * estado actual de la credencial: la suspensión o revocación se nota de inmediato. Un producto solo puede validar
  * tokens de SU `aud` (el slug de su API key).
  */
-export async function validarToken(d: Deps, cabeceraAuth: string | null, token: string): Promise<RespuestaValidar> {
-  const slug = await productoDeApiKey(d, cabeceraAuth);
+type Verificado = { ok: true; sub: string; exp: number; c: typeof credenciales.$inferSelect } | { ok: false; motivo: "vencido" | "suspendido" | "revocado" | "invalido" };
+
+/** Verifica firma y reclamos del token para ESTE producto y busca el estado ACTUAL de su credencial. */
+async function verificarParaProducto(d: Deps, slug: string, token: string): Promise<Verificado> {
   let sub: string, exp: number;
   try {
     const { payload } = await jwtVerify(token, await conjuntoLocal(d), {
@@ -36,13 +40,38 @@ export async function validarToken(d: Deps, cabeceraAuth: string | null, token: 
     });
     sub = payload.sub!; exp = payload.exp!;
   } catch (e) {
-    return { valido: false, motivo: e instanceof errors.JWTExpired ? "vencido" : "invalido" };
+    return { ok: false, motivo: e instanceof errors.JWTExpired ? "vencido" : "invalido" };
   }
   const [c] = await d.db.select().from(credenciales).where(eq(credenciales.concesionId, sub));
-  if (!c || c.productoSlug !== slug) return { valido: false, motivo: "invalido" };
+  if (!c || c.productoSlug !== slug) return { ok: false, motivo: "invalido" };
   const motivo = motivoDeRechazo({ estado: c.estado, vence: c.vence, bloqueadoHasta: null }, d.reloj());
-  if (motivo === "revocado" || motivo === "suspendido" || motivo === "vencido") return { valido: false, motivo };
-  return { valido: true, sub, aud: slug, exp, version_sesion: c.versionSesion };
+  if (motivo === "revocado" || motivo === "suspendido" || motivo === "vencido") return { ok: false, motivo };
+  return { ok: true, sub, exp, c };
+}
+
+/**
+ * POST /v1/validar — "¿este token sigue valiendo AHORA?". A diferencia de la verificación offline del SDK, consulta el
+ * estado actual de la credencial: la suspensión o revocación se nota de inmediato. Un producto solo puede validar
+ * tokens de SU `aud` (el slug de su API key).
+ */
+export async function validarToken(d: Deps, cabeceraAuth: string | null, token: string): Promise<RespuestaValidar> {
+  const slug = await productoDeApiKey(d, cabeceraAuth);
+  const v = await verificarParaProducto(d, slug, token);
+  return v.ok ? { valido: true, sub: v.sub, aud: slug, exp: v.exp, version_sesion: v.c.versionSesion } : { valido: false, motivo: v.motivo };
+}
+
+/**
+ * POST /v1/renovar — el producto pide un token NUEVO sin molestar al cliente (sin PIN). Condiciones: el token presentado
+ * todavía no venció, es de este producto y la credencial sigue vigente. Aquí es donde, como máximo, se nota una
+ * suspensión o revocación en los productos que solo verifican offline.
+ */
+export async function renovarToken(d: Deps, cabeceraAuth: string | null, token: string): Promise<RespuestaRenovar> {
+  const slug = await productoDeApiKey(d, cabeceraAuth);
+  const v = await verificarParaProducto(d, slug, token);
+  if (!v.ok) return { renovado: false, motivo: v.motivo };
+  const firmar = await claveActiva(d);
+  const nuevo = await firmarToken({ iss: d.config.issuer, aud: slug, sub: v.sub, ttlSegundos: v.c.ttlTokenSegundos }, firmar.kid, firmar.clave, d.reloj());
+  return { renovado: true, token: nuevo.token, exp: nuevo.reclamos.exp, version_sesion: v.c.versionSesion };
 }
 
 /** Alta de una API key para un producto (por consola). La clave en claro se devuelve UNA vez; en la base solo su hash. */

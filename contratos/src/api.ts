@@ -70,6 +70,14 @@ export const ValidarRespuestaSchema = z.discriminatedUnion("valido", [
   z.object({ valido: z.literal(false), motivo: z.enum(["vencido", "suspendido", "revocado", "invalido"]) }),
 ]);
 
+// ───────── validador: POST /v1/renovar (API key del producto) ─────────
+// El producto renueva el token ANTES de que venza, sin pedir el PIN otra vez. Un token ya vencido no se renueva.
+export const RenovarSolicitudSchema = ValidarSolicitudSchema;
+export const RenovarRespuestaSchema = z.discriminatedUnion("renovado", [
+  z.object({ renovado: z.literal(true), token: z.string().min(20), exp: z.number().int(), version_sesion: z.number().int().min(1) }),
+  z.object({ renovado: z.literal(false), motivo: z.enum(["vencido", "suspendido", "revocado", "invalido"]) }),
+]);
+
 // ───────── token de acceso (JWT) ─────────
 export const TYP_TOKEN = "at+jwt" as const;
 export const ReclamosAccesoSchema = z.object({

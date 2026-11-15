@@ -1,6 +1,6 @@
-import { ErrorApp, aRespuestaError, CABECERAS_EVENTO, PinSchema, TokenEnlaceSchema, ValidarSolicitudSchema, errorApp, ipDe, type ReglaRitmo } from "@plataforma/contratos";
+import { ErrorApp, aRespuestaError, CABECERAS_EVENTO, PinSchema, RenovarSolicitudSchema, TokenEnlaceSchema, ValidarSolicitudSchema, errorApp, ipDe, type ReglaRitmo } from "@plataforma/contratos";
 import { Hono, type Context } from "hono";
-import { jwks, intentarPin, recibirEvento, validarToken } from "../casos-uso/index.ts";
+import { jwks, intentarPin, recibirEvento, renovarToken, validarToken } from "../casos-uso/index.ts";
 import { contexto, type Contexto } from "./contexto.ts";
 import { MENSAJES_RECHAZO, paginaMensaje, paginaPin, paginaRedireccion } from "./paginas.ts";
 
@@ -105,6 +105,14 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
     const entrada = ValidarSolicitudSchema.safeParse(await c.req.json().catch(() => null));
     if (!entrada.success) throw errorApp("entrada");
     return c.json(await validarToken(c.get("ctx").deps, c.req.header("authorization") ?? null, entrada.data.token));
+  });
+
+  // ───────── Renovación transparente del token (API key del producto) ─────────
+  app.post("/v1/renovar", async (c) => {
+    limitar(c, "api");
+    const entrada = RenovarSolicitudSchema.safeParse(await c.req.json().catch(() => null));
+    if (!entrada.success) throw errorApp("entrada");
+    return c.json(await renovarToken(c.get("ctx").deps, c.req.header("authorization") ?? null, entrada.data.token));
   });
 
   return app;
