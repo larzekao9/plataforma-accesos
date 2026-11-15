@@ -54,6 +54,22 @@ export const asignaciones = gestion.table(
   ],
 );
 
+export const administradores = gestion.table("administradores", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  usuario: text("usuario").notNull().unique(),
+  nombre: text("nombre").notNull(),
+  hashClave: text("hash_clave").notNull(),
+  estado: text("estado", { enum: ["ACTIVO", "SUSPENDIDO"] }).notNull().default("ACTIVO"),
+  creadoEn: creadoEn(),
+});
+
+export const intentosLogin = gestion.table("intentos_login", {
+  usuario: text("usuario").primaryKey(),
+  fallosSeguidos: integer("fallos_seguidos").notNull().default(0),
+  bloqueadoHasta: timestamp("bloqueado_hasta", { withTimezone: true, mode: "date" }),
+  actualizadoEn: timestamp("actualizado_en", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
 export const concesiones = gestion.table(
   "concesiones",
   {
@@ -65,12 +81,14 @@ export const concesiones = gestion.table(
     estado: text("estado", { enum: ["ACTIVANDO", "ACTIVA", "SUSPENDIDA", "VENCIDA", "REVOCADA"] }).notNull().default("ACTIVANDO"),
     vence: timestamp("vence", { withTimezone: true, mode: "date" }),
     emitidaPor: text("emitida_por").notNull(),
+    claveIdempotencia: text("clave_idempotencia"),
     creadoEn: creadoEn(),
     actualizadoEn: timestamp("actualizado_en", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
   },
   (t) => [
     index("concesiones_producto_estado").on(t.productoId, t.estado),
     index("concesiones_titular").on(t.titularIndice),
+    uniqueIndex("concesiones_idempotencia").on(t.emitidaPor, t.claveIdempotencia).where(sql`${t.claveIdempotencia} IS NOT NULL`),
   ],
 );
 
@@ -99,6 +117,11 @@ export const outbox = gestion.table(
     entregadoEn: timestamp("entregado_en", { withTimezone: true, mode: "date" }),
     intentos: integer("intentos").notNull().default(0),
     proximoIntento: timestamp("proximo_intento", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    concesionId: uuid("concesion_id"),
+    ultimoError: text("ultimo_error"),
   },
-  (t) => [index("outbox_pendientes").on(t.proximoIntento).where(sql`${t.entregadoEn} IS NULL`)],
+  (t) => [
+    index("outbox_pendientes").on(t.proximoIntento).where(sql`${t.entregadoEn} IS NULL`),
+    index("outbox_concesion").on(t.concesionId),
+  ],
 );

@@ -15,7 +15,11 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "verificar:sql": "node scripts/verificar-sql.mjs",
-    "verificar": "npm run typecheck && npm run lint && npm test && npm run verificar:sql"
+    "verificar": "npm run typecheck && npm run lint && npm test && npm run verificar:sql",
+    "db:local": "node scripts/db-local.mjs",
+    "db:local:detener": "node scripts/db-local.mjs detener",
+    "admin:crear": "tsx scripts/crear-administrador.ts",
+    "dev:gestion": "npm run dev -w @plataforma/gestion"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.15",
