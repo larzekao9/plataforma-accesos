@@ -18,6 +18,7 @@ export function generadorDePrueba(): Generador {
   return {
     token: () => Buffer.from(`token-secreto-${++n}`.padEnd(32, "x")).toString("base64url"),
     pin: () => String(100_000 + n).padStart(6, "0"),
+    apiKey: () => `pak_${Buffer.from(`apikey-secreta-${++n}`.padEnd(32, "k")).toString("base64url")}`.slice(0, 47),
     uuid: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
     sufijo: () => `s${++n}`,
   };

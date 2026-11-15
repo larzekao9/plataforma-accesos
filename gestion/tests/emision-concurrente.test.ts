@@ -26,7 +26,7 @@ describe.each(motores)("emisión completa concurrente [$nombre]", ({ crear, acti
   });
   afterAll(async () => { if (activo) await base.cerrar(); });
 
-  test.runIf(activo)("100 emisiones simultáneas sobre un cupo de 10: 10 concesiones, 10 eventos, 10 auditorías y la cadena intacta", async () => {
+  test.runIf(activo)("100 emisiones simultáneas sobre un cupo de 10: 10 concesiones, 10 eventos (+1 de la API key del producto), 10 auditorías y la cadena intacta", async () => {
     const adm = await crearAdministrador(d, { usuario: "adm", nombre: "Adm", clave: "clave-admin-123" });
     const admin = { id: adm.id, rol: "administrador" as const };
     const p = await crearProducto(d, admin, { slug: "concurrente", nombre: "Concurrente", tipo: "html", origen: "https://c.test" });
@@ -43,7 +43,7 @@ describe.each(motores)("emisión completa concurrente [$nombre]", ({ crear, acti
 
     const n = async (t: typeof concesiones | typeof outbox) => (await d.db.select({ n: count() }).from(t))[0]!.n;
     expect(await n(concesiones)).toBe(10);
-    expect(await n(outbox)).toBe(10);
+    expect(await n(outbox)).toBe(11); // 10 emisiones + el evento de la API key del producto
     expect((await d.db.select().from(asignaciones).where(eq(asignaciones.id, a.id)))[0]!.cupoUsado).toBe(10);
     const emitidas = (await d.db.select({ n: count() }).from(auditoria).where(eq(auditoria.accion, "concesion.emitida")))[0]!.n;
     expect(emitidas).toBe(10);
@@ -63,8 +63,8 @@ describe.each(motores)("emisión completa concurrente [$nombre]", ({ crear, acti
     await Promise.all([procesarOutbox(opciones), procesarOutbox(opciones), procesarOutbox(opciones)]);
     await procesarOutbox(opciones);
     await procesarOutbox(opciones);
-    expect(entregas).toHaveLength(10);
-    expect(new Set(entregas).size).toBe(10); // ninguno repetido
-    expect((await d.db.select({ n: count() }).from(outbox).where(eq(outbox.intentos, 1)))[0]!.n).toBe(10);
+    expect(entregas).toHaveLength(11);
+    expect(new Set(entregas).size).toBe(11); // ninguno repetido
+    expect((await d.db.select({ n: count() }).from(outbox).where(eq(outbox.intentos, 1)))[0]!.n).toBe(11);
   });
 });

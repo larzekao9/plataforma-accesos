@@ -1,9 +1,14 @@
-import { crearLimitador, crearLogger, type Limitador, type Logger } from "@plataforma/contratos";
+import { crearLimitador, crearLogger, crearMetricas, type Limitador, type Logger, type Metricas } from "@plataforma/contratos";
 import { leerConfig } from "../config/index.ts";
 import { crearDb, leerConfigConexion } from "../datos/conexion.ts";
 import { enviarPorDefecto, type Deps } from "../casos-uso/index.ts";
 
-export interface Contexto { readonly deps: Deps; readonly log: Logger; readonly limitador: Limitador }
+export interface Contexto {
+  readonly deps: Deps; readonly log: Logger; readonly limitador: Limitador;
+  readonly metricas: Metricas;
+  /** Bearer para GET /metrics. Sin él, /metrics no existe (404). */
+  readonly metricasToken: string | null;
+}
 
 let actual: Contexto | null = null;
 
@@ -11,7 +16,7 @@ let actual: Contexto | null = null;
 export function contexto(): Contexto {
   if (actual) return actual;
   const { db } = crearDb(leerConfigConexion());
-  actual = { deps: { db, config: leerConfig(), reloj: () => new Date(), enviar: enviarPorDefecto }, log: crearLogger({ servicio: "validador" }), limitador: crearLimitador() };
+  actual = { deps: { db, config: leerConfig(), reloj: () => new Date(), enviar: enviarPorDefecto }, log: crearLogger({ servicio: "validador" }), limitador: crearLimitador(), metricas: crearMetricas("validador"), metricasToken: process.env.METRICAS_TOKEN && process.env.METRICAS_TOKEN.length >= 32 ? process.env.METRICAS_TOKEN : null };
   return actual;
 }
 export function fijarContexto(c: Contexto | null): void { actual = c; }

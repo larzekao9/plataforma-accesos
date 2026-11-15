@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vitest";
-import { CABECERAS_EVENTO, firmarEntrega } from "@plataforma/contratos";
+import { CABECERAS_EVENTO, crearMetricas, firmarEntrega } from "@plataforma/contratos";
 import { crearVendedor, crearProducto, asignarProducto, claveEmision } from "../src/casos-uso/index.ts";
 import { crearLogger } from "../src/registro/log.ts";
 import { crearLimitador } from "../src/web/ritmo.ts";
@@ -16,7 +16,7 @@ const BASE = "http://gestion.test";
 beforeAll(async () => {
   e = await crearEntorno();
   lineas = [];
-  ctx = { deps: e.d, log: crearLogger({ servicio: "gestion" }, (l) => lineas.push(l)), limitador: crearLimitador(), cronSecreto: "c".repeat(40), cookieSegura: false };
+  ctx = { deps: e.d, log: crearLogger({ servicio: "gestion" }, (l) => lineas.push(l)), limitador: crearLimitador(), cronSecreto: "c".repeat(40), cookieSegura: false, metricas: crearMetricas("gestion") };
   r = crearRutas(() => ctx);
 });
 afterAll(async () => { await e.cerrar(); });
@@ -190,5 +190,31 @@ describe("cron del outbox", () => {
     const ok = await r.cronOutbox(peticion("POST", "/api/cron/outbox", { cabeceras: { authorization: `Bearer ${"c".repeat(40)}` } }));
     expect(ok.status).toBe(200);
     expect(await ok.json()).toMatchObject({ fallidos: 0 });
+  });
+});
+
+describe("métricas de gestion (alertas)", () => {
+  const llamar = (auth?: string) => r.metricas(peticion("GET", "/api/interno/metricas", { cabeceras: auth ? { authorization: auth } : {} }));
+  test("sin el secreto: 401; con él: atraso del outbox, ACTIVANDO antiguas e integridad de la auditoría", async () => {
+    expect((await llamar()).status).toBe(401);
+    expect((await llamar("Bearer mal")).status).toBe(401);
+    const res = await llamar(`Bearer ${"c".repeat(40)}`);
+    expect(res.status).toBe(200);
+    const t = await res.text();
+    for (const n of ["outbox_pendientes", "outbox_atrasados", "outbox_edad_maxima_segundos", "concesiones_activando_antiguas"]) expect(t).toMatch(new RegExp(`gestion_${n} \\d+`));
+    expect(t).toContain("gestion_auditoria_integra 1");
+    expect(t).toContain('gestion_peticiones_total{');
+  });
+  test("una concesión que lleva más de 5 minutos en ACTIVANDO dispara la alerta", async () => {
+    const admin = e.admin;
+    const p = await crearProducto(e.d, admin, { slug: "met-prod", nombre: "Met prod", tipo: "html", origen: "https://m.test" });
+    const v = await crearVendedor(e.d, admin, { usuario: "vmet", nombre: "Vmet", clave: "clave-vend-123" });
+    const a = await asignarProducto(e.d, admin, { producto_id: p.id, vendedor_id: v.id, cupo_total: 2 });
+    const { emitirConcesion } = await import("../src/casos-uso/index.ts");
+    await emitirConcesion(e.d, { id: v.id, rol: "vendedor" }, { asignacion_id: a.id });
+    e.reloj.ahora = new Date(e.reloj.ahora.getTime() + 301_000);
+    const t = await (await llamar(`Bearer ${"c".repeat(40)}`)).text();
+    expect(t).toMatch(/gestion_concesiones_activando_antiguas [1-9]\d*/);
+    expect(t).toMatch(/gestion_outbox_edad_maxima_segundos (30[1-9]|[3-9]\d\d|\d{4,})/);
   });
 });

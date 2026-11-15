@@ -5,7 +5,7 @@ export interface Actor { readonly id: string; readonly rol: Rol }
 export type Accion =
   | "crear_producto" | "crear_vendedor" | "asignar_producto" | "ajustar_cupo" | "reponer_cupo"
   | "retirar_asignacion" | "revocar_concesion" | "reactivar_concesion" | "ver_auditoria"
-  | "emitir_concesion" | "suspender_concesion" | "regenerar_pin";
+  | "emitir_concesion" | "suspender_concesion" | "regenerar_pin" | "regenerar_api_key";
 
 export interface Contexto {
   /** Dueño de la asignación sobre la que se quiere emitir. */
@@ -16,7 +16,7 @@ export interface Contexto {
 
 const SOLO_ADMIN: ReadonlySet<Accion> = new Set<Accion>([
   "crear_producto", "crear_vendedor", "asignar_producto", "ajustar_cupo", "reponer_cupo",
-  "retirar_asignacion", "revocar_concesion", "reactivar_concesion", "ver_auditoria",
+  "retirar_asignacion", "revocar_concesion", "reactivar_concesion", "ver_auditoria", "regenerar_api_key",
 ]);
 
 export function puede(actor: Actor, accion: Accion, ctx: Contexto = {}): boolean {

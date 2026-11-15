@@ -78,23 +78,37 @@ type Props = { onError: (m: string | null) => void };
 function Productos({ onError }: Props) {
   const [lista, recargar] = useLista<Producto>("/api/productos", onError);
   const [vigencia, setVigencia] = useState("vitalicia");
+  const [llave, setLlave] = useState<{ producto: string; apiKey: string } | null>(null);
+  async function regenerar(p: Producto) {
+    if (!window.confirm(`Se generará una llave NUEVA para "${p.nombre}" y la anterior dejará de funcionar. ¿Continuar?`)) return;
+    try { const r = await llamar<{ apiKey: string }>("POST", `/api/productos/${p.id}`, { accion: "regenerar_api_key" }); setLlave({ producto: p.nombre, apiKey: r.apiKey }); onError(null); } catch (err) { onError(mensajeDe(err)); }
+  }
   async function crear(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const form = e.currentTarget;
     try {
-      await llamar("POST", "/api/productos", {
+      const creado = await llamar<{ nombre: string; apiKey: string }>("POST", "/api/productos", {
         slug: String(f.get("slug")), nombre: String(f.get("nombre")), tipo: String(f.get("tipo")), origen: String(f.get("origen")),
         vigencia: vigencia === "dias" ? { tipo: "dias", dias: Number(f.get("dias")) } : { tipo: "vitalicia" },
         ttl_token_segundos: Number(f.get("ttl")),
       });
+      setLlave({ producto: creado.nombre, apiKey: creado.apiKey });
       form.reset(); setVigencia("vitalicia"); recargar();
     } catch (err) { onError(mensajeDe(err)); }
   }
   return (
     <>
+      {llave && (
+        <section className="tarjeta aviso-unico" role="alert">
+          <h2>Llave del producto: {llave.producto}</h2>
+          <p><b>Se muestra UNA sola vez.</b> Es lo que prueba que el producto es el registrado: ponla en el entorno del servidor del producto (<code>PLATAFORMA_API_KEY</code>), nunca en el navegador ni en el repositorio. La plataforma solo guarda su hash.</p>
+          <div className="secreto">{llave.apiKey}</div>
+          <button className="boton" onClick={() => setLlave(null)}>Ya la guardé</button>
+        </section>
+      )}
       <section className="tarjeta">
-        <h2>Nuevo producto</h2>
+        <h2>Registrar producto</h2>
         <form className="fila-form" onSubmit={crear}>
           <label>Identificador (slug)<input name="slug" placeholder="microcurso" required /></label>
           <label>Nombre<input name="nombre" required /></label>
@@ -106,8 +120,9 @@ function Productos({ onError }: Props) {
           <button className="boton">Crear</button>
         </form>
       </section>
-      <Tabla vacio="Aún no hay productos." cabeceras={["Producto", "Tipo", "Vigencia", "Token (s)", "Estado"]}
-        filas={lista?.map((p) => [<b key="n">{p.nombre} <span className="suave">({p.slug})</span></b>, p.tipo, p.vigenciaTipo === "dias" ? `${p.vigenciaDias} días` : "vitalicia", p.ttl, <Etiqueta key="e" estado={p.estado} />])} />
+      <Tabla vacio="Aún no hay productos." cabeceras={["Producto", "Tipo", "Vigencia", "Token (s)", "Estado", ""]}
+        filas={lista?.map((p) => [<b key="n">{p.nombre} <span className="suave">({p.slug})</span></b>, p.tipo, p.vigenciaTipo === "dias" ? `${p.vigenciaDias} días` : "vitalicia", p.ttl, <Etiqueta key="e" estado={p.estado} />,
+          <button key="k" className="boton suave" onClick={() => regenerar(p)}>Nueva llave</button>])} />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { crearMetricas, type Metricas } from "@plataforma/contratos";
 import { crearDb, leerConfigConexion } from "../datos/conexion.ts";
 import { leerConfig } from "../config/index.ts";
 import { generadorSeguro } from "../seguridad/aleatorio.ts";
@@ -10,6 +11,7 @@ export interface Contexto {
   readonly deps: Deps;
   readonly log: Logger;
   readonly limitador: Limitador;
+  readonly metricas: Metricas;
   readonly cronSecreto: string | null;
   /** Cookie `Secure` (todo menos desarrollo local en http). */
   readonly cookieSegura: boolean;
@@ -24,6 +26,7 @@ export function contexto(): Contexto {
     deps: { db, config: leerConfig(), reloj: () => new Date(), gen: generadorSeguro },
     log: crearLogger({ servicio: "gestion" }),
     limitador: crearLimitador(),
+    metricas: crearMetricas("gestion"),
     cronSecreto: process.env.CRON_SECRET && process.env.CRON_SECRET.length >= 32 ? process.env.CRON_SECRET : null,
     cookieSegura: process.env.NODE_ENV === "production",
   };

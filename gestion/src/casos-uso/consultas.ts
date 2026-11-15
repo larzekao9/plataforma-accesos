@@ -1,4 +1,4 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, sql } from "drizzle-orm";
 import { administradores, asignaciones, auditoria, concesiones, productos, vendedores } from "../datos/esquema.ts";
 import { puede, type Actor } from "../dominio/index.ts";
 import { descifrar } from "../seguridad/datos-personales.ts";
@@ -59,4 +59,16 @@ export async function nombreDe(d: Deps, actor: Actor): Promise<string> {
   const tabla = actor.rol === "administrador" ? administradores : vendedores;
   const [c] = await d.db.select({ nombre: tabla.nombre }).from(tabla).where(eq(tabla.id, actor.id));
   return c?.nombre ?? "";
+}
+
+/** Indicadores para alertar (ver docs/RUNBOOK.md): atraso del outbox, concesiones atascadas en ACTIVANDO e integridad de la auditoría. */
+export async function indicadoresDeGestion(d: Deps) {
+  const ahora = d.reloj();
+  const r = await d.db.execute(sql`SELECT
+      (SELECT count(*)::int FROM gestion.outbox WHERE entregado_en IS NULL) AS pendientes,
+      (SELECT count(*)::int FROM gestion.outbox WHERE entregado_en IS NULL AND intentos >= 12) AS atrasados,
+      COALESCE((SELECT extract(epoch FROM (${ahora.toISOString()}::timestamptz - min(creado_en)))::int FROM gestion.outbox WHERE entregado_en IS NULL), 0) AS edad,
+      (SELECT count(*)::int FROM gestion.concesiones WHERE estado = 'ACTIVANDO' AND creado_en < ${new Date(ahora.getTime() - 300_000).toISOString()}::timestamptz) AS activando`);
+  const f = ((Array.isArray(r) ? r : (r as { rows: unknown[] }).rows) as Array<Record<string, number>>)[0]!;
+  return { pendientes: Number(f.pendientes), atrasados: Number(f.atrasados), edadMaximaSegundos: Number(f.edad), activandoAntiguas: Number(f.activando), auditoriaIntegra: (await verificarCadena(d.db)).ok };
 }

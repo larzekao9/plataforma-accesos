@@ -1,7 +1,7 @@
 import { CABECERAS_EVENTO, EventoSchema, errorApp, firmarEntrega, verificarEntrega, type Evento } from "@plataforma/contratos";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import type { Ejecutor } from "../datos/conexion.ts";
-import { credenciales, eventosAplicados } from "../datos/esquema.ts";
+import { apiKeysProducto, credenciales, eventosAplicados } from "../datos/esquema.ts";
 import { aplicarCambio, type TipoCambio } from "../dominio/index.ts";
 import type { Deps } from "./comun.ts";
 
@@ -53,6 +53,12 @@ async function aplicar(tx: Ejecutor, ev: Evento, ahora: Date): Promise<void> {
       hashToken: c.hash_token, hashPin: c.hash_pin, vence: c.vence ? new Date(c.vence) : null, estado: "ACTIVA",
       creadoEn: ahora, actualizadoEn: ahora,
     }).onConflictDoNothing({ target: credenciales.concesionId });
+    return;
+  }
+  if (ev.tipo === "producto.apikey_emitida") {
+    const k = ev.carga;
+    if (k.reemplaza) await tx.update(apiKeysProducto).set({ estado: "REVOCADA" }).where(and(eq(apiKeysProducto.productoSlug, k.producto_slug), eq(apiKeysProducto.estado, "ACTIVA")));
+    await tx.insert(apiKeysProducto).values({ productoSlug: k.producto_slug, hash: k.hash_api_key, creadaEn: ahora }).onConflictDoNothing({ target: apiKeysProducto.hash });
     return;
   }
   const [cred] = await tx.select().from(credenciales).where(eq(credenciales.concesionId, ev.carga.concesion_id)).for("update");

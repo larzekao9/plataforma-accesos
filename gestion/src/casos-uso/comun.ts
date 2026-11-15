@@ -32,7 +32,7 @@ export function esViolacionUnica(e: unknown): boolean {
 }
 
 /** Escribe un evento en el outbox (dentro de la transacción del cambio). Se valida con el contrato compartido. */
-export async function encolarEvento(tx: Ejecutor, evento: Evento, concesionId: string): Promise<void> {
+export async function encolarEvento(tx: Ejecutor, evento: Evento, concesionId: string | null): Promise<void> {
   const valido = EventoSchema.parse(evento);
   await tx.insert(outbox).values({
     tipo: valido.tipo, carga: valido, idempotencyKey: valido.idempotency_key, concesionId,

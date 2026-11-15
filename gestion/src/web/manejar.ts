@@ -110,6 +110,10 @@ export function manejar<S extends TipoSesion, E = undefined>(
       return json({ ...r.cuerpo, id_peticion: idPeticion }, r.estado, { "x-request-id": idPeticion });
     } finally {
       log.info("petición", { metodo: req.method, ruta: ruta_, estado, ms: Date.now() - inicio, actor: actor?.id });
+      // En las métricas los ids van como patrón (poca cardinalidad y ningún dato de personas).
+      const patron = ruta_.replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, ":id");
+      ctx.metricas.contar("peticiones_total", { metodo: req.method, ruta: patron, estado: String(estado) }, 1, "Peticiones HTTP");
+      ctx.metricas.observar("peticion_segundos", (Date.now() - inicio) / 1000, { ruta: patron });
     }
   };
 }

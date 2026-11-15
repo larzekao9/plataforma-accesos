@@ -173,3 +173,41 @@ describe("POST /v1/renovar", () => {
     expect((await e.app.request("/v1/renovar", { method: "POST", body: "{}", headers: { authorization: `Bearer ${key}`, "content-type": "application/json" } })).status).toBe(400);
   });
 });
+
+describe("métricas y retiro de emergencia", () => {
+  const metricas = (token?: string) => e.app.request("/metrics", { headers: token ? { authorization: `Bearer ${token}` } : {} });
+
+  test("/metrics no existe sin el token y, con él, expone contadores SIN datos sensibles (ruta como patrón)", async () => {
+    expect((await metricas()).status).toBe(404);
+    expect((await metricas("incorrecto")).status).toBe(404);
+    const c = await darDeAlta(e, { pin: "424242" });
+    await pinPost(e, c.token, "000000");
+    await pinPost(e, c.token, "424242");
+    const r = await metricas("m".repeat(40));
+    expect(r.status).toBe(200);
+    const t = await r.text();
+    expect(t).toContain('validador_pin_resultados_total{resultado="incorrecto"}');
+    expect(t).toContain('validador_pin_resultados_total{resultado="ok"}');
+    expect(t).toContain('ruta="/a/:token"');
+    expect(t).toMatch(/validador_peticion_segundos_bucket\{.*le="\+Inf"\}/);
+    expect(t).toMatch(/validador_credenciales_activa \d+/);
+    for (const secreto of [c.token, "424242", c.concesionId]) expect(t).not.toContain(secreto);
+  });
+
+  test("retirar una clave en EMERGENCIA: sale del JWKS al instante y los tokens que firmó dejan de verificar", async () => {
+    const { retirarClaveYa, claveActiva, jwks } = await import("../src/casos-uso/index.ts");
+    const key = await crearKey(e, "microcurso");
+    const { jwt } = await entrarYObtenerToken();
+    expect((await (await validar(e, jwt, key)).json()).valido).toBe(true);
+    const comprometida = (await claveActiva(e.d)).kid;
+    const r = await retirarClaveYa(e.d, comprometida);
+    expect(r).toMatchObject({ existia: true });
+    expect(r.nuevaActiva).not.toBe(comprometida);
+    expect((await jwks(e.d)).keys.map((k) => k.kid)).not.toContain(comprometida);
+    expect(await (await validar(e, jwt, key)).json()).toEqual({ valido: false, motivo: "invalido" });
+    expect((await retirarClaveYa(e.d, "no-existe")).existia).toBe(false);
+    // los clientes vuelven a entrar con su PIN y reciben tokens de la clave nueva
+    const otra = await entrarYObtenerToken();
+    expect((await (await validar(e, otra.jwt, key)).json()).valido).toBe(true);
+  });
+});

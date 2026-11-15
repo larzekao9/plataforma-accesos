@@ -1,4 +1,5 @@
 import { ErrorApp, aRespuestaError, CABECERAS_EVENTO, PinSchema, RenovarSolicitudSchema, TokenEnlaceSchema, ValidarSolicitudSchema, errorApp, ipDe, type ReglaRitmo } from "@plataforma/contratos";
+import { sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { jwks, intentarPin, recibirEvento, renovarToken, validarToken } from "../casos-uso/index.ts";
 import { contexto, type Contexto } from "./contexto.ts";
@@ -35,6 +36,9 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
     c.header("x-frame-options", "DENY");
     if (!c.res.headers.has("content-security-policy")) c.header("content-security-policy", "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'");
     ctx.log.hijo({ id_peticion: id }).info("petición", { metodo: c.req.method, ruta: c.req.routePath, estado: c.res.status, ms: Date.now() - inicio });
+    // Etiquetas = RUTA COMO PATRÓN y estado: nunca el token del enlace ni ids de personas.
+    ctx.metricas.contar("peticiones_total", { metodo: c.req.method, ruta: c.req.routePath, estado: String(c.res.status) }, 1, "Peticiones HTTP");
+    ctx.metricas.observar("peticion_segundos", (Date.now() - inicio) / 1000, { ruta: c.req.routePath });
   });
 
   app.onError((e, c) => {
@@ -52,6 +56,17 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
   };
 
   app.get("/salud", (c) => c.json({ ok: true }));
+
+  // Métricas Prometheus. Protegidas con un Bearer (METRICAS_TOKEN); sin token configurado la ruta no existe.
+  app.get("/metrics", async (c) => {
+    const { metricas, metricasToken, deps } = c.get("ctx");
+    if (!metricasToken || c.req.header("authorization") !== `Bearer ${metricasToken}`) return c.json({ error: "no_encontrado" }, 404);
+    const estados = await deps.db.execute(sql`SELECT estado, count(*)::int AS n FROM validacion.credenciales GROUP BY estado`);
+    const filas = (Array.isArray(estados) ? estados : (estados as { rows: unknown[] }).rows) as Array<{ estado: string; n: number }>;
+    const extra: Record<string, number> = {};
+    for (const f of filas) extra[`credenciales_${f.estado.toLowerCase()}`] = f.n;
+    return c.text(metricas.texto(extra), 200, { "content-type": "text/plain; version=0.0.4" });
+  });
 
   // Clave pública para verificar tokens (nunca la privada). Cacheable: el SDK la guarda y la renueva.
   app.get("/.well-known/jwks.json", async (c) => {
@@ -75,6 +90,7 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
     if (!pin.success) return c.html(paginaPin(token, "El PIN son 6 dígitos."), 400);
 
     const r = await intentarPin(c.get("ctx").deps, token, pin.data);
+    c.get("ctx").metricas.contar("pin_resultados_total", { resultado: r.tipo === "rechazado" ? `rechazado_${r.motivo}` : r.tipo }, 1, "Resultado de los intentos de PIN en el portal");
     switch (r.tipo) {
       case "ok": {
         const origen = new URL(r.destino).origin;
@@ -94,6 +110,7 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
       cuerpo: await c.req.text(), firma: c.req.header(CABECERAS_EVENTO.firma) ?? null,
       marca: c.req.header(CABECERAS_EVENTO.marcaTiempo) ?? null, idempotencia: c.req.header(CABECERAS_EVENTO.idempotencia) ?? null,
     });
+    c.get("ctx").metricas.contar("eventos_recibidos_total", { resultado: r.estado }, 1, "Eventos de gestion aplicados o repetidos");
     // Aplicado pero sin confirmar a gestion: se responde error para que gestion reenvíe hasta que la confirmación llegue.
     if (!r.confirmado) throw errorApp("no_disponible", "activacion_sin_confirmar");
     return c.json({ estado: r.estado });

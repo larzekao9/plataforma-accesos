@@ -59,3 +59,17 @@ export async function retirarClavesViejas(d: Deps): Promise<number> {
     .where(and(eq(clavesFirma.estado, "RETIRANDO"), lt(clavesFirma.retirandoDesde, limite))).returning({ kid: clavesFirma.kid });
   return r.length;
 }
+
+/**
+ * EMERGENCIA (clave privada comprometida): la clave sale del JWKS AL INSTANTE (RETIRADA) y, si era la activa, se crea una nueva.
+ * Los tokens firmados con ella dejan de verificar en cuanto los SDK refrescan su JWKS (máx. 5 min con la caché por defecto);
+ * los clientes tendrán que volver a entrar con su PIN.
+ */
+export async function retirarClaveYa(d: Deps, kid: string): Promise<{ existia: boolean; nuevaActiva: string | null }> {
+  const [k] = await d.db.select().from(clavesFirma).where(eq(clavesFirma.kid, kid));
+  if (!k) return { existia: false, nuevaActiva: null };
+  const eraActiva = k.estado === "ACTIVA";
+  await d.db.update(clavesFirma).set({ estado: "RETIRADA", retirandoDesde: d.reloj() }).where(eq(clavesFirma.kid, kid));
+  cache.delete(kid + k.privadaCifrada.slice(-12));
+  return { existia: true, nuevaActiva: eraActiva ? (await claveActiva(d)).kid : null };
+}

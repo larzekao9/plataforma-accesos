@@ -64,7 +64,7 @@ export async function emitirConcesion(d: Deps, actor: Actor, entrada: z.input<ty
       const nombre = e.titular?.nombre, contacto = e.titular?.contacto;
       await tx.insert(concesiones).values({
         id: concesionId, asignacionId: a.id, productoId: p.id, estado: "ACTIVANDO", vence: vence.valor, emitidaPor: actor.id,
-        claveIdempotencia: e.clave_idempotencia ?? null,
+        claveIdempotencia: e.clave_idempotencia ?? null, creadoEn: ahora, actualizadoEn: ahora, // la hora la dicta el reloj inyectado, no `now()` de la base
         titularCifrado: e.titular ? cifrar(d.config.claveDatos, JSON.stringify({ nombre, contacto })) : null,
         titularIndice: contacto ? indiceCiego(d.config.claveIndice, contacto) : null,
       });

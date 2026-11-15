@@ -1,10 +1,10 @@
 import {
-  AccionAsignacionSchema, AccionConcesionSchema, AsignarProductoSchema, ConfirmacionActivacionSchema, CrearProductoSchema,
+  AccionAsignacionSchema, AccionConcesionSchema, AccionProductoSchema, AsignarProductoSchema, ConfirmacionActivacionSchema, CrearProductoSchema,
   CrearVendedorSchema, CABECERAS_EVENTO, EmitirConcesionSchema, LoginSchema, errorApp, hexIguales, verificarEntrega,
 } from "@plataforma/contratos";
 import {
-  ajustarCupo, asignarProducto, cambiarEstadoConcesion, confirmarActivacion, crearProducto, crearVendedor, emitirConcesion,
-  iniciarSesion, listarAsignaciones, listarAuditoria, listarConcesiones, listarProductos, listarVendedores, nombreDe,
+  ajustarCupo, asignarProducto, cambiarEstadoConcesion, confirmarActivacion, crearProducto, crearVendedor, emitirConcesion, regenerarApiKey,
+  indicadoresDeGestion, iniciarSesion, listarAsignaciones, listarAuditoria, listarConcesiones, listarProductos, listarVendedores, nombreDe,
   reactivarAsignacion, regenerarPin, reponerCupoAsignacion, retirarAsignacion, suspenderAsignacion,
 } from "../casos-uso/index.ts";
 import { procesarOutbox } from "../publicador/worker.ts";
@@ -33,7 +33,9 @@ export function crearRutas(obtener: () => Contexto = contexto) {
     productos: {
       listar: m({ limite: "lectura", sesion: "personal" }, async ({ actor, ctx }) => json(await listarProductos(ctx.deps, actor))),
       crear: m({ limite: "escritura", sesion: "personal", permiso: "crear_producto", entrada: CrearProductoSchema }, async ({ actor, ctx, entrada }) =>
-        json(await crearProducto(ctx.deps, actor, entrada), 201)),
+        json(await crearProducto(ctx.deps, actor, entrada), 201)), // incluye `apiKey`: se muestra una sola vez
+      accion: m({ limite: "escritura", sesion: "personal", permiso: "regenerar_api_key", id: true, entrada: AccionProductoSchema }, async ({ actor, ctx, id }) =>
+        json(await regenerarApiKey(ctx.deps, actor, id))),
     },
     vendedores: {
       listar: m({ limite: "lectura", sesion: "personal", permiso: "crear_vendedor" }, async ({ actor, ctx }) => json(await listarVendedores(ctx.deps, actor))),
@@ -85,6 +87,22 @@ export function crearRutas(obtener: () => Contexto = contexto) {
       if (!datos.success) throw errorApp("entrada");
       const r = await confirmarActivacion(ctx.deps, datos.data);
       return json({ id: r.id, estado: r.estado });
+    }),
+
+    /**
+     * Métricas Prometheus (Bearer CRON_SECRET). Lo importante para alertar: el ATRASO del outbox (si crece, el validador no se
+     * entera de lo que pasa en gestion), concesiones que llevan demasiado en ACTIVANDO y la integridad de la auditoría.
+     */
+    metricas: m({ limite: "interno", sesion: "ninguna" }, async ({ req, ctx }) => {
+      if (!ctx.cronSecreto || !hexIguales(req.headers.get("authorization") ?? "", `Bearer ${ctx.cronSecreto}`)) throw errorApp("sesion");
+      const f = await indicadoresDeGestion(ctx.deps);
+      return new Response(ctx.metricas.texto({
+        outbox_pendientes: { valor: f.pendientes, ayuda: "Eventos sin entregar al validador" },
+        outbox_atrasados: { valor: f.atrasados, ayuda: "Eventos con 12 o más intentos fallidos (alerta)" },
+        outbox_edad_maxima_segundos: { valor: f.edadMaximaSegundos, ayuda: "Antigüedad del evento pendiente más viejo (alerta si > 300)" },
+        concesiones_activando_antiguas: { valor: f.activandoAntiguas, ayuda: "Concesiones en ACTIVANDO hace más de 5 minutos (alerta)" },
+        auditoria_integra: { valor: f.auditoriaIntegra ? 1 : 0, ayuda: "1 si la cadena de hashes de la auditoría está intacta (alerta si 0)" },
+      }), { status: 200, headers: { "content-type": "text/plain; version=0.0.4", "cache-control": "no-store" } });
     }),
 
     /** Disparado por el cron de Vercel (cabecera Authorization: Bearer <CRON_SECRETO>). */

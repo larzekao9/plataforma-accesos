@@ -4,3 +4,4 @@ export * from "./asignaciones.ts";
 export * from "./concesiones.ts";
 export * from "./autenticacion.ts";
 export * from "./consultas.ts";
+export * from "./importar.ts";
