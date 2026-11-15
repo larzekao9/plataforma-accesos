@@ -20,11 +20,16 @@ npm test               # vitest (PGlite)
 ```
 Prueba de concurrencia con Postgres real (siempre en CI): apunta `TEST_DATABASE_URL` a un servidor de PRUEBAS (usuario que pueda crear bases y roles; crea y borra una base temporal por ejecución). Sin esa variable solo corre la parte PGlite, que atiende de a una consulta.
 
+## Verlo funcionar
+Guía paso a paso con ejemplos: **`docs/PRUEBA_LOCAL.md`** (`npm run db:local` → `npm run demo:preparar` → levantar servicios).
+
 ## Desarrollo local
 ```bash
 npm run db:local                                  # Postgres local (.data/pg), migraciones, usuarios y .env.local
 npm run admin:crear -- admin "Tu nombre"          # crea el administrador (muestra la contraseña una vez)
-npm run dev:gestion                               # panel en http://localhost:3000
+npm run dev:gestion                               # panel en http://localhost:3100
+npm run demo:preparar                             # usuarios, producto y llave de la demo
+npm run outbox:local                              # entrega los eventos de gestion al validador
 npm run dev:validador                             # portal y API en http://localhost:3001
 npm run apikey:crear -- <slug>                    # API key de un producto (se muestra una vez)
 npm run claves:rotar                              # rota la clave de firma (-- --emergencia <kid>: retiro inmediato)

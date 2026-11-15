@@ -19,13 +19,15 @@
     "db:local": "node scripts/db-local.mjs",
     "db:local:detener": "node scripts/db-local.mjs detener",
     "admin:crear": "tsx scripts/crear-administrador.ts",
-    "dev:gestion": "npm run dev -w @plataforma/gestion",
+    "dev:gestion": "npm run dev -w @plataforma/gestion -- -p 3100",
     "apikey:crear": "tsx scripts/crear-api-key.ts",
     "claves:rotar": "tsx scripts/rotar-claves.ts",
     "dev:validador": "npm run dev -w @plataforma/validador",
     "migrar": "tsx scripts/migrar-desde-microcurso.ts",
     "carga": "tsx scripts/carga.ts",
-    "sdk:exportar": "node scripts/exportar-sdk.mjs"
+    "sdk:exportar": "node scripts/exportar-sdk.mjs",
+    "demo:preparar": "tsx scripts/demo-preparar.ts",
+    "outbox:local": "tsx scripts/outbox-local.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.15",
