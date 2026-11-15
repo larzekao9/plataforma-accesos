@@ -22,7 +22,10 @@
     "dev:gestion": "npm run dev -w @plataforma/gestion",
     "apikey:crear": "tsx scripts/crear-api-key.ts",
     "claves:rotar": "tsx scripts/rotar-claves.ts",
-    "dev:validador": "npm run dev -w @plataforma/validador"
+    "dev:validador": "npm run dev -w @plataforma/validador",
+    "migrar": "tsx scripts/migrar-desde-microcurso.ts",
+    "carga": "tsx scripts/carga.ts",
+    "sdk:exportar": "node scripts/exportar-sdk.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.15",

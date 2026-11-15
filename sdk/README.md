@@ -53,7 +53,7 @@ Motivos de `verificar`: `token_vencido`, `aud_invalido` (token de otro producto)
   hace falta reiniciar el producto cuando el validador rota.
 - **Circuit breaker** en todas las llamadas (5 fallos seguidos → se corta 30 s y se responde al instante) y **timeout**
   (`timeoutMs`, 3 s) aunque `fetch` ignore la señal de aborto.
-- Sin dependencias de base de datos: solo `jose` y `@plataforma/contratos`.
+- Sin dependencias de base de datos: solo `jose` (el SDK es autónomo; se instala sin el resto del monorepo).
 
 ## Seguridad
 - `apiKey` es un secreto de **servidor**: nunca la pongas en JavaScript del navegador ni en el repositorio.

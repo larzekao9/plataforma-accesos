@@ -114,3 +114,5 @@ export const AccionConcesionSchema = z.object({
   accion: z.enum(["suspender", "reactivar", "revocar", "regenerar_pin"]),
   motivo: z.string().min(3).max(500).optional(),
 });
+
+export const AccionProductoSchema = z.object({ accion: z.literal("regenerar_api_key") });

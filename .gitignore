@@ -10,3 +10,5 @@ coverage/
 .data/
 .claude/
 next-env.d.ts
+sdk/dist/
+dist/

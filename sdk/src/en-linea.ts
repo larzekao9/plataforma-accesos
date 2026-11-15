@@ -2,8 +2,8 @@
 // Cada llamada tiene tiempo máximo y pasa por un circuit breaker: si el validador falla, se responde
 // `validador_no_disponible` al instante (en vez de colgar al cliente) y se vuelve a probar tras una pausa.
 
-import { RenovarRespuestaSchema, ValidarRespuestaSchema } from "@plataforma/contratos";
 import { crearCircuito, type Circuito } from "./circuito.ts";
+import { leerRenovar, leerValidar } from "./respuestas.ts";
 import { conTiempo } from "./tiempo.ts";
 import type { ConfigValidador, ResultadoEnLinea, ResultadoRenovacion } from "./tipos.ts";
 
@@ -44,9 +44,9 @@ export function crearClienteEnLinea(config: ConfigValidador, circuito?: Circuito
       const r = await llamar("/v1/validar", token);
       if (r === "no_disponible") return { valido: false, motivo: "validador_no_disponible" };
       if (r === "api_key_invalida") return { valido: false, motivo: "api_key_invalida" };
-      const p = ValidarRespuestaSchema.safeParse(r);
-      if (!p.success) return { valido: false, motivo: "validador_no_disponible" };
-      return p.data.valido ? { valido: true, sub: p.data.sub, exp: p.data.exp, versionSesion: p.data.version_sesion } : { valido: false, motivo: p.data.motivo };
+      const p = leerValidar(r);
+      if (!p) return { valido: false, motivo: "validador_no_disponible" };
+      return p.valido ? { valido: true, sub: p.sub, exp: p.exp, versionSesion: p.version_sesion } : { valido: false, motivo: p.motivo };
     },
 
     /** Pide un token nuevo (sin PIN) antes de que venza el actual. Falla si la credencial ya no está vigente. */
@@ -54,9 +54,9 @@ export function crearClienteEnLinea(config: ConfigValidador, circuito?: Circuito
       const r = await llamar("/v1/renovar", token);
       if (r === "no_disponible") return { renovado: false, motivo: "validador_no_disponible" };
       if (r === "api_key_invalida") return { renovado: false, motivo: "api_key_invalida" };
-      const p = RenovarRespuestaSchema.safeParse(r);
-      if (!p.success) return { renovado: false, motivo: "validador_no_disponible" };
-      return p.data.renovado ? { renovado: true, token: p.data.token, exp: p.data.exp, versionSesion: p.data.version_sesion } : { renovado: false, motivo: p.data.motivo };
+      const p = leerRenovar(r);
+      if (!p) return { renovado: false, motivo: "validador_no_disponible" };
+      return p.renovado ? { renovado: true, token: p.token, exp: p.exp, versionSesion: p.version_sesion } : { renovado: false, motivo: p.motivo };
     },
   };
 }

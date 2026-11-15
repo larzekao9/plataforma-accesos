@@ -12,6 +12,8 @@ export const TIPOS_EVENTO = [
   "concesion.revocada",
   /** Añadido en la fase 2: regenerar el PIN cambia el hash en el validador. */
   "credencial.pin_regenerado",
+  /** Añadido en la fase 5: al registrar un producto (o regenerar su llave) gestion manda al validador SOLO el hash de la API key. */
+  "producto.apikey_emitida",
 ] as const;
 export type TipoEvento = (typeof TIPOS_EVENTO)[number];
 
@@ -54,12 +56,25 @@ export const PinRegeneradoSchema = z.object({
   carga: z.object({ concesion_id: IdSchema, hash_pin: HashHexSchema, actor_id: z.string().min(1).max(100) }),
 });
 
+export const ApiKeyEmitidaSchema = z.object({
+  ...base,
+  tipo: z.literal("producto.apikey_emitida"),
+  carga: z.object({
+    producto_slug: SlugSchema,
+    hash_api_key: HashHexSchema,
+    /** true = las llaves anteriores de ese producto quedan REVOCADAS (rotación). */
+    reemplaza: z.boolean(),
+    actor_id: z.string().min(1).max(100),
+  }),
+});
+
 export const EventoSchema = z.discriminatedUnion("tipo", [
   CredencialEmitidaSchema,
   ConcesionSuspendidaSchema,
   ConcesionReactivadaSchema,
   ConcesionRevocadaSchema,
   PinRegeneradoSchema,
+  ApiKeyEmitidaSchema,
 ]);
 export type Evento = z.infer<typeof EventoSchema>;
 export type EventoDe<T extends TipoEvento> = Extract<Evento, { tipo: T }>;
