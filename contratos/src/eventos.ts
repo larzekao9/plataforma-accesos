@@ -10,6 +10,8 @@ export const TIPOS_EVENTO = [
   "concesion.suspendida",
   "concesion.reactivada",
   "concesion.revocada",
+  /** Añadido en la fase 2: regenerar el PIN cambia el hash en el validador. */
+  "credencial.pin_regenerado",
 ] as const;
 export type TipoEvento = (typeof TIPOS_EVENTO)[number];
 
@@ -44,11 +46,18 @@ export const ConcesionSuspendidaSchema = z.object({ ...base, tipo: z.literal("co
 export const ConcesionReactivadaSchema = z.object({ ...base, tipo: z.literal("concesion.reactivada"), carga: cargaCambioDeEstado });
 export const ConcesionRevocadaSchema = z.object({ ...base, tipo: z.literal("concesion.revocada"), carga: cargaCambioDeEstado });
 
+export const PinRegeneradoSchema = z.object({
+  ...base,
+  tipo: z.literal("credencial.pin_regenerado"),
+  carga: z.object({ concesion_id: IdSchema, hash_pin: HashHexSchema, actor_id: z.string().min(1).max(100) }),
+});
+
 export const EventoSchema = z.discriminatedUnion("tipo", [
   CredencialEmitidaSchema,
   ConcesionSuspendidaSchema,
   ConcesionReactivadaSchema,
   ConcesionRevocadaSchema,
+  PinRegeneradoSchema,
 ]);
 export type Evento = z.infer<typeof EventoSchema>;
 export type EventoDe<T extends TipoEvento> = Extract<Evento, { tipo: T }>;
@@ -64,3 +73,14 @@ export const CABECERAS_EVENTO = {
 } as const;
 /** Tolerancia por defecto de la marca de tiempo del webhook, en segundos. */
 export const TOLERANCIA_MARCA_SEGUNDOS = 300;
+
+/**
+ * Confirmación validador → gestion (ACTIVANDO → ACTIVA): llamada HTTP firmada con el mismo esquema HMAC.
+ * El validador NO escribe en la base de gestion; solo avisa por esta puerta.
+ */
+export const ConfirmacionActivacionSchema = z.object({
+  concesion_id: IdSchema,
+  /** Clave del evento `credencial.emitida` ya aplicado. */
+  evento_idempotency_key: z.string().min(8).max(200),
+});
+export type ConfirmacionActivacion = z.infer<typeof ConfirmacionActivacionSchema>;

@@ -9,8 +9,8 @@ const uuid = "11111111-1111-4111-8111-111111111111";
 const base = { idempotency_key: "evt-12345678", emitido_en: "2026-11-15T12:00:00Z" };
 
 describe("eventos del outbox", () => {
-  test("hay exactamente los cuatro tipos acordados", () => {
-    expect([...TIPOS_EVENTO]).toEqual(["credencial.emitida", "concesion.suspendida", "concesion.reactivada", "concesion.revocada"]);
+  test("tipos de evento: los 4 acordados + pin_regenerado (propuesta fase 2)", () => {
+    expect([...TIPOS_EVENTO]).toEqual(["credencial.emitida", "concesion.suspendida", "concesion.reactivada", "concesion.revocada", "credencial.pin_regenerado"]);
   });
 
   test("credencial.emitida válida", () => {

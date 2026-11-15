@@ -92,3 +92,17 @@ export const JwkPublicaSchema = z.looseObject({
   use: z.literal("sig"),
 });
 export const JwksSchema = z.object({ keys: z.array(JwkPublicaSchema) });
+
+// ───────── gestion: acciones sobre una asignación o una concesión existente ─────────
+export const AccionAsignacionSchema = z.discriminatedUnion("accion", [
+  z.object({ accion: z.literal("ajustar_cupo"), cupo_total: z.number().int().min(0).max(1_000_000) }),
+  z.object({ accion: z.literal("reponer_cupo"), cantidad: z.number().int().positive(), motivo: z.string().min(3).max(500) }),
+  z.object({ accion: z.literal("suspender") }),
+  z.object({ accion: z.literal("reactivar") }),
+  z.object({ accion: z.literal("retirar") }),
+]);
+
+export const AccionConcesionSchema = z.object({
+  accion: z.enum(["suspender", "reactivar", "revocar", "regenerar_pin"]),
+  motivo: z.string().min(3).max(500).optional(),
+});

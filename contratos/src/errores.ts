@@ -44,6 +44,8 @@ export const ERRORES = {
   asignacion_vencida: 409,
   transicion_invalida: 409,
   evento_repetido: 409,
+  ya_emitida: 409,
+  usuario_ocupado: 409,
   bloqueado: 429,
   demasiadas_peticiones: 429,
   interno: 500,
