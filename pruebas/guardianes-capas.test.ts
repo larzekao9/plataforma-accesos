@@ -132,3 +132,27 @@ describe("capas de validador/src", () => {
     expect(app).not.toMatch(/log[^;]*c\.req\.(url|path)\b/);
   });
 });
+
+// ───────── sdk ─────────
+describe("sdk", () => {
+  const SRC_S = join(import.meta.dirname, "..", "sdk");
+  const fuentes = [...archivos(join(SRC_S, "src")), ...archivos(join(SRC_S, "ejemplo"))];
+  test("el SDK solo depende de jose, contratos y Node: nunca de gestion, validador ni bases de datos", () => {
+    expect(fuentes.length).toBeGreaterThan(5);
+    for (const f of fuentes) {
+      for (const m of importsDe(readFileSync(f, "utf8"))) {
+        const ok = m.startsWith(".") || m === "jose" || m === "@plataforma/contratos" || m.startsWith("node:") || m === "@hono/node-server";
+        expect(ok, `${relative(SRC_S, f)} importa "${m}"`).toBe(true);
+      }
+    }
+  });
+  test("el código del SDK (no el ejemplo) no usa console.* ni lee variables de entorno: toda la configuración entra por parámetro", () => {
+    for (const f of archivos(join(SRC_S, "src"))) {
+      const src = readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      expect(src, relative(SRC_S, f)).not.toMatch(/\bconsole\.|process\.env/);
+    }
+  });
+  test("la API key no se imprime ni se incluye en mensajes de error del SDK", () => {
+    for (const f of archivos(join(SRC_S, "src"))) expect(readFileSync(f, "utf8"), relative(SRC_S, f)).not.toMatch(/(throw new Error|Error)\([^)]*apiKey\}/);
+  });
+});

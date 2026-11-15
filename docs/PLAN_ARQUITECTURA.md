@@ -1,6 +1,6 @@
 # Plataforma de Accesos — plan de arquitectura, backend e infraestructura
 
-Fecha: 2026-11-15 · Estado: **Fases 1, 2 y 3 hechas (la 3 pendiente de tu visto bueno)**; fase 4 sin empezar; fases 5-7 no autorizadas
+Fecha: 2026-11-15 · Estado: **Fases 1 a 4 hechas (la 4 pendiente de tu visto bueno)**; fases 5-7 no autorizadas
 Reemplaza/amplía: `microcurso/docs/PLAN_PLATAFORMA_ACCESOS.md` (primer borrador).
 
 
@@ -164,7 +164,7 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 | **1 · Base** *(HECHA 2026-11-15: workspace, `contratos` Zod, Drizzle por esquema, concurrencia real, CI, guardianes; ver README)* | Carpeta `plataforma-accesos`, `contratos`, reglas puras (asignación, cupo, estados), dos esquemas y roles en Neon, CI, guardianes | tests de cupo, estados y **concurrencia** (100 emisiones simultáneas no pasan el cupo) |
 | **2 · Gestión** *(HECHA 2026-11-15: casos de uso, emisión transaccional, auditoría con cadena, outbox, API y panel; ver §12)* | Productos, vendedores, asignaciones, emisión, suspensión, auditoría; panel de administrador y de vendedor | el administrador asigna con cupo; el vendedor emite solo dentro de su asignación; quitar la asignación no afecta accesos ya emitidos |
 | **3 · Validador** *(HECHA 2026-11-15: receptor, portal link+PIN, firma Ed25519 + JWKS, /v1/validar; ver §12)* | Receptor de eventos, portal link+PIN, bloqueos, firma de tokens, JWKS, `/validar` | cliente entra con link+PIN; revocación llega al validador; `gestion` apagado y el cliente igual entra |
-| **4 · SDK y producto de prueba** | `sdk` + un HTML de ejemplo protegido | el producto de prueba valida con pocas líneas; token de otro producto es rechazado |
+| **4 · SDK y producto de prueba** *(HECHA 2026-11-15; ver §12)* | `sdk` + un HTML de ejemplo protegido | el producto de prueba valida con pocas líneas; token de otro producto es rechazado |
 | **5 · Conectar microcurso** *(cuando lo indiques)* | Puerto `ValidadorAcceso` en `microcurso` con adaptador remoto; el flujo viejo sigue funcionando en paralelo | un curso se abre con un acceso emitido por la plataforma nueva |
 | **6 · Migración** | Mover accesos y vendedores existentes; retirar de `microcurso` lo que ya no le toca | cero accesos perdidos (conteo y muestreo) |
 | **7 · Endurecimiento** | Modo `api`/`proxy` si hace falta, métricas, alertas, pruebas de carga y de caída, runbook | pruebas de carga y de caos superadas |
@@ -236,3 +236,16 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 3. Límite de ritmo por IP en memoria (por instancia), igual que en gestion.
 
 **Verificado**: typecheck, lint, 230 pruebas con Postgres 16 real, incluida una prueba de integración que cablea el worker REAL de gestion con el validador REAL (dos bases separadas): emitir → entregar → activar → entrar con link+PIN → validar → suspender/reactivar/revocar → regenerar PIN → "gestion apagado" (el cliente entra) → reintento de la confirmación. Además, recorrido en vivo con los dos servidores contra Postgres local (curl): sin secretos en los logs. **No verificado**: Neon real, despliegue en Vercel (Hono con `hono/vercel`), carga/latencia, y el comportamiento con varias instancias a la vez (límite por IP).
+
+### Fase 4 · SDK y producto de prueba — hecha (2026-11-15)
+**Nota de proceso:** otro agente (Nemotron) empezó esta fase en el mismo repositorio sin que estuviera aprobada. Aproveché su código base (`verificar`, `jwks`, `circuito`) y reescribí lo demás; sus pruebas fallaban y las reemplacé.
+
+- **`sdk`**: `crearValidador({ validadorUrl, issuer, audience, apiKey? })` → `verificar`, `renovar`, `validarEnLinea`.
+  - `verificar` (offline): `alg` fijo EdDSA (rechaza `none` y otras familias), `typ: at+jwt`, `iss`, `aud` (un token de otro producto se rechaza), `exp`, y `sub`/`jti` obligatorios.
+  - JWKS en caché (5 min) con **una sola descarga** aunque lleguen muchas peticiones, **stale-if-error con gracia configurable** (1 h) y sin acceso a ciegas pasada la gracia; **re-descarga ante `kid` desconocido** (rotación de claves) con límite de frecuencia; **circuit breaker** (5 fallos → 30 s) y **timeout** en todas las llamadas, aunque `fetch` ignore la señal de aborto.
+  - README con el **límite documentado**: una suspensión o revocación se nota, como máximo, al vencer el token o en la siguiente renovación.
+- **Validador: `POST /v1/renovar`** (nuevo, no estaba en el plan): el producto pide un token nuevo con su API key sin que el cliente ponga el PIN otra vez; se niega si el token ya venció, es de otro producto o la credencial está suspendida/revocada. Sin esto la decisión 8 ("renueva el token de forma transparente") no era posible, porque el portal exige PIN.
+- **Producto de prueba** (`sdk/ejemplo/`): servidor mínimo; la integración es `acceso.verificar(token)`; abre su propia sesión local (8 h), renueva el token cuando le queda 1/3 de vida y cierra la sesión si la renovación falla.
+
+**Verificado**: 12 pruebas de integración (validador real + SDK real + producto de ejemplo, sin red) y 30 unitarias del SDK; entre otras: token de otro producto rechazado; token vencido rechazado; con gestion apagado el cliente entra igual; validador caído → sigue por gracia y luego deniega; rotación de claves sin reiniciar; sesión local más larga que el token; suspensión notada en la siguiente renovación; el SDK offline acepta un token revocado hasta que venza (documentado) mientras `validarEnLinea` y `renovar` lo rechazan. Recorrido **en vivo por HTTP** (gestion + validador + producto de prueba) contra Postgres local.
+**No verificado**: Neon/Vercel, carga, ni un producto real en un navegador (el portal entrega con `POST` a `producto_origen`; en el desarrollo local ese origen es `https://microcurso.test`, así que el último salto lo hice a mano con curl).

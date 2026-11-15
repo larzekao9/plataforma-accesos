@@ -8,7 +8,7 @@ Plan completo y estado: `docs/PLAN_ARQUITECTURA.md`.
 | `gestion/` | administrador y vendedor: panel Next.js + API, asignaciones con cupo, emisión, auditoría, outbox | `gestion` |
 | `validador/` | API Hono: portal link+PIN, firma Ed25519 + JWKS, receptor de eventos, `/v1/validar` | `validacion` |
 | `contratos/` | Zod compartido: API, eventos del outbox, errores, cripto de hashes/firmas (`@plataforma/contratos`) | — |
-| `sdk/` | verificación de tokens para los productos (fase 4) | — |
+| `sdk/` | verificación de tokens para los productos (JWKS en caché, stale-if-error, circuit breaker) y un producto de prueba | — |
 
 `gestion` y `validador` **no se importan entre sí**; solo comparten `contratos`. Cada uno tiene su propia cadena de conexión (`GESTION_DATABASE_URL`, `VALIDADOR_DATABASE_URL`) y su rol de Postgres (`rol_gestion`, `rol_validador`).
 
@@ -33,4 +33,4 @@ npm run db:local:detener
 `db:local` escribe contraseñas aleatorias en `gestion/.env.local` y `validador/.env.local` (ignorados por git). Plantilla de variables: `.env.example` (sin valores).
 
 ## Estado
-**Fases 1 (base), 2 (gestion) y 3 (validador): hechas.** Fase 4 (sdk + producto de prueba) pendiente; 5-7 requieren autorización. `microcurso` no se ha tocado.
+**Fases 1 a 4 hechas (base, gestion, validador, sdk + producto de prueba).** Las fases 5-7 (conectar microcurso, migración, endurecimiento) requieren tu autorización. `microcurso` no se ha tocado.

@@ -4,6 +4,17 @@
   "private": true,
   "type": "module",
   "description": "Librería que usan los productos para verificar tokens de acceso (fase 4).",
-  "exports": { ".": "./src/index.ts" },
-  "dependencies": { "@plataforma/contratos": "*", "jose": "^6.2.16" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@plataforma/contratos": "*",
+    "jose": "^6.2.16"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^2.1.8"
+  },
+  "scripts": {
+    "ejemplo": "tsx --env-file-if-exists=.env.local ejemplo/servidor.ts"
+  }
 }
