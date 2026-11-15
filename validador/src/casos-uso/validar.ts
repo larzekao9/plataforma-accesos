@@ -2,17 +2,19 @@ import { TYP_TOKEN, errorApp } from "@plataforma/contratos";
 import type { z } from "zod";
 import { and, eq } from "drizzle-orm";
 import { jwtVerify, errors } from "jose";
-import type { RenovarRespuestaSchema, ValidarRespuestaSchema } from "@plataforma/contratos";
+import type { EntrarRespuestaSchema, RenovarRespuestaSchema, ValidarRespuestaSchema } from "@plataforma/contratos";
 import { apiKeysProducto, credenciales } from "../datos/esquema.ts";
 import { motivoDeRechazo } from "../dominio/index.ts";
 import { hashApiKey, nuevaApiKey, pareceApiKey } from "../seguridad/apikeys.ts";
 import { ALGORITMO } from "../seguridad/claves.ts";
 import { firmarToken } from "../seguridad/tokens.ts";
 import { claveActiva, conjuntoLocal } from "./claves.ts";
+import { intentarPin } from "./portal.ts";
 import type { Deps } from "./comun.ts";
 
 export type RespuestaValidar = z.infer<typeof ValidarRespuestaSchema>;
 export type RespuestaRenovar = z.infer<typeof RenovarRespuestaSchema>;
+export type RespuestaEntrar = z.infer<typeof EntrarRespuestaSchema>;
 
 /** Autentica al PRODUCTO con su API key (Authorization: Bearer pak_…). Devuelve el slug al que pertenece. */
 export async function productoDeApiKey(d: Deps, cabecera: string | null): Promise<string> {
@@ -84,4 +86,20 @@ export async function crearApiKey(d: Deps, productoSlug: string): Promise<string
 export async function revocarApiKeys(d: Deps, productoSlug: string): Promise<number> {
   const r = await d.db.update(apiKeysProducto).set({ estado: "REVOCADA" }).where(and(eq(apiKeysProducto.productoSlug, productoSlug), eq(apiKeysProducto.estado, "ACTIVA"))).returning({ id: apiKeysProducto.id });
   return r.length;
+}
+
+/**
+ * POST /v1/entrar — el PIN se pidió DENTRO del producto. Misma verificación que el portal (bloqueo progresivo, estado, token),
+ * pero la llamada la hace el servidor del producto con su API key. Un producto solo puede canjear enlaces de SU producto.
+ * Siempre responde 200 con `{ ok }`: el cliente final no distingue enlace falso de PIN malo (`credenciales`).
+ */
+export async function entrarDesdeProducto(d: Deps, cabeceraAuth: string | null, enlace: string, pin: string): Promise<RespuestaEntrar> {
+  const slug = await productoDeApiKey(d, cabeceraAuth);
+  const r = await intentarPin(d, enlace, pin, slug);
+  switch (r.tipo) {
+    case "ok": return { ok: true, token: r.token, exp: r.exp };
+    case "incorrecto": return { ok: false, error: "credenciales" };
+    case "bloqueado": return { ok: false, error: "bloqueado", minutos: r.minutos };
+    case "rechazado": return { ok: false, error: r.motivo };
+  }
 }

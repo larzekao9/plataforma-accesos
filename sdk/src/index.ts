@@ -1,4 +1,4 @@
-// Punto de entrada del SDK: `crearValidador(config)` → `{ verificar, validarEnLinea, renovar }`.
+// Punto de entrada del SDK: `crearValidador(config)` → `{ verificar, validarEnLinea, renovar, entrar }`.
 //
 //   const acceso = crearValidador({ validadorUrl, issuer, audience: "mi-producto", apiKey });
 //   const r = await acceso.verificar(tokenRecibido);          // offline: firma + claims con el JWKS cacheado
@@ -31,7 +31,7 @@ export function crearValidador(config: ConfigValidador) {
     return verificarToken({ token, jwks, ...base, ahora: ahora() });
   }
 
-  return { verificar, validarEnLinea: enLinea.validarEnLinea, renovar: enLinea.renovar };
+  return { verificar, validarEnLinea: enLinea.validarEnLinea, renovar: enLinea.renovar, entrar: enLinea.entrar };
 }
 
-export type { ConfigValidador, MotivoNoValido, MotivoRechazo, ResultadoEnLinea, ResultadoRenovacion, ResultadoVerificacion } from "./tipos.ts";
+export type { ConfigValidador, MotivoNoValido, MotivoRechazo, ResultadoEnLinea, ResultadoEntrada, ResultadoRenovacion, ResultadoVerificacion } from "./tipos.ts";

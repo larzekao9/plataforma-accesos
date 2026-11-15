@@ -1,7 +1,7 @@
-import { ErrorApp, aRespuestaError, CABECERAS_EVENTO, PinSchema, RenovarSolicitudSchema, TokenEnlaceSchema, ValidarSolicitudSchema, errorApp, ipDe, type ReglaRitmo } from "@plataforma/contratos";
+import { ErrorApp, aRespuestaError, CABECERAS_EVENTO, EntrarSolicitudSchema, PinSchema, RenovarSolicitudSchema, TokenEnlaceSchema, ValidarSolicitudSchema, errorApp, ipDe, type ReglaRitmo } from "@plataforma/contratos";
 import { sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
-import { jwks, intentarPin, recibirEvento, renovarToken, validarToken } from "../casos-uso/index.ts";
+import { entrarDesdeProducto, jwks, intentarPin, recibirEvento, renovarToken, validarToken } from "../casos-uso/index.ts";
 import { contexto, type Contexto } from "./contexto.ts";
 import { MENSAJES_RECHAZO, paginaMensaje, paginaPin, paginaRedireccion } from "./paginas.ts";
 
@@ -122,6 +122,20 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
     const entrada = ValidarSolicitudSchema.safeParse(await c.req.json().catch(() => null));
     if (!entrada.success) throw errorApp("entrada");
     return c.json(await validarToken(c.get("ctx").deps, c.req.header("authorization") ?? null, entrada.data.token));
+  });
+
+  // ───────── PIN pedido DENTRO del producto (API key del producto) ─────────
+  app.post("/v1/entrar", async (c) => {
+    const entrada = EntrarSolicitudSchema.safeParse(await c.req.json().catch(() => null));
+    if (!entrada.success) throw errorApp("entrada");
+    // El límite por IP usa la IP REAL del cliente que el producto reenvía (si no, la del producto, que sería la misma para todos).
+    const { deps, limitador, metricas } = c.get("ctx");
+    const ip = entrada.data.ip ?? ipDe(c.req.raw);
+    const espera = limitador.consumir(`entrar:${ip}`, REGLAS.portal, deps.reloj());
+    if (espera > 0) return c.json({ ok: false, error: "bloqueado", minutos: Math.max(1, Math.ceil(espera / 60)) });
+    const r = await entrarDesdeProducto(deps, c.req.header("authorization") ?? null, entrada.data.enlace, entrada.data.pin);
+    metricas.contar("pin_resultados_total", { resultado: r.ok ? "ok" : r.error === "credenciales" ? "incorrecto" : r.error === "bloqueado" ? "bloqueado" : `rechazado_${r.error}` }, 1, "Resultado de los intentos de PIN en el portal");
+    return c.json(r);
   });
 
   // ───────── Renovación transparente del token (API key del producto) ─────────

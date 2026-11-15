@@ -287,3 +287,28 @@ describe("auditoría con cadena de hashes", () => {
     }, e.d.reloj()))).rejects.toThrow(/secreto/);
   });
 });
+
+describe("dónde se pide el PIN (portal o dentro del producto)", () => {
+  test("por defecto el enlace apunta al validador (portal de la plataforma)", async () => {
+    const s = await escenario(e, 2);
+    const r = await emitirConcesion(e.d, s.vendedor, { asignacion_id: s.a.id });
+    expect(r.enlace).toMatch(/^https:\/\/acceso\.test\/a\/[A-Za-z0-9_-]{43}$/);
+    expect(s.p).toMatchObject({ pinEn: "portal", urlEnlace: null });
+  });
+
+  test("con el PIN en el producto, el enlace apunta a la URL base del producto (sin barras de más) y el mismo token", async () => {
+    const s = await escenario(e, 2, { pin_en: "producto", url_enlace: "https://micurso.test/acceso///" });
+    expect(s.p).toMatchObject({ pinEn: "producto", urlEnlace: "https://micurso.test/acceso" });
+    const r = await emitirConcesion(e.d, s.vendedor, { asignacion_id: s.a.id });
+    expect(r.enlace).toMatch(/^https:\/\/micurso\.test\/acceso\/[A-Za-z0-9_-]{43}$/);
+    const token = r.enlace.split("/acceso/")[1]!;
+    const [ev] = await eventosDe(r.concesionId);
+    expect(JSON.stringify(ev!.carga)).not.toContain(token); // al outbox solo va el hash, igual que con el portal
+    expect(EventoSchema.parse(ev!.carga).tipo).toBe("credencial.emitida");
+  });
+
+  test("PIN en el producto SIN url_enlace: rechazado (contrato y base de datos)", async () => {
+    await expect(crearProducto(e.d, e.admin, { slug: "sin-url", nombre: "Sin URL", tipo: "html", origen: "https://x.test", pin_en: "producto" })).rejects.toThrow();
+    await expect(e.base.exec(`INSERT INTO gestion.productos(slug,nombre,tipo,modo_validacion,origen,pin_en) VALUES('z9','z','html','jwt','u','producto')`)).rejects.toThrow(/enlace_coherente/);
+  });
+});

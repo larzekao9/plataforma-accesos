@@ -1,7 +1,7 @@
 /** Formas de los datos que devuelve la API del panel (ver docs/HANDOFF_PANEL.md §8). */
 export type Rol = "administrador" | "vendedor";
 export interface Yo { id: string; rol: Rol; nombre: string }
-export interface Producto { id: string; slug: string; nombre: string; tipo: string; vigenciaTipo: string; vigenciaDias: number | null; ttl: number; estado: string }
+export interface Producto { id: string; slug: string; nombre: string; tipo: string; vigenciaTipo: string; vigenciaDias: number | null; ttl: number; estado: string; pinEn: "portal" | "producto"; urlEnlace: string | null }
 export interface Vendedor { id: string; usuario: string; nombre: string; estado: string }
 export interface Asignacion {
   id: string; productoId: string; productoSlug: string; productoNombre: string; vendedorId: string; vendedor: string;

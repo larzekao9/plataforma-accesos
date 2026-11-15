@@ -25,3 +25,19 @@ export function leerRenovar(v: unknown): RespuestaRenovar | null {
   if (v.renovado === false && typeof v.motivo === "string" && MOTIVOS.has(v.motivo)) return { renovado: false, motivo: v.motivo as MotivoNoValido };
   return null;
 }
+
+const ERRORES_ENTRAR = new Set<string>(["credenciales", "bloqueado", "suspendido", "revocado", "vencido"]);
+export type RespuestaEntrar =
+  | { ok: true; token: string; exp: number }
+  | { ok: false; error: "credenciales" | "suspendido" | "revocado" | "vencido" }
+  | { ok: false; error: "bloqueado"; minutos: number };
+
+export function leerEntrar(v: unknown): RespuestaEntrar | null {
+  if (!esObjeto(v)) return null;
+  if (v.ok === true && typeof v.token === "string" && v.token.length >= 20 && esEntero(v.exp)) return { ok: true, token: v.token, exp: v.exp };
+  if (v.ok === false && typeof v.error === "string" && ERRORES_ENTRAR.has(v.error)) {
+    if (v.error === "bloqueado") return { ok: false, error: "bloqueado", minutos: esEntero(v.minutos) && v.minutos > 0 ? v.minutos : 1 };
+    return { ok: false, error: v.error as "credenciales" | "suspendido" | "revocado" | "vencido" };
+  }
+  return null;
+}

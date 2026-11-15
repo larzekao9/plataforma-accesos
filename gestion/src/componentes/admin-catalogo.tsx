@@ -18,6 +18,7 @@ export function Productos() {
   const { datos, error, cargando, recargar } = useLista<Producto>("/api/productos");
   const [llave, setLlave] = useState<{ producto: string; apiKey: string } | null>(null);
   const [vigencia, setVigencia] = useState("vitalicia");
+  const [pinEn, setPinEn] = useState<"portal" | "producto">("portal");
   const [enviando, setEnviando] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [nueva, setNueva] = useState<Producto | null>(null);
@@ -31,9 +32,10 @@ export function Productos() {
       const creado = await llamar<{ nombre: string; apiKey: string }>("POST", "/api/productos", {
         slug: String(f.get("slug")), nombre: String(f.get("nombre")), tipo: String(f.get("tipo")), origen: String(f.get("origen")),
         vigencia: vigencia === "dias" ? { tipo: "dias", dias: Number(f.get("dias")) } : { tipo: "vitalicia" }, ttl_token_segundos: Number(f.get("ttl")),
+        pin_en: pinEn, ...(pinEn === "producto" ? { url_enlace: String(f.get("url_enlace")) } : {}),
       });
       setLlave({ producto: creado.nombre, apiKey: creado.apiKey });
-      form.reset(); setVigencia("vitalicia"); recargar();
+      form.reset(); setVigencia("vitalicia"); setPinEn("portal"); recargar();
     } catch (e) { setErr(mensajeDe(e)); } finally { setEnviando(false); }
   }
   const lista = (datos ?? []).filter((p) => !q.trim() || `${p.nombre} ${p.slug}`.toLowerCase().includes(q.trim().toLowerCase()));
@@ -63,6 +65,10 @@ export function Productos() {
               {vigencia === "dias" ? <Campo etiqueta="Días de validez">{(id) => <input id={id} name="dias" type="number" min={1} max={36500} defaultValue={30} className={claseInput} />}</Campo> : <div className="hidden sm:block" />}
               <Campo etiqueta="Vida del token (s)" ayuda="Entre 60 y 86400. Menor = se nota antes una suspensión.">{(id) => <input id={id} name="ttl" type="number" min={60} max={86400} defaultValue={900} className={`${claseInput} font-mono`} />}</Campo>
             </div>
+            <Campo etiqueta="¿Dónde se pide el PIN?" ayuda={pinEn === "portal" ? "El cliente escribe el PIN en la pantalla de la plataforma y luego entra al producto." : "El cliente escribe el PIN en la pantalla del propio producto; la plataforma sigue verificándolo y bloqueando los intentos."} className="sm:col-span-2">
+              {(id) => <select id={id} className={claseInput} value={pinEn} onChange={(e) => setPinEn(e.target.value as "portal" | "producto")}><option value="portal">En el portal de la plataforma (recomendado)</option><option value="producto">Dentro del producto</option></select>}
+            </Campo>
+            {pinEn === "producto" && <Campo etiqueta="URL base del enlace" ayuda="Los enlaces serán esta URL + el código. Ej.: https://micurso.com/acceso" className="sm:col-span-2">{(id) => <input id={id} name="url_enlace" type="url" required placeholder="https://micurso.com/acceso" className={claseInput} />}</Campo>}
             <div className="flex flex-wrap items-center gap-3 sm:col-span-2"><Boton type="submit" cargando={enviando}><Plus className="size-4" aria-hidden />Registrar producto</Boton></div>
           </form>
           {err && <div className="mt-3"><Aviso tipo="error" onCerrar={() => setErr(null)}>{err}</Aviso></div>}
@@ -81,7 +87,7 @@ export function Productos() {
         {lista.length > 0 && <div className="overflow-x-auto"><table className="w-full text-left text-sm">
           <thead><tr className="border-y border-borde text-[11px] uppercase tracking-wider text-muted"><th className="px-5 py-3 font-semibold">Producto</th><th className="px-3 py-3 font-semibold">Tipo</th><th className="px-3 py-3 font-semibold">Vigencia</th><th className="px-3 py-3 font-semibold">Token</th><th className="px-3 py-3 font-semibold">Estado</th><th className="px-5 py-3 text-right font-semibold">Acciones</th></tr></thead>
           <tbody className="divide-y divide-borde">{lista.map((p) => (
-            <tr key={p.id}><td className="px-5 py-3"><p className="font-semibold">{p.nombre}</p><p className="font-mono text-xs text-muted">{p.slug}</p></td><td className="px-3 py-3"><span className="rounded bg-soft px-2 py-0.5 text-xs font-medium capitalize">{p.tipo}</span></td>
+            <tr key={p.id}><td className="px-5 py-3"><p className="font-semibold">{p.nombre}</p><p className="font-mono text-xs text-muted">{p.slug}</p></td><td className="px-3 py-3"><span className="rounded bg-soft px-2 py-0.5 text-xs font-medium capitalize">{p.tipo}</span><p className="mt-1 text-[11px] text-muted">PIN: {p.pinEn === "producto" ? "en el producto" : "en el portal"}</p></td>
               <td className="px-3 py-3 text-muted">{p.vigenciaTipo === "dias" ? `${p.vigenciaDias} días` : "Vitalicia"}</td><td className="px-3 py-3 font-mono tnum">{p.ttl}s</td><td className="px-3 py-3"><Estado estado={p.estado} /></td>
               <td className="px-5 py-3 text-right"><Boton chico variante="secundario" onClick={() => setNueva(p)}><RefreshCw className="size-3.5" aria-hidden />Nueva llave</Boton></td></tr>
           ))}</tbody></table></div>}

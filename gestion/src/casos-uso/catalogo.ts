@@ -18,7 +18,7 @@ export async function crearProducto(d: Deps, actor: Actor, entrada: z.input<type
       const [p] = await tx.insert(productos).values({
         slug: e.slug, nombre: e.nombre, tipo: e.tipo, modoValidacion: e.modo_validacion, origen: e.origen,
         vigenciaTipo: e.vigencia.tipo, vigenciaDias: e.vigencia.tipo === "dias" ? e.vigencia.dias : null,
-        ttlTokenSegundos: e.ttl_token_segundos,
+        ttlTokenSegundos: e.ttl_token_segundos, pinEn: e.pin_en, urlEnlace: e.pin_en === "producto" ? e.url_enlace!.replace(/\/+$/, "") : null,
       }).returning();
       await registrar(tx, {
         actorId: actor.id, actorRol: actor.rol, accion: "producto.creado", objetoTipo: "producto", objetoId: p!.id,

@@ -10,7 +10,7 @@ import type { Deps } from "./comun.ts";
 
 export async function listarProductos(d: Deps, _actor: Actor) {
   return d.db.select({ id: productos.id, slug: productos.slug, nombre: productos.nombre, tipo: productos.tipo,
-    vigenciaTipo: productos.vigenciaTipo, vigenciaDias: productos.vigenciaDias, ttl: productos.ttlTokenSegundos, estado: productos.estado }).from(productos);
+    vigenciaTipo: productos.vigenciaTipo, vigenciaDias: productos.vigenciaDias, ttl: productos.ttlTokenSegundos, estado: productos.estado, pinEn: productos.pinEn, urlEnlace: productos.urlEnlace }).from(productos);
 }
 
 export async function listarVendedores(d: Deps, actor: Actor) {

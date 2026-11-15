@@ -40,6 +40,7 @@ cortar al instante, usa `validarEnLinea(token)` (consulta el estado actual; requ
 |---|---|---|
 | `verificar(token)` | Firma EdDSA, `typ: at+jwt`, `iss`, `aud`, `exp`, `sub`, `jti`. Devuelve `{ valido: true, sub, exp, … }` o `{ valido: false, motivo }` | Solo para bajar/renovar el JWKS (cacheado) |
 | `renovar(token)` | Token nuevo antes de que venza; falla si la credencial ya no está vigente o el token ya venció | Sí (`POST /v1/renovar`) |
+| `entrar({ enlace, pin, ip })` | El cliente escribió el PIN en la pantalla **del producto**: el validador lo verifica, bloquea los intentos y decide el estado. Devuelve el token si acertó (`{ ok: true, token, exp }`) o `{ ok: false, error }` (`credenciales`, `bloqueado` + `minutos`, `suspendido`, `revocado`, `vencido`, `validador_no_disponible`, `api_key_invalida`) | Sí (`POST /v1/entrar`) |
 | `validarEnLinea(token)` | ¿Vale AHORA? Se nota la suspensión/revocación al instante | Sí (`POST /v1/validar`) |
 
 Motivos de `verificar`: `token_vencido`, `aud_invalido` (token de otro producto), `iss_invalido`, `typ_invalido`,

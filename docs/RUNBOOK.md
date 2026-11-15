@@ -14,7 +14,7 @@ Reglas: `EVENTOS_HMAC_SECRETO` y `PIN_HMAC_SECRETO` tienen el **mismo valor** en
 (URL del *pooler* de Neon, usuario con `LOGIN` que hereda de `rol_gestion` o `rol_validador`). Nada de esto va al repositorio.
 
 ## 2. Primer despliegue (sin probar)
-1. Neon: un proyecto. Ejecutar en orden, con el usuario propietario: `gestion/migraciones/0000_roles.sql`, `0001`, `0002`, `validador/migraciones/0001`, `0002` y al final `9999_grants.sql`. Crear los usuarios `gestion_app` y `validador_app` (`CREATE ROLE … LOGIN PASSWORD '…' IN ROLE rol_gestion|rol_validador`).
+1. Neon: un proyecto. Ejecutar en orden, con el usuario propietario: `gestion/migraciones/0000_roles.sql`, `0001`, `0002`, `0003`, `validador/migraciones/0001`, `0002` y al final `9999_grants.sql`. Crear los usuarios `gestion_app` y `validador_app` (`CREATE ROLE … LOGIN PASSWORD '…' IN ROLE rol_gestion|rol_validador`).
 2. Vercel: tres proyectos (`gestion`, `validador`, y el del producto). Variables de la tabla anterior. `gestion` lleva el cron `/api/cron/outbox` (cada minuto; **el plan Hobby limita la frecuencia: comprobar**).
 3. Crear el primer administrador: `npm run admin:crear -- <usuario> "<Nombre>"` (con `GESTION_DATABASE_URL` de producción en `gestion/.env.local`).
 4. Comprobar: `GET <validador>/salud`, `GET <validador>/.well-known/jwks.json`, login en el panel, y las métricas de la sección 6.
@@ -24,6 +24,9 @@ Reglas: `EVENTOS_HMAC_SECRETO` y `PIN_HMAC_SECRETO` tienen el **mismo valor** en
 2. El panel muestra la **llave del producto UNA vez**. Ponla en el entorno del *servidor* del producto como `PLATAFORMA_API_KEY`. Gestion solo guarda y manda al validador su hash. **(probado)**
 3. Perderla o filtrarla: **Nueva llave** (la anterior queda revocada en el validador cuando llega el evento).
 4. Asignar el producto a un vendedor con cupo (pestaña Asignaciones).
+
+### 3b. Dónde se pide el PIN
+Al registrar el producto (panel → Productos) se elige **"En el portal de la plataforma"** (enlace al validador) o **"Dentro del producto"** (hay que dar la *URL base del enlace*, p. ej. `https://micurso.com/acceso`; los enlaces serán esa URL + el código). En el segundo caso el producto necesita `PLATAFORMA_API_KEY` y ejecutar `acceso.entrar(...)` desde su servidor (ver GUIA_COMPLETA §6.1b). En microcurso: `PLATAFORMA_PIN_EN=producto`. Cambiarlo solo afecta a los enlaces que se emitan después; los ya emitidos conservan su URL.
 
 ## 4. Conectar y migrar microcurso (fases 5 y 6)
 `microcurso` tiene `ACCESO_MODO`: `local` (por defecto: nada cambia) → `ambos` → `plataforma`.

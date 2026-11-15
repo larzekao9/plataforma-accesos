@@ -54,3 +54,8 @@ export type ResultadoEnLinea =
 export type ResultadoRenovacion =
   | { readonly renovado: true; readonly token: string; readonly exp: number; readonly versionSesion: number }
   | { readonly renovado: false; readonly motivo: MotivoNoValido | "validador_no_disponible" | "api_key_invalida" };
+
+export type ResultadoEntrada =
+  | { readonly ok: true; readonly token: string; readonly exp: number }
+  | { readonly ok: false; readonly error: "credenciales" | "suspendido" | "revocado" | "vencido" | "validador_no_disponible" | "api_key_invalida"; readonly minutos?: undefined }
+  | { readonly ok: false; readonly error: "bloqueado"; readonly minutos: number };

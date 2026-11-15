@@ -50,3 +50,24 @@ describe("renovar", () => {
     expect(await sdk(fake(() => new Response("x", { status: 502 })).f).renovar("x")).toEqual({ renovado: false, motivo: "validador_no_disponible" });
   });
 });
+
+describe("entrar (el PIN se pide dentro del producto)", () => {
+  test("envía enlace, PIN e IP con la API key y devuelve el token", async () => {
+    const { f, llamadas } = fake(() => Response.json({ ok: true, token: "t".repeat(30), exp: 999 }));
+    const r = await sdk(f).entrar({ enlace: "E".repeat(43), pin: "123456", ip: "203.0.113.7" });
+    expect(r).toEqual({ ok: true, token: "t".repeat(30), exp: 999 });
+    expect(llamadas[0]).toMatchObject({ ruta: "/v1/entrar", auth: "Bearer pak_clave", cuerpo: { enlace: "E".repeat(43), pin: "123456", ip: "203.0.113.7" } });
+  });
+  test("errores de negocio: credenciales, bloqueado (con minutos), suspendido, revocado, vencido", async () => {
+    for (const error of ["credenciales", "suspendido", "revocado", "vencido"] as const) {
+      expect(await sdk(fake(() => Response.json({ ok: false, error })).f).entrar({ enlace: "E".repeat(43), pin: "000000" })).toEqual({ ok: false, error });
+    }
+    expect(await sdk(fake(() => Response.json({ ok: false, error: "bloqueado", minutos: 4 })).f).entrar({ enlace: "E".repeat(43), pin: "000000" })).toEqual({ ok: false, error: "bloqueado", minutos: 4 });
+  });
+  test("401 → api_key_invalida; caída, 500 o respuesta rara → validador_no_disponible (nunca se entra a ciegas)", async () => {
+    expect(await sdk(fake(() => new Response("x", { status: 401 })).f).entrar({ enlace: "E".repeat(43), pin: "1" })).toEqual({ ok: false, error: "api_key_invalida" });
+    for (const r of [() => new Response("x", { status: 500 }), () => { throw new Error("ECONNREFUSED"); }, () => Response.json({ ok: true }), () => Response.json({ ok: false, error: "inventado" })]) {
+      expect(await sdk(fake(r as never).f).entrar({ enlace: "E".repeat(43), pin: "1" })).toEqual({ ok: false, error: "validador_no_disponible" });
+    }
+  });
+});

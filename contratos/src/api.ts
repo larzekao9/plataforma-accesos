@@ -13,7 +13,11 @@ export const CrearProductoSchema = z.object({
   origen: z.url(),
   vigencia: PoliticaVigenciaSchema.default({ tipo: "vitalicia" }),
   ttl_token_segundos: TtlTokenSchema.default(900),
-});
+  /** Dónde se pide el PIN: en el portal de la plataforma (por defecto) o dentro del propio producto. */
+  pin_en: z.enum(["portal", "producto"]).default("portal"),
+  /** Base del enlace (ej. https://micurso.com/acceso). Obligatoria si el PIN se pide en el producto. */
+  url_enlace: z.url().optional(),
+}).refine((p) => p.pin_en === "portal" || p.url_enlace !== undefined, { message: "url_enlace es obligatoria si el PIN se pide en el producto", path: ["url_enlace"] });
 
 export const CrearVendedorSchema = z.object({
   usuario: z.string().trim().min(3).max(60),
@@ -68,6 +72,20 @@ export const ValidarRespuestaSchema = z.discriminatedUnion("valido", [
     version_sesion: z.number().int().min(1),
   }),
   z.object({ valido: z.literal(false), motivo: z.enum(["vencido", "suspendido", "revocado", "invalido"]) }),
+]);
+
+// ───────── validador: POST /v1/entrar (el PIN se pide DENTRO del producto) ─────────
+// El producto muestra su propia pantalla de PIN y se lo pasa al validador (con su API key). El validador sigue siendo quien
+// verifica el PIN, aplica el bloqueo progresivo y decide el estado: la lógica NO se duplica en cada producto.
+export const EntrarSolicitudSchema = z.object({
+  enlace: z.string().regex(/^[A-Za-z0-9_-]{43}$/),
+  pin: z.string().regex(/^\d{6}$/),
+  /** IP real del cliente (la ve el producto, no el validador): sirve para el límite de ritmo por IP. Opcional. */
+  ip: z.string().max(64).optional(),
+});
+export const EntrarRespuestaSchema = z.discriminatedUnion("ok", [
+  z.object({ ok: z.literal(true), token: z.string().min(20), exp: z.number().int() }),
+  z.object({ ok: z.literal(false), error: z.enum(["credenciales", "bloqueado", "suspendido", "revocado", "vencido"]), minutos: z.number().int().positive().optional() }),
 ]);
 
 // ───────── validador: POST /v1/renovar (API key del producto) ─────────

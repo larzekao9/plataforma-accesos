@@ -22,8 +22,12 @@ export const productos = gestion.table("productos", {
   vigenciaDias: integer("vigencia_dias"),
   ttlTokenSegundos: integer("ttl_token_segundos").notNull().default(900),
   estado: text("estado", { enum: ["ACTIVO", "PAUSADO", "ARCHIVADO"] }).notNull().default("ACTIVO"),
+  /** Dónde se pide el PIN: la pantalla de la plataforma ("portal") o la del propio producto ("producto"). */
+  pinEn: text("pin_en", { enum: ["portal", "producto"] }).notNull().default("portal"),
+  /** Base del enlace cuando el PIN se pide en el producto (ej. https://micurso.com/acceso). */
+  urlEnlace: text("url_enlace"),
   creadoEn: creadoEn(),
-});
+}, (t) => [check("enlace_coherente", sql`${t.pinEn} = 'portal' OR ${t.urlEnlace} IS NOT NULL`)]);
 
 export const vendedores = gestion.table("vendedores", {
   id: uuid("id").primaryKey().defaultRandom(),

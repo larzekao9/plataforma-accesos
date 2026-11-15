@@ -84,7 +84,7 @@ export async function emitirConcesion(d: Deps, actor: Actor, entrada: z.input<ty
         despues: { producto_id: p.id, asignacion_id: a.id, estado: "ACTIVANDO", vence: vence.valor ? vence.valor.toISOString() : null },
       }, ahora);
 
-      return { concesionId, estado: "ACTIVANDO" as const, enlace: `${d.config.validadorUrl}/a/${token}`, pin, vence: vence.valor };
+      return { concesionId, estado: "ACTIVANDO" as const, enlace: p.pinEn === "producto" && p.urlEnlace ? `${p.urlEnlace}/${token}` : `${d.config.validadorUrl}/a/${token}`, pin, vence: vence.valor };
     });
   } catch (err) {
     if (esViolacionUnica(err)) throw errorApp("ya_emitida");

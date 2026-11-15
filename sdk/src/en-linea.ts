@@ -3,9 +3,9 @@
 // `validador_no_disponible` al instante (en vez de colgar al cliente) y se vuelve a probar tras una pausa.
 
 import { crearCircuito, type Circuito } from "./circuito.ts";
-import { leerRenovar, leerValidar } from "./respuestas.ts";
+import { leerEntrar, leerRenovar, leerValidar } from "./respuestas.ts";
 import { conTiempo } from "./tiempo.ts";
-import type { ConfigValidador, ResultadoEnLinea, ResultadoRenovacion } from "./tipos.ts";
+import type { ConfigValidador, ResultadoEnLinea, ResultadoEntrada, ResultadoRenovacion } from "./tipos.ts";
 
 export function crearClienteEnLinea(config: ConfigValidador, circuito?: Circuito) {
   const c = circuito ?? crearCircuito({ ahora: config.ahora });
@@ -13,7 +13,7 @@ export function crearClienteEnLinea(config: ConfigValidador, circuito?: Circuito
   const base = config.validadorUrl.replace(/\/+$/, "");
 
   /** Devuelve el JSON, "api_key_invalida" (401) o "no_disponible" (red, 5xx, circuito abierto, respuesta rara). */
-  async function llamar(ruta: string, token: string): Promise<unknown | "api_key_invalida" | "no_disponible"> {
+  async function llamar(ruta: string, cuerpoJson: unknown): Promise<unknown | "api_key_invalida" | "no_disponible"> {
     if (!config.apiKey) throw new Error("falta la apiKey del producto en la configuración del SDK");
     if (!c.puedeEjecutar()) return "no_disponible";
     c.consumirIntentoMedioAbierto();
@@ -23,7 +23,7 @@ export function crearClienteEnLinea(config: ConfigValidador, circuito?: Circuito
         const resp = await fetchHttp(`${base}${ruta}`, {
           method: "POST",
           headers: { "content-type": "application/json", authorization: `Bearer ${config.apiKey}` },
-          body: JSON.stringify({ token }),
+          body: JSON.stringify(cuerpoJson),
           signal: ctl.signal,
         });
         if (resp.status === 401) return "api_key_invalida" as const; // el servicio responde: no es una caída
@@ -41,7 +41,7 @@ export function crearClienteEnLinea(config: ConfigValidador, circuito?: Circuito
   return {
     /** ¿Este token vale AHORA? Consulta el estado actual: la suspensión o revocación se nota al instante. */
     async validarEnLinea(token: string): Promise<ResultadoEnLinea> {
-      const r = await llamar("/v1/validar", token);
+      const r = await llamar("/v1/validar", { token });
       if (r === "no_disponible") return { valido: false, motivo: "validador_no_disponible" };
       if (r === "api_key_invalida") return { valido: false, motivo: "api_key_invalida" };
       const p = leerValidar(r);
@@ -49,9 +49,22 @@ export function crearClienteEnLinea(config: ConfigValidador, circuito?: Circuito
       return p.valido ? { valido: true, sub: p.sub, exp: p.exp, versionSesion: p.version_sesion } : { valido: false, motivo: p.motivo };
     },
 
+    /**
+     * El cliente escribió su PIN en la pantalla DEL PRODUCTO: se lo pasamos al validador, que verifica el PIN, aplica el bloqueo
+     * progresivo y decide el estado. Devuelve el token de acceso si acertó. Pasa la IP real del cliente (`ip`) para el límite por IP.
+     * Solo se pueden canjear enlaces de ESTE producto. El enlace y el PIN no se registran en ningún sitio.
+     */
+    async entrar(entrada: { enlace: string; pin: string; ip?: string }): Promise<ResultadoEntrada> {
+      const r = await llamar("/v1/entrar", entrada);
+      if (r === "no_disponible") return { ok: false, error: "validador_no_disponible" };
+      if (r === "api_key_invalida") return { ok: false, error: "api_key_invalida" };
+      const p = leerEntrar(r);
+      return p ?? { ok: false, error: "validador_no_disponible" };
+    },
+
     /** Pide un token nuevo (sin PIN) antes de que venza el actual. Falla si la credencial ya no está vigente. */
     async renovar(token: string): Promise<ResultadoRenovacion> {
-      const r = await llamar("/v1/renovar", token);
+      const r = await llamar("/v1/renovar", { token });
       if (r === "no_disponible") return { renovado: false, motivo: "validador_no_disponible" };
       if (r === "api_key_invalida") return { renovado: false, motivo: "api_key_invalida" };
       const p = leerRenovar(r);

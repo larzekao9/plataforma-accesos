@@ -167,6 +167,22 @@ Reclamos:  { "iss": "<emisor del validador>",
    - Gestion solo guarda su hash y manda al validador **solo el hash**. Perderla no es grave: **Nueva llave** (la anterior queda revocada).
 3. Asigna el producto a un vendedor con cupo (pestaña **Asignaciones**).
 
+### 6.1b ¿Dónde se pide el PIN? (por producto)
+Al registrar el producto eliges una de dos formas; **la verificación es siempre del validador** (el PIN, el bloqueo progresivo y el estado no se duplican en cada producto):
+
+| Opción | Qué ve el cliente | Cómo funciona |
+|---|---|---|
+| **En el portal de la plataforma** (por defecto) | El enlace apunta al validador: escribe el PIN en la pantalla de la plataforma y luego llega al producto | El portal entrega el token con un POST al producto (§4) |
+| **Dentro del producto** | El enlace apunta al propio producto (`url_enlace` + código): escribe el PIN **en la pantalla del producto** y nunca ve la plataforma | El servidor del producto llama a `POST /v1/entrar` con su API key y el SDK (`acceso.entrar({ enlace, pin, ip })`); si el PIN es correcto recibe el token y abre su sesión |
+
+`POST /v1/entrar` (API key del producto): `{ "enlace": "<43 caracteres>", "pin": "123456", "ip": "<IP real del cliente>" }` →
+`{ "ok": true, "token": "…", "exp": … }` o `{ "ok": false, "error": "credenciales" | "bloqueado" | "suspendido" | "revocado" | "vencido", "minutos"?: n }`.
+- Un enlace falso y un PIN malo responden **igual** (`credenciales`); suspendido/revocado/vencido solo se revelan tras acertar el PIN.
+- **Un producto solo puede canjear enlaces de SU producto**: con el enlace de otro responde `credenciales` y no le suma fallos.
+- El **bloqueo es el mismo** que el del portal (3 intentos libres, luego 1, 2, 4… hasta 60 min): fallar por un camino bloquea por el otro.
+- El producto debe pasar la **IP real** del cliente (`ip`) para el límite por IP; si no, el límite se aplicaría a la IP del servidor del producto.
+- En `microcurso`: `PLATAFORMA_PIN_EN=producto` (por defecto `portal`). Reutiliza su pantalla de PIN de siempre.
+
 ### 6.2 Qué debe hacer el producto (el contrato de integración)
 El producto necesita **tres cosas**:
 
@@ -273,6 +289,7 @@ Tres cosas juntas atan un producto a tu plataforma:
 | `POST /a/<token>` (`pin=123456`) | Cliente | Verifica el PIN; si acierta, entrega el token al producto con POST |
 | `GET /.well-known/jwks.json` | Productos / SDK | Claves públicas (activa + retirando). Cacheable 5 min |
 | `POST /v1/validar` | Producto (API key) | `{"token":"…"}` → `{"valido":true,"sub","aud","exp","version_sesion"}` o `{"valido":false,"motivo":"suspendido\|revocado\|vencido\|invalido"}` |
+| `POST /v1/entrar` | Producto (API key) | El PIN se pidió **dentro del producto**: `{enlace, pin, ip?}` → `{ok:true, token, exp}` o `{ok:false, error, minutos?}` |
 | `POST /v1/renovar` | Producto (API key) | `{"token":"…"}` → `{"renovado":true,"token","exp","version_sesion"}` o `{"renovado":false,"motivo":…}`. No renueva tokens ya vencidos |
 | `POST /v1/eventos` | **gestion** (HMAC) | Recibe eventos firmados |
 | `GET /salud` · `GET /metrics` (Bearer) | Operación | Salud y métricas Prometheus |
