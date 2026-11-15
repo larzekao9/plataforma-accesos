@@ -137,11 +137,11 @@ describe("capas de validador/src", () => {
 describe("sdk", () => {
   const SRC_S = join(import.meta.dirname, "..", "sdk");
   const fuentes = [...archivos(join(SRC_S, "src")), ...archivos(join(SRC_S, "ejemplo"))];
-  test("el SDK solo depende de jose, contratos y Node: nunca de gestion, validador ni bases de datos", () => {
+  test("el SDK solo depende de jose y Node (autónomo): nunca de gestion, validador ni bases de datos", () => {
     expect(fuentes.length).toBeGreaterThan(5);
     for (const f of fuentes) {
       for (const m of importsDe(readFileSync(f, "utf8"))) {
-        const ok = m.startsWith(".") || m === "jose" || m === "@plataforma/contratos" || m.startsWith("node:") || m === "@hono/node-server";
+        const ok = m.startsWith(".") || m === "jose" || m.startsWith("node:") || m === "@hono/node-server";
         expect(ok, `${relative(SRC_S, f)} importa "${m}"`).toBe(true);
       }
     }

@@ -1,7 +1,7 @@
 # plataforma-accesos
 
 Sistema separado de `microcurso` que decide quién puede entrar a qué producto digital.
-Plan completo y estado: `docs/PLAN_ARQUITECTURA.md`.
+Plan completo y estado: `docs/PLAN_ARQUITECTURA.md` · operación y emergencias: `docs/RUNBOOK.md`.
 
 | Pieza | Qué es | Esquema |
 |---|---|---|
@@ -27,10 +27,13 @@ npm run admin:crear -- admin "Tu nombre"          # crea el administrador (muest
 npm run dev:gestion                               # panel en http://localhost:3000
 npm run dev:validador                             # portal y API en http://localhost:3001
 npm run apikey:crear -- <slug>                    # API key de un producto (se muestra una vez)
-npm run claves:rotar                              # rota la clave de firma
+npm run claves:rotar                              # rota la clave de firma (-- --emergencia <kid>: retiro inmediato)
+npm run migrar -- importar|verificar --pglite|--origen …   # fase 6: migrar accesos desde microcurso
+npm run carga -- --url … --api-key … --jwt …      # prueba de carga del validador
+npm run sdk:exportar -- ../microcurso/vendor/plataforma-sdk   # copia el SDK compilado a un producto
 npm run db:local:detener
 ```
 `db:local` escribe contraseñas aleatorias en `gestion/.env.local` y `validador/.env.local` (ignorados por git). Plantilla de variables: `.env.example` (sin valores).
 
 ## Estado
-**Fases 1 a 4 hechas (base, gestion, validador, sdk + producto de prueba).** Las fases 5-7 (conectar microcurso, migración, endurecimiento) requieren tu autorización. `microcurso` no se ha tocado.
+**Fases 1 a 7 hechas y probadas en local.** Falta el despliegue real (Neon/Vercel) y el corte en producción: ver `docs/RUNBOOK.md`. `microcurso` no se ha tocado.

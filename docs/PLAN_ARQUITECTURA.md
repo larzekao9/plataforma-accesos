@@ -1,6 +1,6 @@
 # Plataforma de Accesos — plan de arquitectura, backend e infraestructura
 
-Fecha: 2026-11-15 · Estado: **Fases 1 a 4 hechas (la 4 pendiente de tu visto bueno)**; fases 5-7 no autorizadas
+Fecha: 2026-11-15 · Estado: **Fases 1 a 7 hechas** (autorizadas por el propietario el 2026-11-15). Pendiente: despliegue real (Neon/Vercel), que no se ha probado
 Reemplaza/amplía: `microcurso/docs/PLAN_PLATAFORMA_ACCESOS.md` (primer borrador).
 
 
@@ -165,9 +165,9 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 | **2 · Gestión** *(HECHA 2026-11-15: casos de uso, emisión transaccional, auditoría con cadena, outbox, API y panel; ver §12)* | Productos, vendedores, asignaciones, emisión, suspensión, auditoría; panel de administrador y de vendedor | el administrador asigna con cupo; el vendedor emite solo dentro de su asignación; quitar la asignación no afecta accesos ya emitidos |
 | **3 · Validador** *(HECHA 2026-11-15: receptor, portal link+PIN, firma Ed25519 + JWKS, /v1/validar; ver §12)* | Receptor de eventos, portal link+PIN, bloqueos, firma de tokens, JWKS, `/validar` | cliente entra con link+PIN; revocación llega al validador; `gestion` apagado y el cliente igual entra |
 | **4 · SDK y producto de prueba** *(HECHA 2026-11-15; ver §12)* | `sdk` + un HTML de ejemplo protegido | el producto de prueba valida con pocas líneas; token de otro producto es rechazado |
-| **5 · Conectar microcurso** *(cuando lo indiques)* | Puerto `ValidadorAcceso` en `microcurso` con adaptador remoto; el flujo viejo sigue funcionando en paralelo | un curso se abre con un acceso emitido por la plataforma nueva |
-| **6 · Migración** | Mover accesos y vendedores existentes; retirar de `microcurso` lo que ya no le toca | cero accesos perdidos (conteo y muestreo) |
-| **7 · Endurecimiento** | Modo `api`/`proxy` si hace falta, métricas, alertas, pruebas de carga y de caída, runbook | pruebas de carga y de caos superadas |
+| **5 · Conectar microcurso** *(HECHA 2026-11-15; ver §12)* | Puerto `ValidadorAcceso` en `microcurso` con adaptador remoto; el flujo viejo sigue funcionando en paralelo | un curso se abre con un acceso emitido por la plataforma nueva |
+| **6 · Migración** *(HERRAMIENTA HECHA y probada; el corte en producción queda por hacer, ver docs/RUNBOOK.md)* | Mover accesos y vendedores existentes; retirar de `microcurso` lo que ya no le toca | cero accesos perdidos (conteo y muestreo) |
+| **7 · Endurecimiento** *(HECHA en local, ver §12 y docs/RUNBOOK.md)* | Modo `api`/`proxy` si hace falta, métricas, alertas, pruebas de carga y de caída, runbook | pruebas de carga y de caos superadas |
 
 ## 10. Decisiones abiertas (las tachadas ya están decididas)
 1. ~~Reposición de cupo~~ → decidido: manual por el administrador.
@@ -249,3 +249,23 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 
 **Verificado**: 12 pruebas de integración (validador real + SDK real + producto de ejemplo, sin red) y 30 unitarias del SDK; entre otras: token de otro producto rechazado; token vencido rechazado; con gestion apagado el cliente entra igual; validador caído → sigue por gracia y luego deniega; rotación de claves sin reiniciar; sesión local más larga que el token; suspensión notada en la siguiente renovación; el SDK offline acepta un token revocado hasta que venza (documentado) mientras `validarEnLinea` y `renovar` lo rechazan. Recorrido **en vivo por HTTP** (gestion + validador + producto de prueba) contra Postgres local.
 **No verificado**: Neon/Vercel, carga, ni un producto real en un navegador (el portal entrega con `POST` a `producto_origen`; en el desarrollo local ese origen es `https://microcurso.test`, así que el último salto lo hice a mano con curl).
+
+### Fase 5 · Conectar microcurso — hecha (2026-11-15)
+Cambios en `microcurso` (sin commit: están en su árbol de trabajo para que los revises):
+- **Puerto `ValidadorAcceso`** (`src/lib/plataforma/validador.ts`) con adaptador remoto sobre el SDK; las reglas viven en `dominio/` (`modo-acceso.ts`, `renovacion-token.ts`).
+- **`ACCESO_MODO`**: `local` (por defecto, nada cambia) · `ambos` (los enlaces de siempre siguen con su PIN local; los que este sitio no conoce van al portal) · `plataforma`.
+- **Callback** `POST /acceso/callback` (fuera de `/api`: la llamada viene de otro origen): verifica el token con el SDK, crea el acceso local con `id` = id de la concesión (de ahí cuelgan progreso, intentos y constancia), abre la sesión local y guarda el token en una cookie `httpOnly`.
+- **Renovación transparente** en `proxy.ts`: cuando al token le queda < 1/3 de vida pide uno nuevo (`/v1/renovar`, sin PIN); si la plataforma dice que ya no está vigente, cierra la sesión. Validador caído ⇒ se sigue con la sesión local.
+- El SDK va **versionado dentro de microcurso** (`vendor/plataforma-sdk`, generado con `npm run sdk:exportar`) para que su CI y su despliegue no dependan de rutas fuera de su carpeta.
+- **Registro unificado de producto**: al registrar un producto en gestion se genera su **API key** (se muestra una vez; al validador viaja solo el hash por el evento `producto.apikey_emitida`); "Nueva llave" revoca la anterior.
+- `hashPin` ahora es idéntico al de microcurso (`HMAC(clave, id:pin)`).
+
+### Fase 6 · Migración — herramienta hecha (2026-11-15)
+`npm run migrar -- importar|verificar` (ver RUNBOOK §4): copia vendedores, administradores y accesos **sin que nadie cambie su enlace ni su PIN** (token = SHA-256 y PIN = HMAC con la misma fórmula; basta `PIN_HMAC_SECRETO` = `CLAVE_SERVIDOR` de microcurso, y `--comprobar-pin` aborta si no coincide). Idempotente, lee el origen en solo lectura (con PGlite trabaja sobre una copia), manda las credenciales por el outbox normal y `verificar` compara hash por hash. **No borra nada en microcurso**; retirar sus tablas viejas es un paso posterior y manual.
+
+### Fase 7 · Endurecimiento — hecho en local (2026-11-15)
+Métricas Prometheus en ambos servicios (atraso del outbox, ACTIVANDO atascadas, integridad de la auditoría, resultados de PIN, latencias), `--emergencia <kid>` para retirar una clave comprometida al instante, script de carga, prueba de respaldo/restauración y **docs/RUNBOOK.md**. Modos `api`/`proxy`: **no implementados a propósito** (productos propios).
+
+**Verificación local integral (todo contra Postgres real):** emitir en gestion → portal → callback en microcurso → curso; renovación transparente (token de 60 s); suspender en gestion y ver cerrarse la sesión de microcurso; migración de los accesos reales de la base local de microcurso (6/6 hash por hash) y entrada de un estudiante migrado con su enlace y PIN **de siempre**; gestion apagado y el cliente entra igual; carga (validar p95 15,7 ms); respaldo y restauración con la cadena de auditoría íntegra.
+**Descubrimientos:** (1) el estudiante de prueba de microcurso se había creado con la clave de juguete, no con la real de su `.env.local`: justo el error que `--comprobar-pin` evita; (2) un evento de la fase 2 sin `producto_origen` quedó atascado y hubo que repararlo con SQL (RUNBOOK 7.1).
+**Sin verificar:** Neon, Vercel (incluido Cron en el plan Hobby), carga contra infraestructura real y el corte con los datos reales de producción.
