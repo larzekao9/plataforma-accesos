@@ -1,6 +1,6 @@
 # Plataforma de Accesos — plan de arquitectura, backend e infraestructura
 
-Fecha: 2026-11-15 · Estado: **Fase 1 terminada (pendiente de tu visto bueno)**; fases 2-4 sin empezar; fases 5-7 no autorizadas
+Fecha: 2026-11-15 · Estado: **Fases 1 y 2 hechas (la 2 pendiente de tu visto bueno)**; fases 3-4 sin empezar; fases 5-7 no autorizadas
 Reemplaza/amplía: `microcurso/docs/PLAN_PLATAFORMA_ACCESOS.md` (primer borrador).
 
 
@@ -162,7 +162,7 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 |---|---|---|
 | **0 · Decisiones** | Responder las preguntas pendientes de §10; nombres y dominios | decisiones por escrito |
 | **1 · Base** *(HECHA 2026-11-15: workspace, `contratos` Zod, Drizzle por esquema, concurrencia real, CI, guardianes; ver README)* | Carpeta `plataforma-accesos`, `contratos`, reglas puras (asignación, cupo, estados), dos esquemas y roles en Neon, CI, guardianes | tests de cupo, estados y **concurrencia** (100 emisiones simultáneas no pasan el cupo) |
-| **2 · Gestión** | Productos, vendedores, asignaciones, emisión, suspensión, auditoría; panel de administrador y de vendedor | el administrador asigna con cupo; el vendedor emite solo dentro de su asignación; quitar la asignación no afecta accesos ya emitidos |
+| **2 · Gestión** *(HECHA 2026-11-15: casos de uso, emisión transaccional, auditoría con cadena, outbox, API y panel; ver §12)* | Productos, vendedores, asignaciones, emisión, suspensión, auditoría; panel de administrador y de vendedor | el administrador asigna con cupo; el vendedor emite solo dentro de su asignación; quitar la asignación no afecta accesos ya emitidos |
 | **3 · Validador** | Receptor de eventos, portal link+PIN, bloqueos, firma de tokens, JWKS, `/validar` | cliente entra con link+PIN; revocación llega al validador; `gestion` apagado y el cliente igual entra |
 | **4 · SDK y producto de prueba** | `sdk` + un HTML de ejemplo protegido | el producto de prueba valida con pocas líneas; token de otro producto es rechazado |
 | **5 · Conectar microcurso** *(cuando lo indiques)* | Puerto `ValidadorAcceso` en `microcurso` con adaptador remoto; el flujo viejo sigue funcionando en paralelo | un curso se abre con un acceso emitido por la plataforma nueva |
@@ -196,7 +196,25 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 - Guardianes: dominio puro en `gestion` y `validador`; `gestion` y `validador` no se importan; `contratos` solo depende de zod; cadenas de conexión independientes; sin secretos en el repo; `.env.example` sin valores. Prueba de aislamiento por roles.
 - CI (`.github/workflows/ci.yml`): typecheck, lint, tests con Postgres real, verificación SQL, `npm audit` de producción.
 
-### Puntos que necesitan tu decisión antes de la fase 2/3
+### Decisiones de la fase 1 que se aplicaron en la fase 2 (aceptadas al continuar)
 1. **Regenerar PIN** necesita un evento que no está en la lista de 4 (propuesta: `credencial.pin_regenerado` con el nuevo `hash_pin`).
 2. **Confirmación ACTIVANDO → ACTIVA**: el validador no puede escribir en `gestion`. Propuesta: `gestion` expone un endpoint firmado con HMAC que el validador llama tras aplicar `credencial.emitida` (evento `concesion.activada`, validador→gestion).
 3. **Vencimiento (VENCIDA)**: el estado existe en el dominio pero ningún evento lo propaga; el validador ya compara `vence` por su cuenta, así que no hace falta evento salvo para reflejarlo en el panel.
+
+### Fase 2 · Gestión — hecha (2026-11-15)
+**Qué hay** (`gestion/src`, capas de abajo hacia arriba y vigiladas por un guardián: `dominio ← datos ← auditoria ← casos-uso ← publicador/web ← app`):
+- **Autenticación del personal**: scrypt (N=2^17, hash señuelo para no delatar usuarios), sesión JWT HS256 con jose en cookie `HttpOnly; SameSite=Strict`, bloqueo progresivo por usuario (5 fallos → 1, 2, 4… hasta 60 min), límite de ritmo por IP, comprobación de `Origin` contra CSRF. Cada petición revalida que la cuenta siga ACTIVA.
+- **Casos de uso** (núcleo funcional = `dominio/`, cáscara imperativa = `casos-uso/`): crear producto/vendedor, asignar con cupo y vigencia, ajustar/reponer cupo, suspender/reactivar/retirar asignación, emitir, suspender/reactivar/revocar concesión, regenerar PIN, confirmar activación. Los administradores se crean solo por consola (`npm run admin:crear`).
+- **Emitir = UNA transacción**: permisos con `puede()`, producto activo, idempotencia (`clave_idempotencia`), cupo atómico, concesión `ACTIVANDO`, token (256 bits) y PIN, evento `credencial.emitida` en el outbox con **solo hashes**, auditoría. El enlace y el PIN salen una sola vez en la respuesta.
+- **Auditoría** con cadena de hashes (SHA-256 sobre JSON canónico), altas serializadas con `pg_advisory_xact_lock`, rechazo de campos con nombre de secreto y `verificarCadena` (visible en el panel).
+- **Outbox**: worker con `FOR UPDATE SKIP LOCKED`, HMAC + marca de tiempo, `idempotency-key`, backoff exponencial con jitter, **orden garantizado por concesión**, nunca descarta eventos. Se dispara desde Vercel Cron (`/api/cron/outbox`, `CRON_SECRET`).
+- **API** (`web/rutas.ts` + `manejar`): errores unificados `{error, mensaje?, id_peticion}`, logs JSON con id de petición y secretos ocultos, cabeceras de seguridad. Punto de entrada del validador: `POST /api/interno/activaciones` (HMAC + anti-repetición).
+- **Panel Next.js 16** (`/login`, `/`): administrador (asignaciones, accesos, productos, vendedores, auditoría) y vendedor (solo sus productos y accesos).
+- Migración nueva `0002_staff_e_idempotencia.sql`; evento nuevo `credencial.pin_regenerado`; el hash del PIN se calcula con un secreto compartido `PIN_HMAC_SECRETO` (ver abajo).
+
+**Decisiones de diseño tomadas (revísalas):**
+1. El hash del PIN es HMAC-SHA-256 con secreto de servidor, atado al id de la concesión. Como el hash viaja en el evento, **gestion y validador comparten `PIN_HMAC_SECRETO`**. Un PIN de 6 dígitos tiene solo 10^6 valores: sin ese secreto, un hash filtrado se rompería al instante.
+2. Los eventos de una misma concesión salen en orden estricto; un evento atascado bloquea los siguientes de ESA concesión (no los de otras) hasta entregarse. Hay que vigilar el atraso (`intentos >= 12`).
+3. El límite de ritmo por IP es en memoria (por instancia): en Vercel sirve de freno básico, no sustituye al bloqueo por usuario (en la base) ni al Firewall de Vercel.
+
+**Verificado**: typecheck, lint, `next build`, 163 pruebas con Postgres 16 real (100 emisiones simultáneas sobre cupo 10 con la emisión COMPLETA: 10 concesiones, 10 eventos, 10 auditorías, cadena intacta; 3 workers del outbox en paralelo sin entregar duplicados), flujo en el navegador contra Postgres local con los usuarios `gestion_app`/`validador_app` (aislamiento por roles confirmado). **No verificado**: Neon real, Vercel Cron (el plan Hobby limita la frecuencia), carga, y la entrega real al validador (no existe hasta la fase 3).

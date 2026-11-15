@@ -39,5 +39,7 @@ jobs:
         run: npm test
       - name: Verificar SQL (migraciones, cupo atómico, auditoría, aislamiento por roles)
         run: npm run verificar:sql
+      - name: Compilar el panel (Next.js)
+        run: npm run build -w @plataforma/gestion
       - name: Auditar dependencias de producción
         run: npm audit --omit=dev --audit-level=high

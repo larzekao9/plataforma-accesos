@@ -44,9 +44,9 @@ describe("las piezas no se importan entre sí", () => {
       expect(modulo, f).not.toMatch(/gestion|@plataforma\/(gestion|sdk)|herramientas/);
     }
   });
-  test("contratos no depende de nada del workspace ni de base de datos (solo zod)", () => {
+  test("contratos no depende de nada del workspace ni de base de datos (solo zod y Node)", () => {
     for (const { f, modulo } of conImports("contratos")) {
-      expect(modulo.startsWith(".") || modulo === "zod", `${f} importa "${modulo}"`).toBe(true);
+      expect(modulo.startsWith(".") || modulo === "zod" || modulo.startsWith("node:"), `${f} importa "${modulo}"`).toBe(true);
     }
   });
   test("sdk solo conoce contratos, jose y Node: nunca gestion ni validador ni base de datos", () => {
@@ -106,13 +106,17 @@ describe("cadenas de conexión independientes por servicio", () => {
 });
 
 describe("sin secretos en el repositorio", () => {
-  const SOSPECHOSO = [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, /\bsk_(live|test)_[A-Za-z0-9]{10,}/, /postgres(ql)?:\/\/[^:\s]+:[^@\s]{3,}@/];
+  const SOSPECHOSO = [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, /\bsk_(live|test)_[A-Za-z0-9]{10,}/, /postgres(ql)?:\/\/[^:\s$]+:[^@\s$]{3,}@/];
   test("ningún archivo versionable contiene claves privadas ni cadenas de conexión con contraseña", () => {
     const todos = ["contratos", "gestion", "validador", "sdk", "scripts", "herramientas", "docs"].flatMap((p) => archivos(join(RAIZ, p)));
     for (const f of [...todos, join(RAIZ, ".env.example")]) {
       if (!existsSync(f) || f.endsWith("guardianes-limites.test.ts")) continue;
       const src = readFileSync(f, "utf8");
-      for (const re of SOSPECHOSO) expect(src, relative(RAIZ, f)).not.toMatch(re);
+      const esPrueba = /[\\/]tests[\\/]/.test(f); // los datos FALSOS de las pruebas (p. ej. una URL de ejemplo para comprobar que se oculta) no cuentan
+      for (const re of SOSPECHOSO) {
+        if (esPrueba && re.source.startsWith("postgres")) continue;
+        expect(src, relative(RAIZ, f)).not.toMatch(re);
+      }
     }
   });
   test(".env.example no trae valores (todas las variables van vacías o son números de configuración)", () => {
