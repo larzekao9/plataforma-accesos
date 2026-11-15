@@ -17,6 +17,8 @@ export const credenciales = validacion.table(
     hashPin: text("hash_pin").notNull(),
     estado: text("estado", { enum: ["ACTIVA", "SUSPENDIDA", "REVOCADA"] }).notNull().default("ACTIVA"),
     vence: timestamp("vence", { withTimezone: true, mode: "date" }),
+    ttlTokenSegundos: integer("ttl_token_segundos").notNull().default(900),
+    productoOrigen: text("producto_origen").notNull().default(""),
     versionSesion: integer("version_sesion").notNull().default(1),
     pinFallosSeguidos: integer("pin_fallos_seguidos").notNull().default(0),
     bloqueadoHasta: timestamp("bloqueado_hasta", { withTimezone: true, mode: "date" }),
@@ -35,6 +37,7 @@ export const clavesFirma = validacion.table(
     privadaCifrada: text("privada_cifrada").notNull(),
     estado: text("estado", { enum: ["ACTIVA", "RETIRANDO", "RETIRADA"] }).notNull().default("ACTIVA"),
     creadaEn: timestamp("creada_en", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    retirandoDesde: timestamp("retirando_desde", { withTimezone: true, mode: "date" }),
   },
   (t) => [uniqueIndex("una_clave_activa").on(t.estado).where(sql`${t.estado} = 'ACTIVA'`)],
 );
@@ -52,4 +55,5 @@ export const eventosAplicados = validacion.table("eventos_aplicados", {
   idempotencyKey: text("idempotency_key").primaryKey(),
   tipo: text("tipo").notNull(),
   aplicadoEn: timestamp("aplicado_en", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  confirmadoEn: timestamp("confirmado_en", { withTimezone: true, mode: "date" }),
 });

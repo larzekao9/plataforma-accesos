@@ -1,25 +1,43 @@
 import { describe, expect, test } from "vitest";
-import { motivoDeRechazo, puedeEmitirToken, type CredencialVista } from "../src/dominio/index.ts";
+import { aplicarCambio, minutosDeBloqueo, minutosRestantes, pinAcertado, registrarFallo } from "../src/dominio/index.ts";
 
-const AHORA = new Date("2026-11-15T12:00:00Z");
-const ok: CredencialVista = { estado: "ACTIVA", vence: null, bloqueadoHasta: null };
+const T = new Date("2026-11-15T12:00:00Z");
 
-describe("credencial: ¿puede recibir un token?", () => {
-  test("activa, sin vencimiento y sin bloqueo: sí", () => expect(puedeEmitirToken(ok, AHORA)).toBe(true));
-  test("suspendida y revocada: no", () => {
-    expect(motivoDeRechazo({ ...ok, estado: "SUSPENDIDA" }, AHORA)).toBe("suspendido");
-    expect(motivoDeRechazo({ ...ok, estado: "REVOCADA" }, AHORA)).toBe("revocado");
+describe("bloqueo progresivo del PIN", () => {
+  test("3 intentos libres; luego 1, 2, 4… minutos con tope de 60", () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 9, 30].map(minutosDeBloqueo)).toEqual([0, 0, 0, 1, 2, 4, 8, 60, 60]);
   });
-  test("vencida justo en el instante de vencimiento", () => {
-    expect(motivoDeRechazo({ ...ok, vence: AHORA }, AHORA)).toBe("vencido");
-    expect(motivoDeRechazo({ ...ok, vence: new Date(AHORA.getTime() + 1) }, AHORA)).toBeNull();
+  test("registrarFallo cuenta y bloquea a partir del tercero", () => {
+    let e = { fallosSeguidos: 0, bloqueadoHasta: null as Date | null };
+    e = registrarFallo(e, T); e = registrarFallo(e, T);
+    expect(e).toEqual({ fallosSeguidos: 2, bloqueadoHasta: null });
+    e = registrarFallo(e, T);
+    expect(e.bloqueadoHasta?.toISOString()).toBe("2026-11-15T12:01:00.000Z");
+    e = registrarFallo(e, T);
+    expect(e.bloqueadoHasta?.toISOString()).toBe("2026-11-15T12:02:00.000Z");
   });
-  test("bloqueo de PIN activo hasta una hora futura", () => {
-    expect(motivoDeRechazo({ ...ok, bloqueadoHasta: new Date(AHORA.getTime() + 1000) }, AHORA)).toBe("bloqueado");
-    expect(motivoDeRechazo({ ...ok, bloqueadoHasta: AHORA }, AHORA)).toBeNull();
+  test("acertar el PIN reinicia el contador", () => expect(pinAcertado()).toEqual({ fallosSeguidos: 0, bloqueadoHasta: null }));
+  test("minutos restantes redondea hacia arriba y nunca baja de 1", () => {
+    expect(minutosRestantes(new Date(T.getTime() + 61_000), T)).toBe(2);
+    expect(minutosRestantes(new Date(T.getTime() + 1), T)).toBe(1);
   });
-  test("revocada pesa más que bloqueada o vencida", () => {
-    const c = { estado: "REVOCADA" as const, vence: new Date(0), bloqueadoHasta: new Date(AHORA.getTime() + 1000) };
-    expect(motivoDeRechazo(c, AHORA)).toBe("revocado");
+});
+
+describe("efecto de los eventos sobre la credencial", () => {
+  const act = { estado: "ACTIVA" as const, versionSesion: 1 };
+  test("suspender y revocar suben la versión de sesión; reactivar no", () => {
+    const s = aplicarCambio(act, "concesion.suspendida");
+    expect(s).toEqual({ estado: "SUSPENDIDA", versionSesion: 2 });
+    expect(aplicarCambio(s, "concesion.reactivada")).toEqual({ estado: "ACTIVA", versionSesion: 2 });
+    expect(aplicarCambio(s, "concesion.revocada")).toEqual({ estado: "REVOCADA", versionSesion: 3 });
+  });
+  test("REVOCADA es terminal: ningún evento (tardío o repetido) la resucita ni cambia la versión", () => {
+    const r = { estado: "REVOCADA" as const, versionSesion: 5 };
+    for (const t of ["concesion.suspendida", "concesion.reactivada", "concesion.revocada"] as const) expect(aplicarCambio(r, t)).toBe(r);
+  });
+  test("eventos repetidos son inofensivos", () => {
+    const s = aplicarCambio(act, "concesion.suspendida");
+    expect(aplicarCambio(s, "concesion.suspendida")).toEqual(s);
+    expect(aplicarCambio(act, "concesion.reactivada")).toBe(act);
   });
 });

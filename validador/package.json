@@ -5,10 +5,17 @@
   "type": "module",
   "description": "Portal link+PIN, firma de tokens, JWKS y validación. Esquema 'validacion'.",
   "dependencies": {
+    "@hono/node-server": "^2.1.8",
     "@plataforma/contratos": "*",
     "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.18",
     "jose": "^6.2.16",
     "postgres": "^4.1.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "tsx": "^4.23.15"
+  },
+  "scripts": {
+    "dev": "tsx watch --env-file=.env.local src/servidor.ts",
+    "start": "tsx src/servidor.ts"
   }
 }
