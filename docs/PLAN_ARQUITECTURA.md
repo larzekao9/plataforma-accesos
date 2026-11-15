@@ -1,6 +1,6 @@
 # Plataforma de Accesos — plan de arquitectura, backend e infraestructura
 
-Fecha: 2026-11-15 · Estado: **Fases 1 y 2 hechas (la 2 pendiente de tu visto bueno)**; fases 3-4 sin empezar; fases 5-7 no autorizadas
+Fecha: 2026-11-15 · Estado: **Fases 1, 2 y 3 hechas (la 3 pendiente de tu visto bueno)**; fase 4 sin empezar; fases 5-7 no autorizadas
 Reemplaza/amplía: `microcurso/docs/PLAN_PLATAFORMA_ACCESOS.md` (primer borrador).
 
 
@@ -163,7 +163,7 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 | **0 · Decisiones** | Responder las preguntas pendientes de §10; nombres y dominios | decisiones por escrito |
 | **1 · Base** *(HECHA 2026-11-15: workspace, `contratos` Zod, Drizzle por esquema, concurrencia real, CI, guardianes; ver README)* | Carpeta `plataforma-accesos`, `contratos`, reglas puras (asignación, cupo, estados), dos esquemas y roles en Neon, CI, guardianes | tests de cupo, estados y **concurrencia** (100 emisiones simultáneas no pasan el cupo) |
 | **2 · Gestión** *(HECHA 2026-11-15: casos de uso, emisión transaccional, auditoría con cadena, outbox, API y panel; ver §12)* | Productos, vendedores, asignaciones, emisión, suspensión, auditoría; panel de administrador y de vendedor | el administrador asigna con cupo; el vendedor emite solo dentro de su asignación; quitar la asignación no afecta accesos ya emitidos |
-| **3 · Validador** | Receptor de eventos, portal link+PIN, bloqueos, firma de tokens, JWKS, `/validar` | cliente entra con link+PIN; revocación llega al validador; `gestion` apagado y el cliente igual entra |
+| **3 · Validador** *(HECHA 2026-11-15: receptor, portal link+PIN, firma Ed25519 + JWKS, /v1/validar; ver §12)* | Receptor de eventos, portal link+PIN, bloqueos, firma de tokens, JWKS, `/validar` | cliente entra con link+PIN; revocación llega al validador; `gestion` apagado y el cliente igual entra |
 | **4 · SDK y producto de prueba** | `sdk` + un HTML de ejemplo protegido | el producto de prueba valida con pocas líneas; token de otro producto es rechazado |
 | **5 · Conectar microcurso** *(cuando lo indiques)* | Puerto `ValidadorAcceso` en `microcurso` con adaptador remoto; el flujo viejo sigue funcionando en paralelo | un curso se abre con un acceso emitido por la plataforma nueva |
 | **6 · Migración** | Mover accesos y vendedores existentes; retirar de `microcurso` lo que ya no le toca | cero accesos perdidos (conteo y muestreo) |
@@ -218,3 +218,21 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 3. El límite de ritmo por IP es en memoria (por instancia): en Vercel sirve de freno básico, no sustituye al bloqueo por usuario (en la base) ni al Firewall de Vercel.
 
 **Verificado**: typecheck, lint, `next build`, 163 pruebas con Postgres 16 real (100 emisiones simultáneas sobre cupo 10 con la emisión COMPLETA: 10 concesiones, 10 eventos, 10 auditorías, cadena intacta; 3 workers del outbox en paralelo sin entregar duplicados), flujo en el navegador contra Postgres local con los usuarios `gestion_app`/`validador_app` (aislamiento por roles confirmado). **No verificado**: Neon real, Vercel Cron (el plan Hobby limita la frecuencia), carga, y la entrega real al validador (no existe hasta la fase 3).
+
+### Fase 3 · Validador — hecha (2026-11-15)
+**Qué hay** (`validador/src`, capas `dominio ← datos ← casos-uso ← web`, vigiladas por guardianes):
+- **Receptor** `POST /v1/eventos`: verifica HMAC + marca de tiempo (anti-repetición, 5 min), valida el contrato Zod y que la clave de idempotencia de la cabecera sea la del evento, y aplica de forma **idempotente** (`eventos_aplicados` se escribe en la MISMA transacción que el efecto). Un evento que falla a medias no queda marcado. Efectos: crea credencial, suspende/reactiva/revoca (suspender y revocar suben `version_sesion`; REVOCADA es terminal), cambia el hash del PIN y limpia el bloqueo.
+- **Confirmación de activación**: tras aplicar `credencial.emitida` el validador llama a gestion (HMAC); si gestion no responde, devuelve 503 y el **outbox de gestion reenvía** hasta confirmar. El cliente entra de todos modos.
+- **Portal** `GET/POST /a/<token>`: PIN con HMAC + secreto (`hashPin`), bloqueo progresivo por credencial (3 libres, luego 1, 2, 4… hasta 60 min) con la fila bloqueada `FOR UPDATE` (intentos en paralelo no se saltan el bloqueo), límite de ritmo por IP, respuesta idéntica para enlace inexistente y PIN malo, el estado (suspendida/revocada/vencida) solo se revela tras acertar el PIN. El token se entrega al producto con **POST automático** (no va en la URL); `Referrer-Policy: no-referrer`; el log registra la ruta como `/a/:token`.
+- **Firma**: Ed25519 con `kid`; la privada cifrada con AES-256-GCM (clave maestra del entorno, ligada al `kid`); JWKS en `/.well-known/jwks.json` (ACTIVA + RETIRANDO); rotación (`npm run claves:rotar`) con gracia de 24 h + margen. JWT: `iss`, `aud`=slug, `sub`=id opaco, `exp`=ttl del producto, `jti`, cabecera `typ: at+jwt`.
+- **`POST /v1/validar`** con API key por producto (`npm run apikey:crear -- <slug>`; solo se guarda el hash). Un producto solo valida tokens de su propio `aud`. Aquí la suspensión/revocación se nota AL INSTANTE.
+- Migración `0002_validador_fase3.sql`. Entrada para Vercel (`validador/api/index.ts`, Hono) y servidor Node (`src/servidor.ts`).
+
+**Cambios al contrato que debes conocer:** `credencial.emitida` ahora lleva `producto_origen` (URL a la que el portal entrega el token) porque el validador no puede leer la base de gestion. Los eventos emitidos por la fase 2 sin ese campo se rechazan (400) y, por el orden estricto por concesión, bloquearían las siguientes de ESA concesión; no hay datos reales todavía, pero habría que migrarlos si los hubiera. También moví el logger y el limitador de ritmo a `contratos` para no duplicarlos.
+
+**Decisiones de diseño (revísalas):**
+1. El portal usa `form_post` hacia `producto_origen` (el producto debe aceptar un POST con `access_token`). Alternativa: redirección con el token en el fragmento (`#`) si el producto es una página estática; el SDK de la fase 4 decidirá.
+2. El token solo prueba "acceso vigente ahora"; el producto abre su sesión local y renueva. Sin `/v1/validar`, la suspensión se nota como máximo al vencer el token (ttl por defecto 900 s, entre 60 y 86 400 s).
+3. Límite de ritmo por IP en memoria (por instancia), igual que en gestion.
+
+**Verificado**: typecheck, lint, 230 pruebas con Postgres 16 real, incluida una prueba de integración que cablea el worker REAL de gestion con el validador REAL (dos bases separadas): emitir → entregar → activar → entrar con link+PIN → validar → suspender/reactivar/revocar → regenerar PIN → "gestion apagado" (el cliente entra) → reintento de la confirmación. Además, recorrido en vivo con los dos servidores contra Postgres local (curl): sin secretos en los logs. **No verificado**: Neon real, despliegue en Vercel (Hono con `hono/vercel`), carga/latencia, y el comportamiento con varias instancias a la vez (límite por IP).

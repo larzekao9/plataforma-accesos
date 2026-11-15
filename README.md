@@ -6,7 +6,7 @@ Plan completo y estado: `docs/PLAN_ARQUITECTURA.md`.
 | Pieza | Qué es | Esquema |
 |---|---|---|
 | `gestion/` | administrador y vendedor: panel Next.js + API, asignaciones con cupo, emisión, auditoría, outbox | `gestion` |
-| `validador/` | portal link+PIN, firma de tokens, validación (fase 3) | `validacion` |
+| `validador/` | API Hono: portal link+PIN, firma Ed25519 + JWKS, receptor de eventos, `/v1/validar` | `validacion` |
 | `contratos/` | Zod compartido: API, eventos del outbox, errores, cripto de hashes/firmas (`@plataforma/contratos`) | — |
 | `sdk/` | verificación de tokens para los productos (fase 4) | — |
 
@@ -25,9 +25,12 @@ Prueba de concurrencia con Postgres real (siempre en CI): apunta `TEST_DATABASE_
 npm run db:local                                  # Postgres local (.data/pg), migraciones, usuarios y .env.local
 npm run admin:crear -- admin "Tu nombre"          # crea el administrador (muestra la contraseña una vez)
 npm run dev:gestion                               # panel en http://localhost:3000
+npm run dev:validador                             # portal y API en http://localhost:3001
+npm run apikey:crear -- <slug>                    # API key de un producto (se muestra una vez)
+npm run claves:rotar                              # rota la clave de firma
 npm run db:local:detener
 ```
 `db:local` escribe contraseñas aleatorias en `gestion/.env.local` y `validador/.env.local` (ignorados por git). Plantilla de variables: `.env.example` (sin valores).
 
 ## Estado
-**Fase 1 (base) y fase 2 (gestion): hechas.** Fase 3 (validador) y 4 (sdk) pendientes; 5-7 requieren autorización. `microcurso` no se ha tocado.
+**Fases 1 (base), 2 (gestion) y 3 (validador): hechas.** Fase 4 (sdk + producto de prueba) pendiente; 5-7 requieren autorización. `microcurso` no se ha tocado.

@@ -85,3 +85,50 @@ describe("capas de gestion/src", () => {
     }
   });
 });
+
+// ───────── validador ─────────
+const SRC_V = join(import.meta.dirname, "..", "validador", "src");
+const PERMITIDO_V: Record<string, string[]> = {
+  dominio: ["dominio"],
+  config: ["config"],
+  datos: ["datos", "dominio"],
+  seguridad: ["seguridad"],
+  "casos-uso": ["casos-uso", "dominio", "datos", "seguridad", "config"],
+  web: ["web", "casos-uso", "dominio", "seguridad", "config", "datos"],
+  ".": ["web", "casos-uso", "dominio", "config", "datos"], // servidor.ts (entrada Node)
+};
+const capaV = (abs: string) => { const p = relative(SRC_V, abs).split(/[\\/]/); return p.length === 1 ? "." : p[0]!; };
+
+describe("capas de validador/src", () => {
+  const todos = archivos(SRC_V);
+  test("hay código que vigilar y cada carpeta está declarada", () => {
+    expect(todos.length).toBeGreaterThan(15);
+    for (const f of todos) expect(Object.keys(PERMITIDO_V), relative(SRC_V, f)).toContain(capaV(f));
+  });
+  test("ningún archivo importa una capa que no le corresponde (dominio ← datos ← casos-uso ← web)", () => {
+    for (const f of todos) {
+      for (const m of importsDe(readFileSync(f, "utf8"))) {
+        if (!m.startsWith(".")) continue;
+        expect(PERMITIDO_V[capaV(f)], `${relative(SRC_V, f)} importa "${m}"`).toContain(capaV(resolve(dirname(f), m)));
+      }
+    }
+  });
+  test("las claves y los tokens viven solo en seguridad/ y casos-uso/: el dominio y la web no tocan jose ni node:crypto", () => {
+    for (const f of todos.filter((x) => ["dominio", "web"].includes(capaV(x)))) {
+      for (const m of importsDe(readFileSync(f, "utf8"))) expect(m, relative(SRC_V, f)).not.toMatch(/^(jose|node:crypto|crypto)$/);
+    }
+  });
+  test("el validador no importa nada de gestion (ni su base, ni sus casos de uso): solo comparte contratos", () => {
+    for (const f of [...todos, ...archivos(join(SRC_V, "..", "api"))]) {
+      for (const m of importsDe(readFileSync(f, "utf8"))) expect(m, relative(SRC_V, f)).not.toMatch(/gestion/);
+    }
+  });
+  test("el código del validador no escribe con console.* (logger estructurado)", () => {
+    for (const f of todos) expect(readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), relative(SRC_V, f)).not.toMatch(/\bconsole\.(log|info|warn|error|debug)\(/);
+  });
+  test("el token del enlace nunca se registra: el log usa la ruta como patrón (routePath), no la URL", () => {
+    const app = readFileSync(join(SRC_V, "web", "app.ts"), "utf8");
+    expect(app).toContain("c.req.routePath");
+    expect(app).not.toMatch(/log[^;]*c\.req\.(url|path)\b/);
+  });
+});
