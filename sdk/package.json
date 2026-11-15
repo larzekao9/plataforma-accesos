@@ -1,0 +1,9 @@
+{
+  "name": "@plataforma/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Librería que usan los productos para verificar tokens de acceso (fase 4).",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "@plataforma/contratos": "*", "jose": "^6.2.16" }
+}

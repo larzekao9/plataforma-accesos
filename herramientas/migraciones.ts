@@ -1,0 +1,13 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/** Orden de aplicación: roles → esquema gestion → esquema validacion → permisos. */
+export const RAIZ = join(import.meta.dirname, "..");
+export const ARCHIVOS_MIGRACION = [
+  "gestion/migraciones/0000_roles.sql",
+  "gestion/migraciones/0001_gestion.sql",
+  "validador/migraciones/0001_validacion.sql",
+  "gestion/migraciones/9999_grants.sql",
+] as const;
+
+export const leerMigracion = (ruta: string): string => readFileSync(join(RAIZ, ruta), "utf8");

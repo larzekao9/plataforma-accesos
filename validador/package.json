@@ -1,0 +1,14 @@
+{
+  "name": "@plataforma/validador",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Portal link+PIN, firma de tokens, JWKS y validación. Esquema 'validacion'.",
+  "dependencies": {
+    "@plataforma/contratos": "*",
+    "drizzle-orm": "^0.45.4",
+    "jose": "^6.2.16",
+    "postgres": "^4.1.0",
+    "zod": "^4.6.7"
+  }
+}

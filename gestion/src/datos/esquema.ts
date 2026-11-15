@@ -1,0 +1,104 @@
+import { sql } from "drizzle-orm";
+import {
+  bigserial, check, index, integer, jsonb, pgSchema, text, timestamp, uniqueIndex, uuid,
+} from "drizzle-orm/pg-core";
+
+/**
+ * Esquema Drizzle de "gestion". La REFERENCIA son las migraciones SQL (`gestion/migraciones/*.sql`);
+ * `tests/esquema-sql.test.ts` falla si este archivo se desvía de ellas.
+ */
+export const gestion = pgSchema("gestion");
+
+const creadoEn = () => timestamp("creado_en", { withTimezone: true, mode: "date" }).notNull().defaultNow();
+
+export const productos = gestion.table("productos", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  slug: text("slug").notNull().unique(),
+  nombre: text("nombre").notNull(),
+  tipo: text("tipo", { enum: ["curso", "html", "externo"] }).notNull(),
+  modoValidacion: text("modo_validacion", { enum: ["jwt", "api", "proxy"] }).notNull(),
+  origen: text("origen").notNull(),
+  vigenciaTipo: text("vigencia_tipo", { enum: ["vitalicia", "dias"] }).notNull().default("vitalicia"),
+  vigenciaDias: integer("vigencia_dias"),
+  ttlTokenSegundos: integer("ttl_token_segundos").notNull().default(900),
+  estado: text("estado", { enum: ["ACTIVO", "PAUSADO", "ARCHIVADO"] }).notNull().default("ACTIVO"),
+  creadoEn: creadoEn(),
+});
+
+export const vendedores = gestion.table("vendedores", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  usuario: text("usuario").notNull().unique(),
+  nombre: text("nombre").notNull(),
+  hashClave: text("hash_clave").notNull(),
+  estado: text("estado", { enum: ["ACTIVO", "SUSPENDIDO"] }).notNull().default("ACTIVO"),
+  creadoEn: creadoEn(),
+});
+
+export const asignaciones = gestion.table(
+  "asignaciones",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    productoId: uuid("producto_id").notNull().references(() => productos.id),
+    vendedorId: uuid("vendedor_id").notNull().references(() => vendedores.id),
+    cupoTotal: integer("cupo_total").notNull(),
+    cupoUsado: integer("cupo_usado").notNull().default(0),
+    vence: timestamp("vence", { withTimezone: true, mode: "date" }),
+    estado: text("estado", { enum: ["ACTIVA", "SUSPENDIDA", "RETIRADA"] }).notNull().default("ACTIVA"),
+    otorgadaPor: text("otorgada_por").notNull(),
+    motivo: text("motivo"),
+    creadoEn: creadoEn(),
+  },
+  (t) => [
+    check("cupo_no_excedido", sql`${t.cupoUsado} <= ${t.cupoTotal}`),
+    uniqueIndex("asignacion_viva_unica").on(t.productoId, t.vendedorId).where(sql`${t.estado} <> 'RETIRADA'`),
+  ],
+);
+
+export const concesiones = gestion.table(
+  "concesiones",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    asignacionId: uuid("asignacion_id").notNull().references(() => asignaciones.id),
+    productoId: uuid("producto_id").notNull().references(() => productos.id),
+    titularCifrado: text("titular_cifrado"),
+    titularIndice: text("titular_indice"),
+    estado: text("estado", { enum: ["ACTIVANDO", "ACTIVA", "SUSPENDIDA", "VENCIDA", "REVOCADA"] }).notNull().default("ACTIVANDO"),
+    vence: timestamp("vence", { withTimezone: true, mode: "date" }),
+    emitidaPor: text("emitida_por").notNull(),
+    creadoEn: creadoEn(),
+    actualizadoEn: timestamp("actualizado_en", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("concesiones_producto_estado").on(t.productoId, t.estado),
+    index("concesiones_titular").on(t.titularIndice),
+  ],
+);
+
+export const auditoria = gestion.table("auditoria", {
+  id: bigserial("id", { mode: "number" }).primaryKey(),
+  actorId: text("actor_id").notNull(),
+  actorRol: text("actor_rol").notNull(),
+  accion: text("accion").notNull(),
+  objetoTipo: text("objeto_tipo").notNull(),
+  objetoId: text("objeto_id").notNull(),
+  antes: jsonb("antes"),
+  despues: jsonb("despues"),
+  hashPrev: text("hash_prev").notNull(),
+  hash: text("hash").notNull(),
+  en: timestamp("en", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const outbox = gestion.table(
+  "outbox",
+  {
+    id: bigserial("id", { mode: "number" }).primaryKey(),
+    tipo: text("tipo").notNull(),
+    carga: jsonb("carga").notNull(),
+    idempotencyKey: text("idempotency_key").notNull().unique(),
+    creadoEn: creadoEn(),
+    entregadoEn: timestamp("entregado_en", { withTimezone: true, mode: "date" }),
+    intentos: integer("intentos").notNull().default(0),
+    proximoIntento: timestamp("proximo_intento", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [index("outbox_pendientes").on(t.proximoIntento).where(sql`${t.entregadoEn} IS NULL`)],
+);

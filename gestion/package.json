@@ -1,0 +1,13 @@
+{
+  "name": "@plataforma/gestion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Administrador y vendedor: catálogo, asignaciones con cupo, emisión, auditoría. Esquema 'gestion'.",
+  "dependencies": {
+    "@plataforma/contratos": "*",
+    "drizzle-orm": "^0.45.4",
+    "postgres": "^4.1.0",
+    "zod": "^4.6.7"
+  }
+}

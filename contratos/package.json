@@ -1,0 +1,9 @@
+{
+  "name": "@plataforma/contratos",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Esquemas Zod compartidos: API, eventos del outbox y errores. Fuente única entre gestion, validador y sdk.",
+  "exports": { ".": "./src/index.ts" },
+  "dependencies": { "zod": "^4.6.7" }
+}

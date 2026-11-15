@@ -1,0 +1,35 @@
+{
+  "name": "plataforma-accesos",
+  "private": true,
+  "type": "module",
+  "description": "Plataforma de accesos a productos digitales (gestion + validador)",
+  "workspaces": [
+    "contratos",
+    "gestion",
+    "validador",
+    "sdk"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "verificar:sql": "node scripts/verificar-sql.mjs",
+    "verificar": "npm run typecheck && npm run lint && npm test && npm run verificar:sql"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.5.15",
+    "@eslint/js": "^9",
+    "@types/node": "^24.19.2",
+    "drizzle-orm": "^0.45.4",
+    "eslint": "^9",
+    "postgres": "^4.1.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5",
+    "typescript-eslint": "^8",
+    "vitest": "^5.1.0"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

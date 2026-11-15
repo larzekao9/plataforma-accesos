@@ -1,0 +1,43 @@
+name: CI plataforma-accesos
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # Postgres REAL para la prueba de concurrencia (conexiones simultáneas de verdad).
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: solo_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Base efímera del job (no es ningún entorno real). Las pruebas crean y borran su propia base.
+      TEST_DATABASE_URL: postgres://postgres:solo_ci@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Comprobar tipos
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Pruebas (PGlite + Postgres real)
+        run: npm test
+      - name: Verificar SQL (migraciones, cupo atómico, auditoría, aislamiento por roles)
+        run: npm run verificar:sql
+      - name: Auditar dependencias de producción
+        run: npm audit --omit=dev --audit-level=high
