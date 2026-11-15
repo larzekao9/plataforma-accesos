@@ -8,6 +8,7 @@ export const ARCHIVOS_MIGRACION = [
   "gestion/migraciones/0001_gestion.sql",
   "gestion/migraciones/0002_staff_e_idempotencia.sql",
   "validador/migraciones/0001_validacion.sql",
+  "validador/migraciones/0002_validador_fase3.sql",
   "gestion/migraciones/9999_grants.sql",
 ] as const;
 

@@ -73,7 +73,7 @@ export async function emitirConcesion(d: Deps, actor: Actor, entrada: z.input<ty
       await encolarEvento(tx, {
         tipo: "credencial.emitida", idempotency_key: claveEmision(concesionId), emitido_en: ahora.toISOString(),
         carga: {
-          concesion_id: concesionId, producto_slug: p.slug,
+          concesion_id: concesionId, producto_slug: p.slug, producto_origen: p.origen,
           hash_token: hashToken(token), hash_pin: hashPin(d.config.pinSecreto, concesionId, pin),
           vence: vence.valor ? vence.valor.toISOString() : null, ttl_token_segundos: p.ttlTokenSegundos,
         },

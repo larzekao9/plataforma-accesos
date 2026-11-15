@@ -16,7 +16,7 @@ describe("eventos del outbox", () => {
   test("credencial.emitida válida", () => {
     const r = EventoSchema.safeParse({
       ...base, tipo: "credencial.emitida",
-      carga: { concesion_id: uuid, producto_slug: "microcurso", hash_token: hash, hash_pin: hash, vence: null, ttl_token_segundos: 900 },
+      carga: { concesion_id: uuid, producto_slug: "microcurso", producto_origen: "https://m.test/entrar", hash_token: hash, hash_pin: hash, vence: null, ttl_token_segundos: 900 },
     });
     expect(r.success).toBe(true);
   });
@@ -24,7 +24,7 @@ describe("eventos del outbox", () => {
   test("rechaza token o PIN en claro en lugar de hash", () => {
     const r = EventoSchema.safeParse({
       ...base, tipo: "credencial.emitida",
-      carga: { concesion_id: uuid, producto_slug: "microcurso", hash_token: "token-en-claro", hash_pin: "123456", vence: null, ttl_token_segundos: 900 },
+      carga: { concesion_id: uuid, producto_slug: "microcurso", producto_origen: "https://m.test/entrar", hash_token: "token-en-claro", hash_pin: "123456", vence: null, ttl_token_segundos: 900 },
     });
     expect(r.success).toBe(false);
   });
@@ -33,7 +33,7 @@ describe("eventos del outbox", () => {
     for (const ttl of [59, 86_401]) {
       const r = EventoSchema.safeParse({
         ...base, tipo: "credencial.emitida",
-        carga: { concesion_id: uuid, producto_slug: "microcurso", hash_token: hash, hash_pin: hash, vence: null, ttl_token_segundos: ttl },
+        carga: { concesion_id: uuid, producto_slug: "microcurso", producto_origen: "https://m.test/entrar", hash_token: hash, hash_pin: hash, vence: null, ttl_token_segundos: ttl },
       });
       expect(r.success).toBe(false);
     }

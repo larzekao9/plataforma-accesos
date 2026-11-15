@@ -31,17 +31,27 @@ if (!corriendo()) {
 }
 
 if (psql("postgres", "SELECT 1 FROM pg_database WHERE datname='plataforma'").trim() !== "1") psql("postgres", "CREATE DATABASE plataforma");
+// Registro de migraciones aplicadas (solo desarrollo local): permite añadir migraciones nuevas a una base ya creada.
+const MIGRACIONES = ["gestion/migraciones/0000_roles.sql", "gestion/migraciones/0001_gestion.sql", "gestion/migraciones/0002_staff_e_idempotencia.sql",
+  "validador/migraciones/0001_validacion.sql", "validador/migraciones/0002_validador_fase3.sql", "gestion/migraciones/9999_grants.sql"];
+psql("plataforma", "CREATE TABLE IF NOT EXISTS public._migraciones_locales (nombre text PRIMARY KEY)");
 const hayEsquema = psql("plataforma", "SELECT 1 FROM information_schema.schemata WHERE schema_name='gestion'").trim() === "1";
-if (!hayEsquema) {
-  for (const f of ["gestion/migraciones/0000_roles.sql", "gestion/migraciones/0001_gestion.sql", "gestion/migraciones/0002_staff_e_idempotencia.sql",
-    "validador/migraciones/0001_validacion.sql", "gestion/migraciones/9999_grants.sql"]) {
-    try { psqlArchivo("plataforma", join(RAIZ, f)); } catch (e) {
-      // los roles son del clúster: si ya existen, se sigue
-      if (!String(e.stderr).includes("already exists")) throw e;
-    }
-  }
-  console.log("migraciones aplicadas");
+const sinRegistro = psql("plataforma", "SELECT count(*) FROM public._migraciones_locales").trim() === "0";
+if (hayEsquema && sinRegistro) {
+  // Base creada antes de este registro: ya tenía las migraciones de la fase 2.
+  for (const f of MIGRACIONES.slice(0, 4)) psql("plataforma", `INSERT INTO public._migraciones_locales VALUES ('${f}')`);
 }
+for (const f of MIGRACIONES) {
+  if (psql("plataforma", `SELECT 1 FROM public._migraciones_locales WHERE nombre='${f}'`).trim() === "1") continue;
+  // 9999_grants se vuelve a ejecutar tras cada migración nueva (otorga permisos sobre las tablas recién creadas)
+  try { psqlArchivo("plataforma", join(RAIZ, f)); } catch (e) {
+    if (!String(e.stderr).includes("already exists")) throw e; // los roles son del clúster
+  }
+  psql("plataforma", `INSERT INTO public._migraciones_locales VALUES ('${f}') ON CONFLICT DO NOTHING`);
+  console.log("migración aplicada:", f);
+}
+// Los grants del último archivo deben cubrir tablas/columnas nuevas: se reaplican siempre (son idempotentes).
+psqlArchivo("plataforma", join(RAIZ, "gestion/migraciones/9999_grants.sql"));
 
 function actualizarEnv(ruta, clave, valor) {
   const lineas = existsSync(ruta) ? readFileSync(ruta, "utf8").split("\n").filter(Boolean) : [];

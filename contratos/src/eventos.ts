@@ -27,6 +27,8 @@ export const CredencialEmitidaSchema = z.object({
   carga: z.object({
     concesion_id: IdSchema,
     producto_slug: SlugSchema,
+    /** URL del producto a la que el portal entrega el token (el validador no lee la base de gestion). */
+    producto_origen: z.url(),
     hash_token: HashHexSchema,
     hash_pin: HashHexSchema,
     /** null = de por vida. */

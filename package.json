@@ -19,7 +19,10 @@
     "db:local": "node scripts/db-local.mjs",
     "db:local:detener": "node scripts/db-local.mjs detener",
     "admin:crear": "tsx scripts/crear-administrador.ts",
-    "dev:gestion": "npm run dev -w @plataforma/gestion"
+    "dev:gestion": "npm run dev -w @plataforma/gestion",
+    "apikey:crear": "tsx scripts/crear-api-key.ts",
+    "claves:rotar": "tsx scripts/rotar-claves.ts",
+    "dev:validador": "npm run dev -w @plataforma/validador"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.15",
