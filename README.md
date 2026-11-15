@@ -1,7 +1,7 @@
 # plataforma-accesos
 
 Sistema separado de `microcurso` que decide quién puede entrar a qué producto digital.
-Plan completo y estado: `docs/PLAN_ARQUITECTURA.md` · operación y emergencias: `docs/RUNBOOK.md`.
+**Cómo funciona todo y cómo conectar un producto: `docs/GUIA_COMPLETA.md`** · verlo funcionar: `docs/PRUEBA_LOCAL.md` · operación y emergencias: `docs/RUNBOOK.md` · decisiones y estado por fase: `docs/PLAN_ARQUITECTURA.md`.
 
 | Pieza | Qué es | Esquema |
 |---|---|---|
