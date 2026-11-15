@@ -40,7 +40,7 @@ Al registrar el producto (panel → Productos) se elige **"En el portal de la pl
 7. Poner `ACCESO_MODO=ambos`: los enlaces de siempre siguen con su PIN local; los nuevos van al portal. Pasado un tiempo, `plataforma`: todo enlace de microcurso redirige al portal. **(probado en local)**
 8. **Marcha atrás en cualquier momento:** `ACCESO_MODO=local`. La migración no borra ni modifica nada en microcurso.
 9. Retirar de microcurso sus tablas de accesos/PIN/vendedores **solo después** de operar un periodo en `plataforma` sin incidencias. Ese paso es destructivo y no está automatizado a propósito.
-- Los plazos del curso (`dias_para_terminar`, intentos, constancia) siguen siendo reglas de microcurso. La plataforma solo decide si la persona puede entrar (`REVOCADO` ⇒ cerrada; lo demás ⇒ activa).
+- **La duración la decide la plataforma, por producto** (vitalicia o N días, en el panel). Los accesos que entran por la plataforma **no llevan el plazo local de 30 días** de microcurso: se le quita al entrar (también a los migrados que lo traían) y no se les pone al confirmar sus datos. Los intentos y la constancia siguen siendo reglas de microcurso. Un acceso que YA estaba `EXPIRADO` en microcurso antes de migrar sigue expirado hasta que se le dé "extender" en el panel de microcurso.
 - El cupo de cada vendedor se importa igual a lo ya emitido: el administrador lo amplía a mano. Los accesos sin vendedor cuelgan de un vendedor técnico `migracion` (suspendido).
 
 ## 5. Claves y secretos

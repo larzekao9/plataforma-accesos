@@ -77,7 +77,7 @@ todo ──► Auditoría (solo se agrega, con cadena de hashes)
 2. **El cupo se consume de forma atómica** (una sola sentencia `UPDATE … WHERE cupo_usado < cupo_total`): 100 emisiones simultáneas sobre un cupo de 10 producen exactamente 10. Si una concesión se revoca, **el cupo no se devuelve**; el administrador lo repone a mano.
 3. **Un enlace y un PIN por concesión** (por producto). Si un enlace se filtra, solo se expone un producto.
 4. **Administrador**: puede suspender/reactivar/revocar cualquier acceso. **Vendedor**: solo suspende o regenera el PIN de los suyos; no reactiva ni revoca.
-5. **Vigencia por producto.** `microcurso` es vitalicio (sin vencimiento).
+5. **Vigencia por producto: la decides tú.** Al registrar el producto eliges **vitalicia** (no vence) o **por N días**. La plataforma la aplica: pasada la fecha, el portal, `POST /v1/entrar` y la renovación responden "vencido" y el producto cierra la sesión en su siguiente renovación. Los productos que verifican los tokens (como `microcurso`) **no deben imponer un plazo propio encima**: en `microcurso` los accesos de la plataforma ya no llevan su antiguo plazo local de 30 días. (Hoy la vigencia es por producto, no por acceso individual.)
 6. **Todo cambio de permiso queda en la auditoría**, con quién lo hizo.
 
 ---
