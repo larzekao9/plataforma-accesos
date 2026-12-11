@@ -32,14 +32,14 @@ if (!corriendo()) {
 
 if (psql("postgres", "SELECT 1 FROM pg_database WHERE datname='plataforma'").trim() !== "1") psql("postgres", "CREATE DATABASE plataforma");
 // Registro de migraciones aplicadas (solo desarrollo local): permite añadir migraciones nuevas a una base ya creada.
-const MIGRACIONES = ["gestion/migraciones/0000_roles.sql", "gestion/migraciones/0001_gestion.sql", "gestion/migraciones/0002_staff_e_idempotencia.sql", "gestion/migraciones/0003_producto_pin.sql",
-  "validador/migraciones/0001_validacion.sql", "validador/migraciones/0002_validador_fase3.sql", "gestion/migraciones/9999_grants.sql"];
+const MIGRACIONES = ["gestion/migraciones/0000_roles.sql", "gestion/migraciones/0001_gestion.sql", "gestion/migraciones/0002_staff_e_idempotencia.sql", "gestion/migraciones/0003_producto_pin.sql", "gestion/migraciones/0004_limites_ritmo.sql",
+  "validador/migraciones/0001_validacion.sql", "validador/migraciones/0002_validador_fase3.sql", "validador/migraciones/0003_limites_ritmo.sql", "gestion/migraciones/9999_grants.sql"];
 psql("plataforma", "CREATE TABLE IF NOT EXISTS public._migraciones_locales (nombre text PRIMARY KEY)");
 const hayEsquema = psql("plataforma", "SELECT 1 FROM information_schema.schemata WHERE schema_name='gestion'").trim() === "1";
 const sinRegistro = psql("plataforma", "SELECT count(*) FROM public._migraciones_locales").trim() === "0";
 if (hayEsquema && sinRegistro) {
   // Base creada antes de este registro: ya tenía las migraciones de la fase 2.
-  for (const f of MIGRACIONES.filter((m) => !m.includes("0003_") && !m.includes("validador/migraciones/0002") && !m.includes("9999"))) psql("plataforma", `INSERT INTO public._migraciones_locales VALUES ('${f}')`);
+  for (const f of MIGRACIONES.filter((m) => !m.includes("0003_") && !m.includes("0004_") && !m.includes("validador/migraciones/0002") && !m.includes("9999"))) psql("plataforma", `INSERT INTO public._migraciones_locales VALUES ('${f}')`);
 }
 for (const f of MIGRACIONES) {
   if (psql("plataforma", `SELECT 1 FROM public._migraciones_locales WHERE nombre='${f}'`).trim() === "1") continue;
