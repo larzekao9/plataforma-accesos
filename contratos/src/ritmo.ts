@@ -27,7 +27,7 @@ export function crearLimitador(persistir: PersistirRitmo, secreto: string): Limi
     async consumir(clave, regla) {
       // Dominio separado: el mismo secreto de PIN no revela hashes de PIN ni almacena la IP original.
       const claveHash = createHmac("sha256", secreto)
-        .update("plataforma:limite-ritmo:v1\\0")
+        .update("plataforma:limite-ritmo:v1:")
         .update(clave)
         .digest("hex");
       try {
