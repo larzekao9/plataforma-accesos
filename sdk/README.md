@@ -16,7 +16,7 @@ const acceso = crearValidador({
 const r = await acceso.verificar(tokenRecibido);
 if (!r.valido) return denegar(r.motivo);     // r.sub = id opaco de la concesión (sin datos personales)
 ```
-Ejemplo completo y probado: [`ejemplo/producto-prueba.ts`](ejemplo/producto-prueba.ts) (`npm run ejemplo -w @plataforma/sdk`).
+Ejemplo completo y probado: [`ejemplo/producto-prueba.ts`](ejemplo/producto-prueba.ts) (`pnpm --filter @plataforma/sdk run ejemplo`).
 
 ## Cómo encaja
 1. El cliente abre su enlace en el **portal del validador**, escribe su PIN y el portal entrega el token al producto con un

@@ -5,11 +5,11 @@ Guía para **verlo funcionar con tus propios ojos**. Todo corre en local: nada s
 ## Qué vas a levantar
 | # | Qué | Puerto | Comando (carpeta) |
 |---|---|---|---|
-| 1 | Base de datos (Postgres local) | 54330 | `npm run db:local` (`plataforma-accesos`) |
-| 2 | **validador** (portal del cliente, firma de tokens) | 3001 | `npm run dev:validador` (`plataforma-accesos`) |
-| 3 | **gestion** (panel del administrador y del vendedor) | 3100 | `npm run dev:gestion` (`plataforma-accesos`) |
-| 4 | Entrega de eventos gestion → validador | — | `npm run outbox:local` (`plataforma-accesos`) |
-| 5 | **microcurso** (el producto) | 3000 | `npm run dev` (`microcurso`) |
+| 1 | Base de datos (Postgres local) | 54330 | `pnpm run db:local` (`plataforma-accesos`) |
+| 2 | **validador** (portal del cliente, firma de tokens) | 3001 | `pnpm run dev:validador` (`plataforma-accesos`) |
+| 3 | **gestion** (panel del administrador y del vendedor) | 3100 | `pnpm run dev:gestion` (`plataforma-accesos`) |
+| 4 | Entrega de eventos gestion → validador | — | `pnpm run outbox:local` (`plataforma-accesos`) |
+| 5 | **microcurso** (el producto) | 3000 | `pnpm run dev` (`microcurso`) |
 
 ```
  Vendedor ──(panel)──▶ gestion ──eventos firmados──▶ validador ◀──── Cliente (enlace + PIN)
@@ -19,15 +19,15 @@ Guía para **verlo funcionar con tus propios ojos**. Todo corre en local: nada s
 
 ## 0. Una sola vez
 ```bash
-cd plataforma-accesos && npm install
-cd ../microcurso && npm install
+cd plataforma-accesos && pnpm install
+cd ../microcurso && pnpm install
 ```
 
 ## 1. Preparar los datos de la demo
 En `plataforma-accesos`:
 ```bash
-npm run db:local          # levanta Postgres y crea las tablas (queda en segundo plano)
-npm run demo:preparar     # crea administrador, vendedor, el producto, su llave y el cupo
+pnpm run db:local          # levanta Postgres y crea las tablas (queda en segundo plano)
+pnpm run demo:preparar     # crea administrador, vendedor, el producto, su llave y el cupo
 ```
 `demo:preparar` imprime los usuarios y la **llave del producto** (se muestra una sola vez) y deja un archivo con las líneas para microcurso:
 `plataforma-accesos/.data/demo-microcurso.env.txt`. Puedes ejecutarlo otra vez cuando quieras: no duplica nada (solo genera una llave nueva).
@@ -48,13 +48,13 @@ PLATAFORMA_API_KEY=pak_…   (la llave real viene en el archivo)
 ## 3. Levantar los servicios (una terminal cada uno)
 ```bash
 # terminal A (plataforma-accesos)
-npm run dev:validador
+pnpm run dev:validador
 # terminal B (plataforma-accesos)
-npm run dev:gestion
+pnpm run dev:gestion
 # terminal C (plataforma-accesos)
-npm run outbox:local
+pnpm run outbox:local
 # terminal D (microcurso)
-npm run dev
+pnpm run dev
 ```
 Comprobación rápida: `curl localhost:3001/salud` debe responder `{"ok":true}`.
 
@@ -90,11 +90,11 @@ Respuestas: `{"valido":true,…}`, `{"valido":false,"motivo":"suspendido"}`, `{"
 
 **H. Métricas.** `curl -s localhost:3001/metrics -H "authorization: Bearer $(grep METRICAS_TOKEN validador/.env.local | cut -d= -f2-)"` (intentos de PIN, latencias). Las de gestion (atraso de eventos, integridad de la auditoría): `/api/interno/metricas` con `Authorization: Bearer $CRON_SECRET` de `gestion/.env.local`.
 
-**I. Probar el SDK sin microcurso.** `npm run ejemplo -w @plataforma/sdk` levanta un producto mínimo en http://localhost:4000 protegido con 2 líneas del SDK. Para usarlo registra en gestion un producto nuevo con slug `ejemplo` y URL de entrada `http://localhost:4000/entrar`, y pon su llave y `PRODUCTO_SLUG=ejemplo` en `sdk/.env.local`.
+**I. Probar el SDK sin microcurso.** `pnpm --filter @plataforma/sdk run ejemplo` levanta un producto mínimo en http://localhost:4000 protegido con 2 líneas del SDK. Para usarlo registra en gestion un producto nuevo con slug `ejemplo` y URL de entrada `http://localhost:4000/entrar`, y pon su llave y `PRODUCTO_SLUG=ejemplo` en `sdk/.env.local`.
 
 **J. Migración (sin tocar nada).** Simula traer los accesos de siempre de microcurso:
 ```bash
-npm run migrar -- importar --pglite ../microcurso/.data/pglite --producto microcurso-local --simular
+pnpm run migrar importar --pglite ../microcurso/.data/pglite --producto microcurso-local --simular
 ```
 Solo cuenta; no escribe. Mira `docs/RUNBOOK.md` §4 para hacerla de verdad.
 
@@ -108,4 +108,4 @@ Solo cuenta; no escribe. Mira `docs/RUNBOOK.md` §4 para hacerla de verdad.
 | Tras `demo:preparar` microcurso dice llave inválida | `demo:preparar` genera una llave nueva cada vez: vuelve a pegar la del archivo y reinicia microcurso |
 | Puertos ocupados | 3000 microcurso, 3001 validador, 3100 gestion, 4000 ejemplo, 54330 base |
 
-Detener todo: `Ctrl+C` en cada terminal y `npm run db:local:detener`. Empezar de cero la base de la demo: detén Postgres y borra la carpeta `plataforma-accesos/.data/pg` (solo datos de prueba), luego repite desde el paso 1.
+Detener todo: `Ctrl+C` en cada terminal y `pnpm run db:local:detener`. Empezar de cero la base de la demo: detén Postgres y borra la carpeta `plataforma-accesos/.data/pg` (solo datos de prueba), luego repite desde el paso 1.

@@ -202,8 +202,8 @@ Variables de entorno del producto:
 El SDK es autónomo (solo depende de `jose`). Se copia **compilado** dentro del proyecto del producto para que su CI y su despliegue funcionen sin registros de paquetes:
 ```bash
 # en plataforma-accesos
-npm run sdk:exportar -- ../mi-producto/vendor/plataforma-sdk
-# en mi-producto/package.json:  "@plataforma/sdk": "file:vendor/plataforma-sdk"   →   npm install
+pnpm run sdk:exportar ../mi-producto/vendor/plataforma-sdk
+# en mi-producto/package.json:  "@plataforma/sdk": "file:vendor/plataforma-sdk"   →   pnpm install
 ```
 
 ### 6.4 Ejemplo mínimo (cualquier servidor con `Request`/`Response`)
@@ -322,7 +322,7 @@ Cada entrega lleva `x-plataforma-firma` (HMAC-SHA-256 de `marca.cuerpo`), `x-pla
 | Fuerza bruta | Bloqueo progresivo por credencial (la fila se bloquea mientras se verifica: intentos en paralelo no se saltan el bloqueo), límite por IP, respuesta idéntica para enlace falso y PIN malo |
 | Contraseñas del personal | scrypt, sesión firmada (jose) en cookie `httpOnly; SameSite=Strict`, bloqueo progresivo, comprobación de origen (CSRF) |
 | Entre servicios | HMAC con marca de tiempo (anti-repetición) + idempotencia |
-| Claves de firma | Ed25519, privada cifrada con clave maestra del entorno, rotación y **retiro de emergencia** (`npm run claves:rotar -- --emergencia <kid>`) |
+| Claves de firma | Ed25519, privada cifrada con clave maestra del entorno, rotación y **retiro de emergencia** (`pnpm run claves:rotar --emergencia <kid>`) |
 | Datos personales | Cifrados (AES-256-GCM) con índice ciego |
 | Auditoría | Solo se agrega (trigger + permisos), cadena de hashes verificable; rechaza guardar campos con nombre de secreto |
 | Secretos | Solo en variables de entorno; ni en repositorio, ni en logs, ni en auditoría. Los logs son JSON con id de petición y ocultan campos sensibles |
@@ -347,10 +347,10 @@ No son cifras de producción.
 ---
 
 ## 11. Migrar los accesos que ya existen en microcurso
-`npm run migrar -- importar` copia vendedores, administradores y accesos **sin que nadie cambie su enlace ni su PIN**: el token (SHA-256) y el PIN
+`pnpm run migrar importar` copia vendedores, administradores y accesos **sin que nadie cambie su enlace ni su PIN**: el token (SHA-256) y el PIN
 (`HMAC(clave, id:pin)`) usan la misma fórmula en ambos sistemas; basta con que `PIN_HMAC_SECRETO` sea la `CLAVE_SERVIDOR` de microcurso
 (`--comprobar-pin` aborta si no coincide). Es idempotente, lee el origen en solo lectura, manda las credenciales por el outbox normal y
-`npm run migrar -- verificar` compara **hash por hash**. No borra nada en microcurso. Detalle y marcha atrás: [RUNBOOK.md §4](RUNBOOK.md).
+`pnpm run migrar verificar` compara **hash por hash**. No borra nada en microcurso. Detalle y marcha atrás: [RUNBOOK.md §4](RUNBOOK.md).
 
 ---
 

@@ -1,11 +1,11 @@
 // FASE 6 · migración de accesos y vendedores desde microcurso hacia la plataforma. NO modifica ni borra nada en microcurso.
 //
-//   npm run migrar -- importar  --origen <postgres://…>|--pglite <carpeta .data/pglite> [--producto microcurso] [--simular] [--comprobar-pin <idAcceso>:<pin>]
-//   npm run migrar -- verificar --origen <postgres://…>|--pglite <carpeta .data/pglite> [--producto microcurso]
+//   pnpm run migrar importar  --origen <postgres://…>|--pglite <carpeta .data/pglite> [--producto microcurso] [--simular] [--comprobar-pin <idAcceso>:<pin>]
+//   pnpm run migrar verificar --origen <postgres://…>|--pglite <carpeta .data/pglite> [--producto microcurso]
 //
 // Antes: (1) registra el producto en gestion; (2) pon PIN_HMAC_SECRETO = la CLAVE_SERVIDOR de microcurso en gestion y en validador
 // (así los PIN guardados siguen valiendo); (3) tenlos corriendo con sus .env.local. Después de `importar`, el outbox de gestion
-// entrega las credenciales al validador (cron o `npm run dev:gestion` + /api/cron/outbox). `verificar` compara hash por hash.
+// entrega las credenciales al validador (cron o `pnpm run dev:gestion` + /api/cron/outbox). `verificar` compara hash por hash.
 import { cpSync, existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -24,7 +24,7 @@ const orden = args[0];
 const opc = (n: string) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
 const producto = opc("producto") ?? "microcurso";
 if (!["importar", "verificar"].includes(orden ?? "") || (!opc("origen") && !opc("pglite"))) {
-  console.error("Uso: npm run migrar -- <importar|verificar> (--origen <postgres://…> | --pglite <carpeta>) [--producto microcurso] [--simular]");
+  console.error("Uso: pnpm run migrar <importar|verificar> (--origen <postgres://…> | --pglite <carpeta>) [--producto microcurso] [--simular]");
   process.exit(1);
 }
 

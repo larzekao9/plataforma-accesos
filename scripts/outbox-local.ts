@@ -1,6 +1,6 @@
 // Entrega los eventos de gestion al validador cada pocos segundos (en producción lo hace el cron de Vercel).
-//   npm run outbox:local              (queda corriendo; Ctrl+C para detener)
-//   npm run outbox:local -- --una-vez (una sola pasada)
+//   pnpm run outbox:local              (queda corriendo; Ctrl+C para detener)
+//   pnpm run outbox:local --una-vez (una sola pasada)
 import { join } from "node:path";
 import { loadEnvFile } from "node:process";
 import { crearLogger } from "@plataforma/contratos";

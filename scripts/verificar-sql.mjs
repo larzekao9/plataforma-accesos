@@ -1,5 +1,5 @@
 // Verifica migraciones y aislamiento por roles con PGlite (dependencia propia del workspace).
-// Uso: npm run verificar:sql
+// Uso: pnpm run verificar:sql
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 const { PGlite } = await import("@electric-sql/pglite");

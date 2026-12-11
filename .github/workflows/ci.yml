@@ -26,22 +26,23 @@ jobs:
       TEST_DATABASE_URL: postgres://postgres:solo_ci@localhost:5432/postgres
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-          cache: npm
-      - run: npm ci
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - name: Comprobar tipos
-        run: npm run typecheck
+        run: pnpm run typecheck
       - name: Lint
-        run: npm run lint
+        run: pnpm run lint
       - name: Pruebas (PGlite + Postgres real)
-        run: npm test
+        run: pnpm test
       - name: Verificar SQL (migraciones, cupo atómico, auditoría, aislamiento por roles)
-        run: npm run verificar:sql
+        run: pnpm run verificar:sql
       - name: Compilar el SDK
-        run: npm run build -w @plataforma/sdk
+        run: pnpm --filter @plataforma/sdk run build
       - name: Compilar el panel (Next.js)
-        run: npm run build -w @plataforma/gestion
+        run: pnpm --filter @plataforma/gestion run build
       - name: Auditar dependencias de producción
-        run: npm audit --omit=dev --audit-level=high
+        run: pnpm audit --prod --audit-level=high
