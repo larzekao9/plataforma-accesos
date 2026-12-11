@@ -10,12 +10,13 @@ let e: Entorno;
 let lineas: string[];
 let ctx: Contexto;
 let r: ReturnType<typeof crearRutas>;
+const contadoresRitmo = new Map<string, number>();
 const BASE = "http://gestion.test";
 
 beforeAll(async () => {
   e = await crearEntorno();
   lineas = [];
-  ctx = { deps: e.d, log: crearLogger({ servicio: "gestion" }, (l) => lineas.push(l)), limitador: { consumir: async () => 0 }, cronSecreto: "c".repeat(40), cookieSegura: false, metricas: crearMetricas("gestion") };
+  ctx = { deps: e.d, log: crearLogger({ servicio: "gestion" }, (l) => lineas.push(l)), limitador: { consumir: async (clave, regla) => { const n = (contadoresRitmo.get(clave) ?? 0) + 1; contadoresRitmo.set(clave, n); return n > regla.max ? regla.ventanaSegundos : 0; } }, cronSecreto: "c".repeat(40), cookieSegura: false, metricas: crearMetricas("gestion") };
   r = crearRutas(() => ctx);
 });
 afterAll(async () => { await e.cerrar(); });
