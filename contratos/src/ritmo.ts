@@ -1,28 +1,58 @@
-/**
- * Límite de ritmo en memoria (ventana fija), común a los dos servicios. Sirve contra ráfagas sobre UNA instancia; en
- * serverless cada instancia cuenta por separado, así que NO sustituye a los bloqueos que viven en la base ni a un límite
- * en el borde (Vercel Firewall). La hora entra por parámetro.
- */
+import { createHmac } from "node:crypto";
+
+/** Ventana fija de límite de ritmo. */
 export interface ReglaRitmo { readonly max: number; readonly ventanaSegundos: number }
 
-export function crearLimitador() {
-  const cubos = new Map<string, { desde: number; n: number }>();
+export interface ResultadoPersistenciaRitmo {
+  readonly contador: number;
+  /** Segundos restantes de la ventana, calculados con el reloj de PostgreSQL. */
+  readonly esperaSegundos: number;
+}
+
+export type PersistirRitmo = (
+  claveHash: string,
+  ventanaSegundos: number,
+) => Promise<ResultadoPersistenciaRitmo>;
+
+/** El almacenamiento compartido decide el contador; no hay estado local por instancia. */
+export interface Limitador {
+  /** Devuelve los segundos a esperar si se superó el límite, o 0 si la petición cabe. */
+  consumir(clave: string, regla: ReglaRitmo): Promise<number>;
+}
+
+/** Separa el almacenamiento del algoritmo y evita guardar IP/ruta en claro en la base. */
+export function crearLimitador(persistir: PersistirRitmo, secreto: string): Limitador {
+  if (secreto.length < 32) throw new Error("El secreto del limitador debe tener al menos 32 caracteres");
   return {
-    /** Devuelve los segundos a esperar si se pasó del límite, o 0 si cabe. */
-    consumir(clave: string, regla: ReglaRitmo, ahora: Date): number {
-      const t = ahora.getTime();
-      const c = cubos.get(clave);
-      if (!c || t - c.desde >= regla.ventanaSegundos * 1000) {
-        cubos.set(clave, { desde: t, n: 1 });
-        if (cubos.size > 10_000) for (const [k, v] of cubos) if (t - v.desde >= 60_000) cubos.delete(k);
-        return 0;
+    async consumir(clave, regla) {
+      // Dominio separado: el mismo secreto de PIN no revela hashes de PIN ni almacena la IP original.
+      const claveHash = createHmac("sha256", secreto)
+        .update("plataforma:limite-ritmo:v1\\0")
+        .update(clave)
+        .digest("hex");
+      try {
+        const resultado = await persistir(claveHash, regla.ventanaSegundos);
+        return resultado.contador > regla.max ? Math.max(1, resultado.esperaSegundos) : 0;
+      } catch (causa) {
+        throw new ErrorLimitadorNoDisponible(causa);
       }
-      c.n++;
-      return c.n > regla.max ? Math.max(1, Math.ceil((c.desde + regla.ventanaSegundos * 1000 - t) / 1000)) : 0;
     },
   };
 }
-export type Limitador = ReturnType<typeof crearLimitador>;
 
-/** IP del cliente tras el proxy de Vercel: el primer valor de x-forwarded-for. Sin cabecera, "desconocida". */
-export const ipDe = (req: Request): string => req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || req.headers.get("x-real-ip") || "desconocida";
+/** Error interno: los handlers lo registran y responden 503 sin filtrar detalles de la base. */
+export class ErrorLimitadorNoDisponible extends Error {
+  constructor(readonly causa: unknown) {
+    super("No se pudo consultar el limitador distribuido");
+    this.name = "ErrorLimitadorNoDisponible";
+  }
+}
+
+/**
+ * IP del cliente tras el proxy inverso de confianza. En Ubuntu, el proxy debe sobrescribir
+ * X-Forwarded-For y X-Real-IP con la IP observada; nunca debe aceptar esos valores del cliente.
+ */
+export const ipDe = (req: Request): string =>
+  req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+  req.headers.get("x-real-ip") ||
+  "desconocida";
