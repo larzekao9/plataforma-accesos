@@ -1,4 +1,4 @@
-import { ErrorApp, aRespuestaError, CABECERAS_EVENTO, EntrarSolicitudSchema, PinSchema, RenovarSolicitudSchema, TokenEnlaceSchema, ValidarSolicitudSchema, errorApp, ipDe, type ReglaRitmo } from "@plataforma/contratos";
+import { ErrorApp, ErrorLimitadorNoDisponible, aRespuestaError, CABECERAS_EVENTO, EntrarSolicitudSchema, PinSchema, RenovarSolicitudSchema, TokenEnlaceSchema, ValidarSolicitudSchema, errorApp, ipDe, type ReglaRitmo } from "@plataforma/contratos";
 import { sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { entrarDesdeProducto, jwks, intentarPin, recibirEvento, renovarToken, validarToken } from "../casos-uso/index.ts";
@@ -43,15 +43,19 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
 
   app.onError((e, c) => {
     const ctx = c.get("ctx"), id = c.get("idPeticion");
+    if (e instanceof ErrorLimitadorNoDisponible) {
+      ctx?.log.hijo({ id_peticion: id }).error("limitador distribuido no disponible", { error: e.causa });
+      return c.json({ error: "no_disponible", id_peticion: id }, 503);
+    }
     if (!(e instanceof ErrorApp)) ctx?.log.hijo({ id_peticion: id }).error("error inesperado", { error: e });
     const r = aRespuestaError(e);
     return c.json({ ...r.cuerpo, id_peticion: id }, r.estado as 400);
   });
   app.notFound((c) => c.json({ error: "no_encontrado", id_peticion: c.get("idPeticion") }, 404));
 
-  const limitar = (c: Context<Vars>, regla: keyof typeof REGLAS) => {
-    const { deps, limitador } = c.get("ctx");
-    const espera = limitador.consumir(`${regla}:${ipDe(c.req.raw)}`, REGLAS[regla], deps.reloj());
+  const limitar = async (c: Context<Vars>, regla: keyof typeof REGLAS) => {
+    const { limitador } = c.get("ctx");
+    const espera = await limitador.consumir(`${regla}:${ipDe(c.req.raw)}`, REGLAS[regla]);
     if (espera > 0) throw new ErrorApp("demasiadas_peticiones", 429, `Espera ${espera} s`);
   };
 
@@ -70,7 +74,7 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
 
   // Clave pública para verificar tokens (nunca la privada). Cacheable: el SDK la guarda y la renueva.
   app.get("/.well-known/jwks.json", async (c) => {
-    limitar(c, "lectura");
+    await limitar(c, "lectura");
     return c.json(await jwks(c.get("ctx").deps), 200, { "cache-control": "public, max-age=300, stale-while-revalidate=3600", "access-control-allow-origin": "*" });
   });
 
@@ -82,7 +86,7 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
   });
 
   app.post("/a/:token", async (c) => {
-    limitar(c, "portal");
+    await limitar(c, "portal");
     const token = c.req.param("token");
     if (!TokenEnlaceSchema.safeParse(token).success) return c.html(paginaMensaje("Enlace no válido", "Revisa que copiaste el enlace completo."), 404);
     const cuerpo: Record<string, unknown> = await c.req.parseBody().catch(() => ({}));
@@ -104,7 +108,7 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
 
   // ───────── Eventos de gestion (HMAC + anti-repetición + idempotencia) ─────────
   app.post("/v1/eventos", async (c) => {
-    limitar(c, "api");
+    await limitar(c, "api");
     const { deps } = c.get("ctx");
     const r = await recibirEvento(deps, {
       cuerpo: await c.req.text(), firma: c.req.header(CABECERAS_EVENTO.firma) ?? null,
@@ -126,12 +130,14 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
 
   // ───────── PIN pedido DENTRO del producto (API key del producto) ─────────
   app.post("/v1/entrar", async (c) => {
+    // Límite por IP del servidor llamante antes de confiar en la IP de cliente incluida en el cuerpo.
+    await limitar(c, "api");
     const entrada = EntrarSolicitudSchema.safeParse(await c.req.json().catch(() => null));
     if (!entrada.success) throw errorApp("entrada");
     // El límite por IP usa la IP REAL del cliente que el producto reenvía (si no, la del producto, que sería la misma para todos).
-    const { deps, limitador, metricas } = c.get("ctx");
+    const { limitador, metricas } = c.get("ctx");
     const ip = entrada.data.ip ?? ipDe(c.req.raw);
-    const espera = limitador.consumir(`entrar:${ip}`, REGLAS.portal, deps.reloj());
+    const espera = await limitador.consumir(`entrar:${ip}`, REGLAS.portal);
     if (espera > 0) return c.json({ ok: false, error: "bloqueado", minutos: Math.max(1, Math.ceil(espera / 60)) });
     const r = await entrarDesdeProducto(deps, c.req.header("authorization") ?? null, entrada.data.enlace, entrada.data.pin);
     metricas.contar("pin_resultados_total", { resultado: r.ok ? "ok" : r.error === "credenciales" ? "incorrecto" : r.error === "bloqueado" ? "bloqueado" : `rechazado_${r.error}` }, 1, "Resultado de los intentos de PIN en el portal");
