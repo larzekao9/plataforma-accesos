@@ -1,6 +1,6 @@
 import { firmarEntrega, hashPin, hashToken, CABECERAS_EVENTO, type Evento } from "@plataforma/contratos";
 import { crearBasePglite, type BasePrueba } from "../../herramientas/base-prueba.ts";
-import { crearLimitador, crearLogger, crearMetricas } from "@plataforma/contratos";
+import { crearLogger, crearMetricas } from "@plataforma/contratos";
 import type { Deps, Enviar } from "../src/casos-uso/index.ts";
 import { crearApiKey } from "../src/casos-uso/index.ts";
 import type { ConfigValidador } from "../src/config/index.ts";
@@ -35,7 +35,7 @@ export async function crearEntorno(): Promise<Entorno> {
   };
   const d: Deps = { db, config: CONFIG, reloj: () => reloj.ahora, enviar };
   const lineas: string[] = [];
-  const ctx: Contexto = { deps: d, log: crearLogger({ servicio: "validador" }, (l) => lineas.push(l)), limitador: crearLimitador(), metricas: crearMetricas("validador"), metricasToken: "m".repeat(40) };
+  const ctx: Contexto = { deps: d, log: crearLogger({ servicio: "validador" }, (l) => lineas.push(l)), limitador: { consumir: async () => 0 }, metricas: crearMetricas("validador"), metricasToken: "m".repeat(40) };
   return { base, db, d, ctx, app: crearApp(() => ctx), reloj, confirmaciones, lineas, gestion, cerrar: () => base.cerrar() };
 }
 
