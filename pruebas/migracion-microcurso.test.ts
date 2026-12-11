@@ -51,7 +51,7 @@ beforeAll(async () => {
     config: { claveMaestra: Buffer.alloc(32, 5), pinSecreto: CLAVE_SERVIDOR_MICROCURSO, eventosSecreto: EVENTOS, issuer: "https://acceso.test", gestionUrl: "https://gestion.test" },
     enviar: async (url, init) => ({ status: (await rutas.activacion(new Request(url, { method: "POST", headers: init.headers, body: init.body }))).status }),
   };
-  app = crearApp(() => ({ deps: v, log: crearLogger({}, () => undefined), limitador: crearLimitador(), metricas: crearMetricas("validador"), metricasToken: null }));
+  app = crearApp(() => ({ deps: v, log: crearLogger({}, () => undefined), limitador: { consumir: async () => 0 }, metricas: crearMetricas("validador"), metricasToken: null }));
 
   const clave = await hashClave("Clave-de-microcurso-1", 2 ** 14);
   personal = [
