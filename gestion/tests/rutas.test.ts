@@ -2,7 +2,6 @@ import { afterAll, afterEach, beforeAll, describe, expect, test, vi } from "vite
 import { CABECERAS_EVENTO, crearMetricas, firmarEntrega } from "@plataforma/contratos";
 import { crearVendedor, crearProducto, asignarProducto, claveEmision } from "../src/casos-uso/index.ts";
 import { crearLogger } from "../src/registro/log.ts";
-import { crearLimitador } from "../src/web/ritmo.ts";
 import { crearRutas } from "../src/web/rutas.ts";
 import type { Contexto } from "../src/web/contexto.ts";
 import { crearEntorno, CONFIG_PRUEBA, type Entorno } from "./ayudas.ts";
@@ -16,7 +15,7 @@ const BASE = "http://gestion.test";
 beforeAll(async () => {
   e = await crearEntorno();
   lineas = [];
-  ctx = { deps: e.d, log: crearLogger({ servicio: "gestion" }, (l) => lineas.push(l)), limitador: crearLimitador(), cronSecreto: "c".repeat(40), cookieSegura: false, metricas: crearMetricas("gestion") };
+  ctx = { deps: e.d, log: crearLogger({ servicio: "gestion" }, (l) => lineas.push(l)), limitador: { consumir: async () => 0 }, cronSecreto: "c".repeat(40), cookieSegura: false, metricas: crearMetricas("gestion") };
   r = crearRutas(() => ctx);
 });
 afterAll(async () => { await e.cerrar(); });
