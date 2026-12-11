@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { eq } from "drizzle-orm";
 import { createLocalJWKSet, jwtVerify } from "jose";
-import { crearLimitador, crearLogger, crearMetricas } from "@plataforma/contratos";
+import { crearLogger, crearMetricas } from "@plataforma/contratos";
 import { crearBasePglite, type BasePrueba } from "../herramientas/base-prueba.ts";
 // Esta prueba SÍ conoce a las dos piezas (está fuera de ambas): cablea gestion → outbox → validador y de vuelta.
 import * as casosGestion from "../gestion/src/casos-uso/index.ts";
@@ -10,10 +10,12 @@ import * as esqGestion from "../gestion/src/datos/esquema.ts";
 import { procesarOutbox } from "../gestion/src/publicador/worker.ts";
 import { generadorSeguro } from "../gestion/src/seguridad/aleatorio.ts";
 import { crearRutas } from "../gestion/src/web/rutas.ts";
+import { crearLimitadorGestion } from "../gestion/src/web/limitador.ts";
 import * as casosValidador from "../validador/src/casos-uso/index.ts";
 import type { Db as DbValidador } from "../validador/src/datos/conexion.ts";
 import * as esqValidador from "../validador/src/datos/esquema.ts";
 import { crearApp } from "../validador/src/web/app.ts";
+import { crearLimitadorValidador } from "../validador/src/web/limitador.ts";
 
 const SECRETO_EVENTOS = "e".repeat(40), SECRETO_PIN = "p".repeat(40);
 const reloj = { ahora: new Date("2026-11-15T12:00:00Z") };
@@ -32,7 +34,7 @@ beforeAll(async () => {
     db: base.drizzle(esqGestion) as DbGestion, reloj: () => reloj.ahora, gen: generadorSeguro, costoClave: 2 ** 14,
     config: { claveDatos: Buffer.alloc(32, 1), claveIndice: Buffer.alloc(32, 2), sesionSecreto: "s".repeat(40), eventosSecreto: SECRETO_EVENTOS, pinSecreto: SECRETO_PIN, validadorUrl: "https://acceso.test" },
   };
-  const rutasGestion = crearRutas(() => ({ deps: gestion, log: crearLogger({}, () => undefined), limitador: crearLimitador(), cronSecreto: null, cookieSegura: false, metricas: crearMetricas("gestion") }));
+  const rutasGestion = crearRutas(() => ({ deps: gestion, log: crearLogger({}, () => undefined), limitador: crearLimitadorGestion(gestion.db, SECRETO_PIN), cronSecreto: null, cookieSegura: false, metricas: crearMetricas("gestion") }));
   validador = {
     db: baseV.drizzle(esqValidador) as DbValidador, reloj: () => reloj.ahora,
     config: { claveMaestra: Buffer.alloc(32, 5), pinSecreto: SECRETO_PIN, eventosSecreto: SECRETO_EVENTOS, issuer: "https://acceso.test", gestionUrl: "https://gestion.test" },
@@ -43,7 +45,7 @@ beforeAll(async () => {
       return { status: r.status };
     },
   };
-  app = crearApp(() => ({ deps: validador, log: crearLogger({}, () => undefined), limitador: crearLimitador(), metricas: crearMetricas("validador"), metricasToken: null }));
+  app = crearApp(() => ({ deps: validador, log: crearLogger({}, () => undefined), limitador: crearLimitadorValidador(validador.db, SECRETO_PIN), metricas: crearMetricas("validador"), metricasToken: null }));
   const a = await casosGestion.crearAdministrador(gestion, { usuario: "admin", nombre: "Admin", clave: "clave-admin-123" });
   admin = { id: a.id, rol: "administrador" };
 });
