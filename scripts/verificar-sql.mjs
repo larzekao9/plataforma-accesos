@@ -6,7 +6,7 @@ const { PGlite } = await import("@electric-sql/pglite");
 const raiz = join(import.meta.dirname, "..");
 const db = new PGlite();
 const sql = (p) => readFileSync(join(raiz, p), "utf8");
-for (const f of ["gestion/migraciones/0000_roles.sql","gestion/migraciones/0001_gestion.sql","gestion/migraciones/0002_staff_e_idempotencia.sql","gestion/migraciones/0003_producto_pin.sql","validador/migraciones/0001_validacion.sql","validador/migraciones/0002_validador_fase3.sql","gestion/migraciones/9999_grants.sql"]) {
+for (const f of ["gestion/migraciones/0000_roles.sql","gestion/migraciones/0001_gestion.sql","gestion/migraciones/0002_staff_e_idempotencia.sql","gestion/migraciones/0003_producto_pin.sql","gestion/migraciones/0004_limites_ritmo.sql","validador/migraciones/0001_validacion.sql","validador/migraciones/0002_validador_fase3.sql","validador/migraciones/0003_limites_ritmo.sql","gestion/migraciones/9999_grants.sql"]) {
   await db.exec(sql(f)); console.log("OK aplicado", f);
 }
 const bad = async (nombre, q) => { try { await db.query(q); console.log("FALLA (debía rechazar):", nombre); process.exitCode=1; } catch(e){ console.log("OK rechazado:", nombre, "->", e.message.slice(0,70)); } };

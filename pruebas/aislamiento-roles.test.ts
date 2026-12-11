@@ -14,16 +14,19 @@ const como = async (rol: string, sql: string) => {
 describe("aislamiento por roles", () => {
   test("rol_gestion lee y escribe su esquema", async () => {
     await como("rol_gestion", "SELECT * FROM gestion.productos");
+    await como("rol_gestion", "SELECT * FROM gestion.limites_ritmo");
   });
   test("rol_validador lee y escribe su esquema", async () => {
     await como("rol_validador", "SELECT * FROM validacion.credenciales");
+    await como("rol_validador", "SELECT * FROM validacion.limites_ritmo");
   });
   test("rol_gestion NO puede leer ni escribir en validacion", async () => {
     await expect(como("rol_gestion", "SELECT * FROM validacion.credenciales")).rejects.toThrow(/permission denied/i);
     await expect(como("rol_gestion", "INSERT INTO validacion.eventos_aplicados(idempotency_key,tipo) VALUES('x','y')")).rejects.toThrow(/permission denied/i);
+    await expect(como("rol_gestion", "SELECT * FROM validacion.limites_ritmo")).rejects.toThrow(/permission denied/i);
   });
   test("rol_validador NO puede leer gestion (ni el outbox ni la auditoría)", async () => {
-    for (const t of ["productos", "concesiones", "outbox", "auditoria", "vendedores"]) {
+    for (const t of ["productos", "concesiones", "outbox", "auditoria", "vendedores", "limites_ritmo"]) {
       await expect(como("rol_validador", `SELECT * FROM gestion.${t}`), t).rejects.toThrow(/permission denied/i);
     }
   });

@@ -110,6 +110,13 @@ export const auditoria = gestion.table("auditoria", {
   en: timestamp("en", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
+export const limitesRitmo = gestion.table("limites_ritmo", {
+  claveHash: text("clave_hash").primaryKey(),
+  ventanaInicio: timestamp("ventana_inicio", { withTimezone: true, mode: "date" }).notNull(),
+  contador: integer("contador").notNull(),
+  expiraEn: timestamp("expira_en", { withTimezone: true, mode: "date" }).notNull(),
+}, (t) => [index("limites_ritmo_expira").on(t.expiraEn)]);
+
 export const outbox = gestion.table(
   "outbox",
   {

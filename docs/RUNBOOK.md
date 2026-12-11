@@ -1,7 +1,7 @@
 # Runbook — plataforma de accesos
 
-Guía de operación. Lo marcado **(probado)** se ejecutó de verdad en local con Postgres real; lo marcado **(sin probar)** depende de cuentas
-(Neon, Vercel) que todavía no existen y debe comprobarse en el primer despliegue.
+Guía de operación. Lo marcado **(probado)** se ejecutó de verdad en local con Postgres real; lo marcado **(sin probar)** depende del entorno
+real y debe comprobarse en el primer despliegue.
 
 ## 1. Piezas y variables
 | Pieza | Proceso | Base (esquema / rol) | Variables clave |
@@ -14,8 +14,8 @@ Reglas: `EVENTOS_HMAC_SECRETO` y `PIN_HMAC_SECRETO` tienen el **mismo valor** en
 (URL del *pooler* de Neon, usuario con `LOGIN` que hereda de `rol_gestion` o `rol_validador`). Nada de esto va al repositorio.
 
 ## 2. Primer despliegue (sin probar)
-1. Neon: un proyecto. Ejecutar en orden, con el usuario propietario: `gestion/migraciones/0000_roles.sql`, `0001`, `0002`, `0003`, `validador/migraciones/0001`, `0002` y al final `9999_grants.sql`. Crear los usuarios `gestion_app` y `validador_app` (`CREATE ROLE … LOGIN PASSWORD '…' IN ROLE rol_gestion|rol_validador`).
-2. Vercel: tres proyectos (`gestion`, `validador`, y el del producto). Variables de la tabla anterior. `gestion` lleva el cron `/api/cron/outbox` (cada minuto; **el plan Hobby limita la frecuencia: comprobar**).
+1. PostgreSQL: ejecutar en orden, con el usuario propietario: `gestion/migraciones/0000_roles.sql`, `0001`, `0002`, `0003`, `0004`, `validador/migraciones/0001`, `0002`, `0003` y al final `9999_grants.sql`. Crear los usuarios `gestion_app` y `validador_app` (`CREATE ROLE … LOGIN PASSWORD '…' IN ROLE rol_gestion|rol_validador`).
+2. Ubuntu: desplegar `gestion` y `validador` como procesos Node independientes detrás de un proxy inverso HTTPS (Nginx/Caddy), y el producto en su propio host. Todas las instancias de cada servicio deben apuntar al mismo PostgreSQL y esquema de ese servicio. Configurar el proxy para sobrescribir `X-Forwarded-For` y `X-Real-IP`; ver `docs/LIMITADOR_DISTRIBUIDO.md`.
 3. Crear el primer administrador: `pnpm run admin:crear <usuario> "<Nombre>"` (con `GESTION_DATABASE_URL` de producción en `gestion/.env.local`).
 4. Comprobar: `GET <validador>/salud`, `GET <validador>/.well-known/jwks.json`, login en el panel, y las métricas de la sección 6.
 

@@ -193,7 +193,7 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 - `contratos`: Zod de la API, de los 4 eventos del outbox (solo hashes), del JWT, del JWKS, y `ErrorApp` unificado.
 - Capa de datos Drizzle por esquema (`gestion/src/datos`, `validador/src/datos`) con **cadena y pool propios** (`GESTION_DATABASE_URL`, `VALIDADOR_DATABASE_URL`), `prepare: false` para el pooler de Neon. Las migraciones SQL siguen siendo la referencia: una prueba falla si Drizzle se desvía de ellas.
 - Emisión atómica (`consumirCupo` + `reservarEmision`) y prueba de concurrencia: 100 emisiones simultáneas sobre cupo 10 = exactamente 10 concesiones (PGlite y Postgres 16 real con `TEST_DATABASE_URL`). Una versión deliberadamente no atómica hace fallar la prueba.
-- Guardianes: dominio puro en `gestion` y `validador`; `gestion` y `validador` no se importan; `contratos` solo depende de zod; cadenas de conexión independientes; sin secretos en el repo; `.env.example` sin valores. Prueba de aislamiento por roles.
+- Guardianes: dominio puro en `gestion` y `validador`; `gestion` y `validador` no se importan; `contratos` solo depende de zod y módulos nativos de Node; cadenas de conexión independientes; sin secretos en el repo; `.env.example` sin valores. Prueba de aislamiento por roles.
 - CI (`.github/workflows/ci.yml`): typecheck, lint, tests con Postgres real, verificación SQL, `pnpm audit` de producción.
 
 ### Decisiones de la fase 1 que se aplicaron en la fase 2 (aceptadas al continuar)
@@ -215,7 +215,7 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 **Decisiones de diseño tomadas (revísalas):**
 1. El hash del PIN es HMAC-SHA-256 con secreto de servidor, atado al id de la concesión. Como el hash viaja en el evento, **gestion y validador comparten `PIN_HMAC_SECRETO`**. Un PIN de 6 dígitos tiene solo 10^6 valores: sin ese secreto, un hash filtrado se rompería al instante.
 2. Los eventos de una misma concesión salen en orden estricto; un evento atascado bloquea los siguientes de ESA concesión (no los de otras) hasta entregarse. Hay que vigilar el atraso (`intentos >= 12`).
-3. El límite de ritmo por IP es en memoria (por instancia): en Vercel sirve de freno básico, no sustituye al bloqueo por usuario (en la base) ni al Firewall de Vercel.
+3. El límite de ritmo por IP es persistente y atómico en PostgreSQL: todas las instancias de cada servicio comparten sus contadores. Si PostgreSQL no responde, el handler rechaza la petición con 503 (fail-closed).
 
 **Verificado**: typecheck, lint, `next build`, 163 pruebas con Postgres 16 real (100 emisiones simultáneas sobre cupo 10 con la emisión COMPLETA: 10 concesiones, 10 eventos, 10 auditorías, cadena intacta; 3 workers del outbox en paralelo sin entregar duplicados), flujo en el navegador contra Postgres local con los usuarios `gestion_app`/`validador_app` (aislamiento por roles confirmado). **No verificado**: Neon real, Vercel Cron (el plan Hobby limita la frecuencia), carga, y la entrega real al validador (no existe hasta la fase 3).
 
@@ -228,14 +228,14 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 - **`POST /v1/validar`** con API key por producto (`pnpm run apikey:crear <slug>`; solo se guarda el hash). Un producto solo valida tokens de su propio `aud`. Aquí la suspensión/revocación se nota AL INSTANTE.
 - Migración `0002_validador_fase3.sql`. Entrada para Vercel (`validador/api/index.ts`, Hono) y servidor Node (`src/servidor.ts`).
 
-**Cambios al contrato que debes conocer:** `credencial.emitida` ahora lleva `producto_origen` (URL a la que el portal entrega el token) porque el validador no puede leer la base de gestion. Los eventos emitidos por la fase 2 sin ese campo se rechazan (400) y, por el orden estricto por concesión, bloquearían las siguientes de ESA concesión; no hay datos reales todavía, pero habría que migrarlos si los hubiera. También moví el logger y el limitador de ritmo a `contratos` para no duplicarlos.
+**Cambios al contrato que debes conocer:** `credencial.emitida` ahora lleva `producto_origen` (URL a la que el portal entrega el token) porque el validador no puede leer la base de gestion. Los eventos emitidos por la fase 2 sin ese campo se rechazan (400) y, por el orden estricto por concesión, bloquearían las siguientes de ESA concesión; no hay datos reales todavía, pero habría que migrarlos si los hubiera. También moví el logger y el contrato del limitador de ritmo a `contratos` para no duplicarlos; el almacenamiento es específico de cada esquema y usa PostgreSQL.
 
 **Decisiones de diseño (revísalas):**
 1. El portal usa `form_post` hacia `producto_origen` (el producto debe aceptar un POST con `access_token`). Alternativa: redirección con el token en el fragmento (`#`) si el producto es una página estática; el SDK de la fase 4 decidirá.
 2. El token solo prueba "acceso vigente ahora"; el producto abre su sesión local y renueva. Sin `/v1/validar`, la suspensión se nota como máximo al vencer el token (ttl por defecto 900 s, entre 60 y 86 400 s).
-3. Límite de ritmo por IP en memoria (por instancia), igual que en gestion.
+3. Límite de ritmo por IP persistente en PostgreSQL, compartido por todas las instancias del validador; si el almacenamiento falla, se responde 503 (fail-closed).
 
-**Verificado**: typecheck, lint, 230 pruebas con Postgres 16 real, incluida una prueba de integración que cablea el worker REAL de gestion con el validador REAL (dos bases separadas): emitir → entregar → activar → entrar con link+PIN → validar → suspender/reactivar/revocar → regenerar PIN → "gestion apagado" (el cliente entra) → reintento de la confirmación. Además, recorrido en vivo con los dos servidores contra Postgres local (curl): sin secretos en los logs. **No verificado**: Neon real, despliegue en Vercel (Hono con `hono/vercel`), carga/latencia, y el comportamiento con varias instancias a la vez (límite por IP).
+**Verificado**: typecheck, lint, 230 pruebas con Postgres 16 real, incluida una prueba de integración que cablea el worker REAL de gestion con el validador REAL (dos bases separadas): emitir → entregar → activar → entrar con link+PIN → validar → suspender/reactivar/revocar → regenerar PIN → "gestion apagado" (el cliente entra) → reintento de la confirmación. Además, recorrido en vivo con los dos servidores contra Postgres local (curl): sin secretos en los logs. **No verificado**: PostgreSQL de producción, despliegue en Ubuntu detrás del proxy inverso, carga/latencia y pruebas de caída con varias instancias.
 
 ### Fase 4 · SDK y producto de prueba — hecha (2026-11-15)
 **Nota de proceso:** otro agente (Nemotron) empezó esta fase en el mismo repositorio sin que estuviera aprobada. Aproveché su código base (`verificar`, `jwks`, `circuito`) y reescribí lo demás; sus pruebas fallaban y las reemplacé.

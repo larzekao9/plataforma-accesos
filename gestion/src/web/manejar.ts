@@ -1,4 +1,4 @@
-import { aRespuestaError, ErrorApp, errorApp } from "@plataforma/contratos";
+import { aRespuestaError, ErrorApp, ErrorLimitadorNoDisponible, errorApp } from "@plataforma/contratos";
 import { ZodError, z } from "zod";
 import { actorDeSesion } from "../casos-uso/index.ts";
 import { puede, type Accion, type Actor } from "../dominio/index.ts";
@@ -69,7 +69,7 @@ export function manejar<S extends TipoSesion, E = undefined>(
     try {
       if (o.limite) {
         const regla: ReglaRitmo = REGLAS_RITMO[o.limite];
-        const espera = ctx.limitador.consumir(`${o.limite}:${ipDe(req)}`, regla, ctx.deps.reloj());
+        const espera = await ctx.limitador.consumir(`${o.limite}:${ipDe(req)}`, regla);
         if (espera > 0) throw new ErrorApp("demasiadas_peticiones", 429, `Espera ${espera} s`);
       }
       if (!origenValido(req)) throw errorApp("sin_permiso", "origen");
@@ -104,7 +104,10 @@ export function manejar<S extends TipoSesion, E = undefined>(
       return res;
     } catch (e) {
       let r = aRespuestaError(e);
-      if (e instanceof ZodError) r = { estado: 400, cuerpo: { error: "entrada" } };
+      if (e instanceof ErrorLimitadorNoDisponible) {
+        log.error("limitador distribuido no disponible", { error: e.causa });
+        r = { estado: 503, cuerpo: { error: "no_disponible" } };
+      } else if (e instanceof ZodError) r = { estado: 400, cuerpo: { error: "entrada" } };
       else if (!(e instanceof ErrorApp)) log.error("error inesperado", { error: e }); // el cliente solo recibe "interno"
       estado = r.estado;
       return json({ ...r.cuerpo, id_peticion: idPeticion }, r.estado, { "x-request-id": idPeticion });
