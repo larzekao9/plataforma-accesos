@@ -16,6 +16,7 @@ export function crearLimitadorValidador(db: Db, secreto: string): Limitador {
           ORDER BY expira_en
           LIMIT 100
         )
+        RETURNING clave_hash
       )
       INSERT INTO validacion.limites_ritmo AS actual
         (clave_hash, ventana_inicio, contador, expira_en)
