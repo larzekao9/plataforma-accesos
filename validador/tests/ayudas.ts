@@ -35,7 +35,9 @@ export async function crearEntorno(): Promise<Entorno> {
   };
   const d: Deps = { db, config: CONFIG, reloj: () => reloj.ahora, enviar };
   const lineas: string[] = [];
-  const ctx: Contexto = { deps: d, log: crearLogger({ servicio: "validador" }, (l) => lineas.push(l)), limitador: { consumir: async () => 0 }, metricas: crearMetricas("validador"), metricasToken: "m".repeat(40) };
+  const contadoresRitmo = new Map<string, number>();
+  const limitador = { consumir: async (clave: string, regla: { max: number; ventanaSegundos: number }) => { const n = (contadoresRitmo.get(clave) ?? 0) + 1; contadoresRitmo.set(clave, n); return n > regla.max ? regla.ventanaSegundos : 0; } };
+  const ctx: Contexto = { deps: d, log: crearLogger({ servicio: "validador" }, (l) => lineas.push(l)), limitador, metricas: crearMetricas("validador"), metricasToken: "m".repeat(40) };
   return { base, db, d, ctx, app: crearApp(() => ctx), reloj, confirmaciones, lineas, gestion, cerrar: () => base.cerrar() };
 }
 
