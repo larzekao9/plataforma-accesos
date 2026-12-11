@@ -79,8 +79,8 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
   });
 
   // ───────── Portal del cliente ─────────
-  app.get("/a/:token", (c) => {
-    limitar(c, "lectura");
+  app.get("/a/:token", async (c) => {
+    await limitar(c, "lectura");
     if (!TokenEnlaceSchema.safeParse(c.req.param("token")).success) return c.html(paginaMensaje("Enlace no válido", "Revisa que copiaste el enlace completo."), 404);
     return c.html(paginaPin(c.req.param("token")));
   });
@@ -122,7 +122,7 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
 
   // ───────── Validación con API key del producto ─────────
   app.post("/v1/validar", async (c) => {
-    limitar(c, "api");
+    await limitar(c, "api");
     const entrada = ValidarSolicitudSchema.safeParse(await c.req.json().catch(() => null));
     if (!entrada.success) throw errorApp("entrada");
     return c.json(await validarToken(c.get("ctx").deps, c.req.header("authorization") ?? null, entrada.data.token));
