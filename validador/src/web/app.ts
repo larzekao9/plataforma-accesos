@@ -135,7 +135,7 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
     const entrada = EntrarSolicitudSchema.safeParse(await c.req.json().catch(() => null));
     if (!entrada.success) throw errorApp("entrada");
     // El límite por IP usa la IP REAL del cliente que el producto reenvía (si no, la del producto, que sería la misma para todos).
-    const { limitador, metricas } = c.get("ctx");
+    const { deps, limitador, metricas } = c.get("ctx");
     const ip = entrada.data.ip ?? ipDe(c.req.raw);
     const espera = await limitador.consumir(`entrar:${ip}`, REGLAS.portal);
     if (espera > 0) return c.json({ ok: false, error: "bloqueado", minutos: Math.max(1, Math.ceil(espera / 60)) });
@@ -146,7 +146,7 @@ export function crearApp(obtener: () => Contexto = contexto): Hono<Vars> {
 
   // ───────── Renovación transparente del token (API key del producto) ─────────
   app.post("/v1/renovar", async (c) => {
-    limitar(c, "api");
+    await limitar(c, "api");
     const entrada = RenovarSolicitudSchema.safeParse(await c.req.json().catch(() => null));
     if (!entrada.success) throw errorApp("entrada");
     return c.json(await renovarToken(c.get("ctx").deps, c.req.header("authorization") ?? null, entrada.data.token));
