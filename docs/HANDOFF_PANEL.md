@@ -211,9 +211,9 @@ Para el estilo de estos estados el sistema de `microcurso` ya tiene pantallas pa
 ## 11. Cómo ver cada pantalla con datos
 Sigue [`PRUEBA_LOCAL.md`](PRUEBA_LOCAL.md). Resumen:
 ```bash
-npm run db:local && npm run demo:preparar     # crea usuarios, producto, cupo y llave de ejemplo
-npm run dev:validador                          # http://localhost:3001  (portal del cliente)
-npm run dev:gestion                            # http://localhost:3100  (el panel)
+pnpm run db:local && pnpm run demo:preparar     # crea usuarios, producto, cupo y llave de ejemplo
+pnpm run dev:validador                          # http://localhost:3001  (portal del cliente)
+pnpm run dev:gestion                            # http://localhost:3100  (el panel)
 ```
 Usuarios de la demo: `demo-admin` / `Demo-admin-2026!` y `demo-vendedor` / `Demo-vendedor-2026!`.
 Con **Emitir acceso** (vendedor) obtienes un enlace real para ver el portal. Para llenar tablas, emite varios accesos y suspende/revoca algunos.
@@ -223,7 +223,7 @@ Con **Emitir acceso** (vendedor) obtienes un enlace real para ver el portal. Par
 **Tocar:** `gestion/src/componentes/panel.tsx` (las pestañas; conviene **dividirlo** en un archivo por pantalla dentro de `componentes/`), `gestion/src/app/globals.css`, `gestion/src/app/login/page.tsx`, `gestion/src/app/layout.tsx` (fuentes), `gestion/src/componentes/api.ts` (solo los **textos** de `TEXTOS`), `validador/src/web/paginas.ts` (portal).
 **No tocar:** `gestion/src/web/**`, `gestion/src/casos-uso/**`, `gestion/src/datos/**`, `validador/src/casos-uso/**` (lógica, permisos y base de datos), y `contratos/**` (API compartida).
 
-**Verificación al terminar:** `npm run verificar` (tipos, lint, 293 pruebas y verificación SQL) debe seguir en verde; `npm run build -w @plataforma/gestion` debe compilar. Hay pruebas que vigilan que los componentes no importen código de servidor y que el portal siga el contrato (por ejemplo, que el log no lleve el token).
+**Verificación al terminar:** `pnpm run verificar` (tipos, lint, 293 pruebas y verificación SQL) debe seguir en verde; `pnpm --filter @plataforma/gestion run build` debe compilar. Hay pruebas que vigilan que los componentes no importen código de servidor y que el portal siga el contrato (por ejemplo, que el log no lleve el token).
 
 ## 13. Qué se espera de ti (entregables)
 1. **Sistema de diseño** del panel (colores claro/oscuro, tipografía autoalojada, espaciado, componentes: botón, campo, tarjeta, etiqueta de estado, tabla/tarjeta responsive, diálogo, aviso, barra de cupo).

@@ -120,7 +120,7 @@ describe("sin secretos en el repositorio", () => {
     }
   });
   test(".env.example no trae valores (todas las variables van vacías o son números de configuración)", () => {
-    const lineas = readFileSync(join(RAIZ, ".env.example"), "utf8").split("\n").filter((l) => /^[A-Z_]+=/.test(l));
+    const lineas = readFileSync(join(RAIZ, ".env.example"), "utf8").split(/\r?\n/).filter((l) => /^[A-Z_]+=/.test(l));
     expect(lineas.length).toBeGreaterThan(5);
     for (const l of lineas) expect(l, l).toMatch(/^[A-Z_]+=(\d+)?$/);
   });

@@ -16,7 +16,7 @@ Reglas: `EVENTOS_HMAC_SECRETO` y `PIN_HMAC_SECRETO` tienen el **mismo valor** en
 ## 2. Primer despliegue (sin probar)
 1. Neon: un proyecto. Ejecutar en orden, con el usuario propietario: `gestion/migraciones/0000_roles.sql`, `0001`, `0002`, `0003`, `validador/migraciones/0001`, `0002` y al final `9999_grants.sql`. Crear los usuarios `gestion_app` y `validador_app` (`CREATE ROLE … LOGIN PASSWORD '…' IN ROLE rol_gestion|rol_validador`).
 2. Vercel: tres proyectos (`gestion`, `validador`, y el del producto). Variables de la tabla anterior. `gestion` lleva el cron `/api/cron/outbox` (cada minuto; **el plan Hobby limita la frecuencia: comprobar**).
-3. Crear el primer administrador: `npm run admin:crear -- <usuario> "<Nombre>"` (con `GESTION_DATABASE_URL` de producción en `gestion/.env.local`).
+3. Crear el primer administrador: `pnpm run admin:crear <usuario> "<Nombre>"` (con `GESTION_DATABASE_URL` de producción en `gestion/.env.local`).
 4. Comprobar: `GET <validador>/salud`, `GET <validador>/.well-known/jwks.json`, login en el panel, y las métricas de la sección 6.
 
 ## 3. Registrar un producto
@@ -32,10 +32,10 @@ Al registrar el producto (panel → Productos) se elige **"En el portal de la pl
 `microcurso` tiene `ACCESO_MODO`: `local` (por defecto: nada cambia) → `ambos` → `plataforma`.
 1. Registrar el producto (sección 3) y definir las variables `PLATAFORMA_*` en microcurso.
 2. **`PIN_HMAC_SECRETO` debe ser la `CLAVE_SERVIDOR` de microcurso** (así los PIN guardados siguen valiendo). Si no coincide, nadie entra con su PIN de siempre.
-3. Simular: `npm run migrar -- importar --origen <DATABASE_URL de microcurso> --simular`
+3. Simular: `pnpm run migrar importar --origen <DATABASE_URL de microcurso> --simular`
 4. Importar con la comprobación del secreto (usa un acceso cuyo PIN conozcas):
-   `npm run migrar -- importar --origen <URL> --producto <slug> --comprobar-pin <idAcceso>:<pin>` — aborta sin escribir nada si el secreto no coincide. **(probado)**
-5. Dejar correr el outbox (cron) hasta `gestion_outbox_pendientes 0` y ejecutar `npm run migrar -- verificar --origen <URL> --producto <slug>`: compara **hash por hash** origen ↔ gestion ↔ validador. Debe decir "Cero accesos perdidos". **(probado)**
+   `pnpm run migrar importar --origen <URL> --producto <slug> --comprobar-pin <idAcceso>:<pin>` — aborta sin escribir nada si el secreto no coincide. **(probado)**
+5. Dejar correr el outbox (cron) hasta `gestion_outbox_pendientes 0` y ejecutar `pnpm run migrar verificar --origen <URL> --producto <slug>`: compara **hash por hash** origen ↔ gestion ↔ validador. Debe decir "Cero accesos perdidos". **(probado)**
 6. Probar a mano con 2-3 accesos reales de la muestra que imprime `verificar` (enlace y PIN de siempre).
 7. Poner `ACCESO_MODO=ambos`: los enlaces de siempre siguen con su PIN local; los nuevos van al portal. Pasado un tiempo, `plataforma`: todo enlace de microcurso redirige al portal. **(probado en local)**
 8. **Marcha atrás en cualquier momento:** `ACCESO_MODO=local`. La migración no borra ni modifica nada en microcurso.
@@ -46,7 +46,7 @@ Al registrar el producto (panel → Productos) se elige **"En el portal de la pl
 ## 5. Claves y secretos
 | Qué | Rotación normal | Si se compromete |
 |---|---|---|
-| Clave de firma (Ed25519) | `npm run claves:rotar` (la vieja sigue 24 h+ en el JWKS para tokens ya emitidos) | `npm run claves:rotar -- --emergencia <kid>`: sale del JWKS **al instante**; los SDK la dejan de aceptar al refrescar el JWKS (≤ 5 min); los clientes vuelven a entrar con su PIN **(probado)** |
+| Clave de firma (Ed25519) | `pnpm run claves:rotar` (la vieja sigue 24 h+ en el JWKS para tokens ya emitidos) | `pnpm run claves:rotar --emergencia <kid>`: sale del JWKS **al instante**; los SDK la dejan de aceptar al refrescar el JWKS (≤ 5 min); los clientes vuelven a entrar con su PIN **(probado)** |
 | `VALIDADOR_CLAVE_MAESTRA` (cifra las privadas) | Re-cifrar las filas de `claves_firma` con la nueva y rotar la clave de firma | Rotar la maestra + `--emergencia` sobre todas las claves |
 | API key de un producto | Panel → Nueva llave | Igual: la anterior queda revocada |
 | `EVENTOS_HMAC_SECRETO` | Cambiar en gestion y validador a la vez (una ventana corta de rechazos; el outbox reintenta) | Igual |
@@ -85,7 +85,7 @@ Comprobado en local: conteos idénticos en concesiones, auditoría, outbox, prod
 Respaldar **por separado**: `VALIDADOR_CLAVE_MAESTRA` (sin ella las claves privadas de la base no se pueden descifrar), `GESTION_CLAVE_DATOS` (datos del titular) y `PIN_HMAC_SECRETO`. En Neon, además, ramas/*point-in-time restore* (sin probar).
 
 ## 9. Pruebas de carga y de caída
-- Carga: `npm run carga -- --url <validador> --api-key … --jwt … --enlace … --pin …`. Resultado **local** (un solo proceso Node, Postgres local, 20 clientes simultáneos, IPs distintas, 0 errores):
+- Carga: `pnpm run carga --url <validador> --api-key … --jwt … --enlace … --pin …`. Resultado **local** (un solo proceso Node, Postgres local, 20 clientes simultáneos, IPs distintas, 0 errores):
 
 | Escenario | req/s | p50 | p95 | p99 |
 |---|---|---|---|---|

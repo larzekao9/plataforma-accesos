@@ -14,11 +14,13 @@
     "jose": "^6.2.16"
   },
   "devDependencies": {
-    "@hono/node-server": "^2.1.8"
+    "@hono/node-server": "^2.1.8",
+    "hono": "^4.13.18",
+    "tsx": "^4.23.15"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
-    "prepare": "npm run build",
+    "prepare": "pnpm run build",
     "ejemplo": "tsx --env-file-if-exists=.env.local ejemplo/servidor.ts"
   },
   "main": "./dist/index.js",

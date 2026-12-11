@@ -1,6 +1,6 @@
 // Prepara un entorno de DEMOSTRACIÓN local (idempotente): administrador, vendedor, producto, llave del producto y cupo.
-// Requiere la base local en marcha (`npm run db:local`). NO necesita los servidores levantados.
-//   npm run demo:preparar
+// Requiere la base local en marcha (`pnpm run db:local`). NO necesita los servidores levantados.
+//   pnpm run demo:preparar
 // Muestra la llave del producto UNA vez (guárdala en el entorno de microcurso / del producto de ejemplo).
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -46,7 +46,7 @@ try {
   // Archivos locales (ignorados por git) con la llave lista para pegar
   mkdirSync(join(RAIZ, ".data"), { recursive: true });
   const envMicrocurso = [
-    "# Pega esto al FINAL de microcurso/.env.local y reinicia microcurso (npm run dev):",
+    "# Pega esto al FINAL de microcurso/.env.local y reinicia microcurso (pnpm run dev):",
     "ACCESO_MODO=ambos",
     "PLATAFORMA_VALIDADOR_URL=http://localhost:3001",
     "PLATAFORMA_ISSUER=http://localhost:3001",

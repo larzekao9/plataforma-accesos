@@ -1,5 +1,5 @@
 // Prueba de carga simple (sin dependencias) contra un validador en marcha. Mide p50/p95/p99, peticiones/s y errores.
-//   npm run carga -- --url http://localhost:3001 --api-key pak_… --jwt <token> --enlace <token-del-link> --pin 123456 [--segundos 10] [--concurrencia 20]
+//   pnpm run carga --url http://localhost:3001 --api-key pak_… --jwt <token> --enlace <token-del-link> --pin 123456 [--segundos 10] [--concurrencia 20]
 // Escenarios: jwks (lo que más tráfico tendrá), validar, renovar y portal (link + PIN; cada petición con una IP distinta
 // para no tropezar con el límite por IP; igual los demás: simulan muchos servidores de productos). Objetivo del plan: validación p95 < 100 ms. SOLO contra entornos de prueba.
 const a = process.argv.slice(2);

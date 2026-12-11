@@ -3,26 +3,20 @@
   "private": true,
   "type": "module",
   "description": "Plataforma de accesos a productos digitales (gestion + validador)",
-  "workspaces": [
-    "contratos",
-    "gestion",
-    "validador",
-    "sdk"
-  ],
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "verificar:sql": "node scripts/verificar-sql.mjs",
-    "verificar": "npm run typecheck && npm run lint && npm test && npm run verificar:sql",
+    "verificar": "pnpm run typecheck && pnpm run lint && pnpm test && pnpm run verificar:sql",
     "db:local": "node scripts/db-local.mjs",
     "db:local:detener": "node scripts/db-local.mjs detener",
     "admin:crear": "tsx scripts/crear-administrador.ts",
-    "dev:gestion": "npm run dev -w @plataforma/gestion -- -p 3100",
+    "dev:gestion": "pnpm --filter @plataforma/gestion dev -p 3100",
     "apikey:crear": "tsx scripts/crear-api-key.ts",
     "claves:rotar": "tsx scripts/rotar-claves.ts",
-    "dev:validador": "npm run dev -w @plataforma/validador",
+    "dev:validador": "pnpm --filter @plataforma/validador dev",
     "migrar": "tsx scripts/migrar-desde-microcurso.ts",
     "carga": "tsx scripts/carga.ts",
     "sdk:exportar": "node scripts/exportar-sdk.mjs",
@@ -32,9 +26,11 @@
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.15",
     "@eslint/js": "^9",
+    "@plataforma/contratos": "workspace:*",
     "@types/node": "^24.19.2",
     "drizzle-orm": "^0.45.4",
     "eslint": "^9",
+    "jose": "^6.2.16",
     "postgres": "^4.1.1",
     "tsx": "^4.23.15",
     "typescript": "^5",
@@ -43,5 +39,11 @@
   },
   "engines": {
     "node": ">=22.18"
+  },
+  "packageManager": "pnpm@10.28.2",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }

@@ -34,6 +34,27 @@ describe("POST /v1/validar", () => {
     expect((await validar(e, jwt, key)).status).toBe(401);
   });
 
+  test("ultimo_uso se actualiza como máximo una vez cada cinco minutos", async () => {
+    const key = await crearKey(e, "ultimo-uso");
+    const fila = (await e.db.select().from(apiKeysProducto).where(eq(apiKeysProducto.productoSlug, "ultimo-uso")))[0]!;
+    expect(fila.ultimoUso).toBeNull();
+
+    const { jwt } = await entrarYObtenerToken("ultimo-uso");
+    expect((await validar(e, jwt, key)).status).toBe(200);
+    const primera = (await e.db.select().from(apiKeysProducto).where(eq(apiKeysProducto.id, fila.id)))[0]!.ultimoUso;
+    expect(primera).toEqual(e.reloj.ahora);
+
+    e.reloj.ahora = new Date(e.reloj.ahora.getTime() + 60_000);
+    expect((await validar(e, jwt, key)).status).toBe(200);
+    const intermedia = (await e.db.select().from(apiKeysProducto).where(eq(apiKeysProducto.id, fila.id)))[0]!.ultimoUso;
+    expect(intermedia).toEqual(primera);
+
+    e.reloj.ahora = new Date(e.reloj.ahora.getTime() + 4 * 60_000 + 1);
+    expect((await validar(e, jwt, key)).status).toBe(200);
+    const siguiente = (await e.db.select().from(apiKeysProducto).where(eq(apiKeysProducto.id, fila.id)))[0]!.ultimoUso;
+    expect(siguiente).toEqual(e.reloj.ahora);
+  });
+
   test("en la base solo queda el HASH de la API key", async () => {
     const key = await crearKey(e, "hash-solo");
     const filas = await e.db.select().from(apiKeysProducto).where(eq(apiKeysProducto.productoSlug, "hash-solo"));

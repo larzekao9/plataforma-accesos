@@ -1,5 +1,5 @@
-// Rotación de la clave de firma. Uso: npm run claves:rotar            (rotación normal)
-//                                     npm run claves:rotar -- --emergencia <kid>   (clave comprometida: se retira YA)
+// Rotación de la clave de firma. Uso: pnpm run claves:rotar            (rotación normal)
+//                                     pnpm run claves:rotar --emergencia <kid>   (clave comprometida: se retira YA)
 import { loadEnvFile } from "node:process";
 import { join } from "node:path";
 import { crearDb, leerConfigConexion } from "../validador/src/datos/conexion.ts";
@@ -13,7 +13,7 @@ try {
   const i = process.argv.indexOf("--emergencia");
   if (i >= 0) {
     const kid = process.argv[i + 1];
-    if (!kid) throw new Error("Falta el kid: npm run claves:rotar -- --emergencia <kid>");
+    if (!kid) throw new Error("Falta el kid: pnpm run claves:rotar --emergencia <kid>");
     const r = await retirarClaveYa(d, kid);
     console.log(r.existia ? `Clave ${kid} RETIRADA ya del JWKS.${r.nuevaActiva ? ` Nueva clave activa: ${r.nuevaActiva}.` : ""} Los clientes con tokens firmados con ella deberán volver a entrar con su PIN.` : `No existe la clave ${kid}.`);
   } else {

@@ -1,6 +1,6 @@
 import { TYP_TOKEN, errorApp } from "@plataforma/contratos";
 import type { z } from "zod";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, lt, or } from "drizzle-orm";
 import { jwtVerify, errors } from "jose";
 import type { EntrarRespuestaSchema, RenovarRespuestaSchema, ValidarRespuestaSchema } from "@plataforma/contratos";
 import { apiKeysProducto, credenciales } from "../datos/esquema.ts";
@@ -22,7 +22,14 @@ export async function productoDeApiKey(d: Deps, cabecera: string | null): Promis
   if (!m || !pareceApiKey(m[1]!)) throw errorApp("api_key");
   const [k] = await d.db.select().from(apiKeysProducto).where(and(eq(apiKeysProducto.hash, hashApiKey(m[1]!)), eq(apiKeysProducto.estado, "ACTIVA")));
   if (!k) throw errorApp("api_key");
-  await d.db.update(apiKeysProducto).set({ ultimoUso: d.reloj() }).where(eq(apiKeysProducto.id, k.id));
+  // No escribir en PostgreSQL en cada petición: como máximo una actualización cada 5 minutos por API key.
+  // El predicado condicional hace que varias peticiones concurrentes no generen escrituras redundantes.
+  const ahora = d.reloj();
+  const ultimoUmbral = new Date(ahora.getTime() - 5 * 60_000);
+  if (!k.ultimoUso || k.ultimoUso < ultimoUmbral) await d.db.update(apiKeysProducto).set({ ultimoUso: ahora }).where(and(
+    eq(apiKeysProducto.id, k.id),
+    or(isNull(apiKeysProducto.ultimoUso), lt(apiKeysProducto.ultimoUso, ultimoUmbral)),
+  ));
   return k.productoSlug;
 }
 
