@@ -193,7 +193,7 @@ Objetivos a acordar (son metas, no datos medidos): validación p95 < 100 ms; dis
 - `contratos`: Zod de la API, de los 4 eventos del outbox (solo hashes), del JWT, del JWKS, y `ErrorApp` unificado.
 - Capa de datos Drizzle por esquema (`gestion/src/datos`, `validador/src/datos`) con **cadena y pool propios** (`GESTION_DATABASE_URL`, `VALIDADOR_DATABASE_URL`), `prepare: false` para el pooler de Neon. Las migraciones SQL siguen siendo la referencia: una prueba falla si Drizzle se desvía de ellas.
 - Emisión atómica (`consumirCupo` + `reservarEmision`) y prueba de concurrencia: 100 emisiones simultáneas sobre cupo 10 = exactamente 10 concesiones (PGlite y Postgres 16 real con `TEST_DATABASE_URL`). Una versión deliberadamente no atómica hace fallar la prueba.
-- Guardianes: dominio puro en `gestion` y `validador`; `gestion` y `validador` no se importan; `contratos` solo depende de zod; cadenas de conexión independientes; sin secretos en el repo; `.env.example` sin valores. Prueba de aislamiento por roles.
+- Guardianes: dominio puro en `gestion` y `validador`; `gestion` y `validador` no se importan; `contratos` solo depende de zod y módulos nativos de Node; cadenas de conexión independientes; sin secretos en el repo; `.env.example` sin valores. Prueba de aislamiento por roles.
 - CI (`.github/workflows/ci.yml`): typecheck, lint, tests con Postgres real, verificación SQL, `pnpm audit` de producción.
 
 ### Decisiones de la fase 1 que se aplicaron en la fase 2 (aceptadas al continuar)
