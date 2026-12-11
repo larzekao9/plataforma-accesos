@@ -1,7 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { eq } from "drizzle-orm";
-import { crearLimitador, crearLogger, crearMetricas } from "@plataforma/contratos";
+import { crearLogger, crearMetricas } from "@plataforma/contratos";
 import { crearBasePglite, type BasePrueba } from "../herramientas/base-prueba.ts";
 import { verificarCadena } from "../gestion/src/auditoria/cadena.ts";
 import * as gestionCU from "../gestion/src/casos-uso/index.ts";
@@ -45,7 +45,7 @@ beforeAll(async () => {
     // La clave del PIN de la plataforma ES la de microcurso: así los hashes copiados siguen valiendo.
     config: { claveDatos: Buffer.alloc(32, 1), claveIndice: Buffer.alloc(32, 2), sesionSecreto: "s".repeat(40), eventosSecreto: EVENTOS, pinSecreto: CLAVE_SERVIDOR_MICROCURSO, validadorUrl: "https://acceso.test" },
   };
-  const rutas = crearRutas(() => ({ deps: g, log: crearLogger({}, () => undefined), limitador: crearLimitador(), cronSecreto: null, cookieSegura: false, metricas: crearMetricas("gestion") }));
+  const rutas = crearRutas(() => ({ deps: g, log: crearLogger({}, () => undefined), limitador: { consumir: async () => 0 }, cronSecreto: null, cookieSegura: false, metricas: crearMetricas("gestion") }));
   const v: import("../validador/src/casos-uso/index.ts").Deps = {
     db: baseV.drizzle(esqV) as DbV, reloj: () => reloj.ahora,
     config: { claveMaestra: Buffer.alloc(32, 5), pinSecreto: CLAVE_SERVIDOR_MICROCURSO, eventosSecreto: EVENTOS, issuer: "https://acceso.test", gestionUrl: "https://gestion.test" },
