@@ -26,7 +26,7 @@ export async function productoDeApiKey(d: Deps, cabecera: string | null): Promis
   // El predicado condicional hace que varias peticiones concurrentes no generen escrituras redundantes.
   const ahora = d.reloj();
   const ultimoUmbral = new Date(ahora.getTime() - 5 * 60_000);
-  await d.db.update(apiKeysProducto).set({ ultimoUso: ahora }).where(and(
+  if (!k.ultimoUso || k.ultimoUso < ultimoUmbral) await d.db.update(apiKeysProducto).set({ ultimoUso: ahora }).where(and(
     eq(apiKeysProducto.id, k.id),
     or(isNull(apiKeysProducto.ultimoUso), lt(apiKeysProducto.ultimoUso, ultimoUmbral)),
   ));
