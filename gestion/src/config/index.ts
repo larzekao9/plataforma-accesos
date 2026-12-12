@@ -5,7 +5,10 @@ export interface ConfigGestion {
   readonly sesionSecreto: string;
   readonly eventosSecreto: string;
   readonly pinSecreto: string;
+  /** URL interna para las entregas del outbox. */
   readonly validadorUrl: string;
+  /** URL pública del portal; si falta, se conserva la URL anterior. */
+  readonly validadorUrlPublica?: string;
 }
 
 type Env = Record<string, string | undefined>;
@@ -25,6 +28,16 @@ function clave32(env: Env, n: string): Buffer {
   return b;
 }
 
+/** Solo un origen HTTPS, sin credenciales, ruta, query ni fragmento. */
+function urlPublica(valor: string): string {
+  const error = () => new Error("VALIDADOR_URL_PUBLICA debe ser un origen HTTPS sin credenciales, ruta, query ni fragmento");
+  if (!/^https:\/\/[^/?#\\\s]+\/*$/i.test(valor)) throw error();
+  let url: URL;
+  try { url = new URL(valor); } catch { throw error(); }
+  if (url.protocol !== "https:" || url.username || url.password || url.pathname.replace(/\/+$/, "") || url.search || url.hash) throw error();
+  return url.origin;
+}
+
 export function leerConfig(env: Env = process.env): ConfigGestion {
   const validadorUrl = env.VALIDADOR_URL;
   if (!validadorUrl) throw falta("VALIDADOR_URL");
@@ -35,5 +48,6 @@ export function leerConfig(env: Env = process.env): ConfigGestion {
     eventosSecreto: texto(env, "EVENTOS_HMAC_SECRETO"),
     pinSecreto: texto(env, "PIN_HMAC_SECRETO"),
     validadorUrl: validadorUrl.replace(/\/+$/, ""),
+    validadorUrlPublica: env.VALIDADOR_URL_PUBLICA ? urlPublica(env.VALIDADOR_URL_PUBLICA) : validadorUrl.replace(/\/+$/, ""),
   };
 }
