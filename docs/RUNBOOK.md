@@ -6,12 +6,21 @@ real y debe comprobarse en el primer despliegue.
 ## 1. Piezas y variables
 | Pieza | Proceso | Base (esquema / rol) | Variables clave |
 |---|---|---|---|
-| `gestion` | Next.js (panel + API) | `gestion` / `rol_gestion` | `GESTION_DATABASE_URL`, `GESTION_SESION_SECRETO`, `GESTION_CLAVE_DATOS`, `GESTION_CLAVE_INDICE`, `EVENTOS_HMAC_SECRETO`, `PIN_HMAC_SECRETO`, `VALIDADOR_URL`, `CRON_SECRET` |
+| `gestion` | Next.js (panel + API) | `gestion` / `rol_gestion` | `GESTION_DATABASE_URL`, `GESTION_SESION_SECRETO`, `GESTION_CLAVE_DATOS`, `GESTION_CLAVE_INDICE`, `EVENTOS_HMAC_SECRETO`, `PIN_HMAC_SECRETO`, `VALIDADOR_URL`, `VALIDADOR_URL_PUBLICA` (opcional), `CRON_SECRET` |
 | `validador` | Hono (portal, JWKS, `/v1/*`) | `validacion` / `rol_validador` | `VALIDADOR_DATABASE_URL`, `VALIDADOR_CLAVE_MAESTRA`, `VALIDADOR_ISSUER`, `PIN_HMAC_SECRETO`, `EVENTOS_HMAC_SECRETO`, `GESTION_URL`, `METRICAS_TOKEN` |
 | producto (microcurso) | su propio sitio | la suya | `ACCESO_MODO`, `PLATAFORMA_VALIDADOR_URL`, `PLATAFORMA_ISSUER`, `PLATAFORMA_PRODUCTO_SLUG`, `PLATAFORMA_API_KEY` |
 
 Reglas: `EVENTOS_HMAC_SECRETO` y `PIN_HMAC_SECRETO` tienen el **mismo valor** en gestion y validador. Cada servicio usa **su** cadena de conexión
 (URL del *pooler* de Neon, usuario con `LOGIN` que hereda de `rol_gestion` o `rol_validador`). Nada de esto va al repositorio.
+
+### URLs internas y públicas
+En un servidor compartido, conservar `VALIDADOR_URL=http://127.0.0.1:3001` en gestion y su worker; el outbox solo usa esa URL.
+Definir `VALIDADOR_URL_PUBLICA=https://acceso.ejemplo.com` para los nuevos enlaces del portal. Si se omite o queda vacía, se usa `VALIDADOR_URL` como antes.
+La URL pública explícita debe ser un origen HTTPS sin credenciales, ruta (excepto barras finales), consulta ni fragmento.
+En validador, `GESTION_URL=http://127.0.0.1:3100` mantiene las confirmaciones internas; `VALIDADOR_ISSUER=https://acceso.ejemplo.com` identifica los JWT, no la ruta de transporte.
+Coordinar el cambio de issuer con los productos antes de emitir tokens: los tokens con el issuer anterior pueden dejar de validarse.
+Los enlaces con PIN dentro del producto conservan su propia URL. Reiniciar gestion, outbox y validador según las variables modificadas.
+No publicar `/v1/eventos`, `/api/interno/*`, `/api/cron/*` ni métricas en el proxy público.
 
 ## 2. Primer despliegue (sin probar)
 1. PostgreSQL: ejecutar en orden, con el usuario propietario: `gestion/migraciones/0000_roles.sql`, `0001`, `0002`, `0003`, `0004`, `validador/migraciones/0001`, `0002`, `0003` y al final `9999_grants.sql`. Crear los usuarios `gestion_app` y `validador_app` (`CREATE ROLE … LOGIN PASSWORD '…' IN ROLE rol_gestion|rol_validador`).

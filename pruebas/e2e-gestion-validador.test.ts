@@ -32,7 +32,7 @@ beforeAll(async () => {
   baseV = await crearBasePglite();
   gestion = {
     db: base.drizzle(esqGestion) as DbGestion, reloj: () => reloj.ahora, gen: generadorSeguro, costoClave: 2 ** 14,
-    config: { claveDatos: Buffer.alloc(32, 1), claveIndice: Buffer.alloc(32, 2), sesionSecreto: "s".repeat(40), eventosSecreto: SECRETO_EVENTOS, pinSecreto: SECRETO_PIN, validadorUrl: "https://acceso.test" },
+    config: { claveDatos: Buffer.alloc(32, 1), claveIndice: Buffer.alloc(32, 2), sesionSecreto: "s".repeat(40), eventosSecreto: SECRETO_EVENTOS, pinSecreto: SECRETO_PIN, validadorUrl: "http://127.0.0.1:3001", validadorUrlPublica: "https://acceso.test" },
   };
   const rutasGestion = crearRutas(() => ({ deps: gestion, log: crearLogger({}, () => undefined), limitador: crearLimitadorGestion(gestion.db, SECRETO_PIN), cronSecreto: null, cookieSegura: false, metricas: crearMetricas("gestion") }));
   validador = {
@@ -53,8 +53,9 @@ afterAll(async () => { await base.cerrar(); await baseV.cerrar(); });
 
 /** El worker REAL de gestion entrega al validador REAL (HMAC, idempotencia, orden). */
 const entregar = () => procesarOutbox({
-  db: gestion.db, validadorUrl: "https://acceso.test", eventosSecreto: SECRETO_EVENTOS, reloj: gestion.reloj, azar: () => 0.9999999,
+  db: gestion.db, validadorUrl: gestion.config.validadorUrl, eventosSecreto: SECRETO_EVENTOS, reloj: gestion.reloj, azar: () => 0.9999999,
   enviar: async (url, init) => {
+    expect(new URL(url).origin).toBe("http://127.0.0.1:3001");
     const r = await app.request(new URL(url).pathname, { method: "POST", headers: init.headers, body: init.body });
     return { status: r.status };
   },
@@ -78,6 +79,7 @@ describe("gestion → outbox → validador → cliente → producto", () => {
   test("flujo completo: emitir, entregar, activar, entrar con link+PIN y validar", async () => {
     const s = await escenario("microcurso");
     const emi = await casosGestion.emitirConcesion(gestion, s.vendedor, { asignacion_id: s.asignacion.id });
+    expect(emi.enlace).toMatch(/^https:\/\/acceso\.test\/a\/[A-Za-z0-9_-]{43}$/);
     expect(await estadoConcesion(emi.concesionId)).toBe("ACTIVANDO");
 
     const r = await entregar();
