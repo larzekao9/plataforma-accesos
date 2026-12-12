@@ -78,6 +78,19 @@ describe("configuración", () => {
     GESTION_SESION_SECRETO: "s".repeat(32), EVENTOS_HMAC_SECRETO: "e".repeat(32), PIN_HMAC_SECRETO: "p".repeat(32), VALIDADOR_URL: "https://a.test/",
   };
   test("lee y normaliza", () => expect(leerConfig(ok).validadorUrl).toBe("https://a.test"));
+  test("separa la URL interna de la pública y normaliza barras", () => {
+    const config = leerConfig({ ...ok, VALIDADOR_URL: "http://127.0.0.1:3001/", VALIDADOR_URL_PUBLICA: "https://acceso.test///" });
+    expect(config.validadorUrl).toBe("http://127.0.0.1:3001");
+    expect(config.validadorUrlPublica).toBe("https://acceso.test");
+  });
+  test("sin URL pública o con plantilla vacía conserva la URL anterior", () => {
+    expect(leerConfig(ok).validadorUrlPublica).toBe("https://a.test");
+    expect(leerConfig({ ...ok, VALIDADOR_URL_PUBLICA: "" }).validadorUrlPublica).toBe("https://a.test");
+  });
+  test.each(["http://acceso.test", "no-es-url", "https://user:secret@acceso.test", "https://acceso.test/a", "https://acceso.test?x=1", "https://acceso.test#x", "https://acceso.test/?", "https://acceso.test/../", "https://acceso.test\\\\otro.test"])("rechaza URL pública inválida sin revelar su valor: %s", (valor) => {
+    expect(() => leerConfig({ ...ok, VALIDADOR_URL_PUBLICA: valor })).toThrow(/VALIDADOR_URL_PUBLICA/);
+    try { leerConfig({ ...ok, VALIDADOR_URL_PUBLICA: valor }); } catch (e) { expect(String(e)).not.toContain(valor); }
+  });
   test("falta o es débil: error SIN imprimir el valor", () => {
     expect(() => leerConfig({ ...ok, PIN_HMAC_SECRETO: undefined })).toThrow(/PIN_HMAC_SECRETO/);
     expect(() => leerConfig({ ...ok, GESTION_SESION_SECRETO: "corta" })).toThrow(/demasiado corta/);
