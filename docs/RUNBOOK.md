@@ -101,3 +101,43 @@ Respaldar **por separado**: `VALIDADOR_CLAVE_MAESTRA` (sin ella las claves priva
 - **Modos `api` y `proxy`** del plan (§6) **no se implementan**: todos los productos son propios y basta el modo `jwt` con el SDK. Si un día se vende un producto de terceros que no controlas, habrá que adelantar `proxy` (portero delante del producto) o entregar el contenido desde nuestro lado, porque un producto ajeno puede quitar la verificación de su código.
 - El portal entrega el token con **POST** (`form_post`) a la URL de entrada del producto; no va en la URL ni en el historial.
 - El límite de peticiones por IP es **en memoria** (por instancia); no sustituye al bloqueo por credencial (base de datos) ni al Firewall de Vercel.
+
+
+## Operación en Ubuntu con systemd
+
+Los secretos de producción se mantienen en archivos root:root 0600 fuera del repositorio, por ejemplo
+`/etc/plataforma-accesos/gestion.env` y `/etc/plataforma-accesos/validador.env`.
+Con NODE_ENV=production las herramientas de administrador y outbox usan exclusivamente las variables
+inyectadas; en desarrollo pueden cargar gestion/.env.local si existe.
+
+Alta del administrador: ejecutar el script como el usuario de gestión, con el entorno de Gestión
+inyectado por systemd y una contraseña proporcionada por stdin mediante una entrada sin eco.
+Por ejemplo, desde bash, con el repositorio instalado en /srv/plataforma-accesos/app:
+
+```bash
+sudo -v
+read -r -s -p 'Contraseña del administrador: ' clave; echo
+printf '%s\n' "$clave" | sudo systemd-run --wait --pipe --collect \
+  --property=User=gestion --property=Group=gestion \
+  --property=SupplementaryGroups=plataforma \
+  --property=WorkingDirectory=/srv/plataforma-accesos/app \
+  --property=EnvironmentFile=/etc/plataforma-accesos/gestion.env \
+  --setenv=NODE_ENV=production \
+  /usr/bin/node --import tsx scripts/crear-administrador.ts admin Administrador --clave-stdin
+unset clave
+```
+
+No utilizar contraseñas en argumentos, historial ni logs. En producción no se genera ni imprime
+automáticamente una contraseña. El modo ADMIN_CLAVE sigue admitido para automatización controlada.
+
+Outbox: un único trabajador inicialmente, ejecutado como gestion desde la raíz del repositorio.
+Usar EnvironmentFile de Gestión y Environment=OUTBOX_DB_POOL_MAX=2 en su unidad systemd.
+Ejecutar `/usr/bin/node --import tsx scripts/outbox-local.ts`, con Restart=on-failure,
+KillMode=mixed (SIGTERM al proceso principal antes de finalizar el grupo) y TimeoutStopSec=30.
+SIGINT y SIGTERM detienen nuevas pasadas, interrumpen la espera y cierran el pool al terminar
+la pasada en curso. En producción se reserva un evento por pasada para reducir el riesgo de
+superar la reserva de 60 segundos; el intervalo sigue siendo de 3 segundos.
+Esto limita el rendimiento inicial: medir retraso del outbox antes de incrementar capacidad.
+No activar simultáneamente el cron HTTP y el trabajador sin revisar la concurrencia.
+Un cierre forzado puede dejar una reserva temporal; el evento se reintentará según el mecanismo
+existente. La entrega sigue siendo idempotente, no exactamente una vez.
