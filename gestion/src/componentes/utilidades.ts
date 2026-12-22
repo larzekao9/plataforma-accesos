@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { llamar, mensajeDe } from "./api";
+import { suscribirTemas } from "./en-vivo";
 
 export const fecha = (s: string | null, vacio = "—") => (s ? new Date(s).toLocaleDateString("es", { day: "2-digit", month: "short", year: "numeric" }) : vacio);
 export const fechaHora = (s: string) => new Date(s).toLocaleString("es", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -30,22 +31,40 @@ export const mensajeWhatsApp = (e: { cliente?: string | null; producto: string; 
   [`Hola${e.cliente ? ` ${e.cliente}` : ""}, este es tu acceso a ${e.producto}:`, e.enlace ? `Enlace: ${e.enlace}` : null, `PIN: ${e.pin}`, "Guarda este mensaje: el PIN es personal."]
     .filter(Boolean).join("\n");
 
-/** Carga una lista de la API con estado de carga y error. `ruta` null = no cargar. */
-export function useLista<T>(ruta: string | null) {
-  const [datos, setDatos] = useState<T[] | null>(null);
+export const bs = (centavos: number) =>
+  `Bs ${(centavos / 100).toLocaleString("es-BO", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+/** Carga un dato de la API y recarga en segundo plano cuando cambia alguno de sus temas SSE (sin borrar el estado). */
+export function useDato<T>(ruta: string | null, temas?: readonly string[]) {
+  const [datos, setDatos] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(Boolean(ruta));
   const [version, setVersion] = useState(0);
+  const tuvoDatos = useRef(false);
+  const temasClave = temas?.join(",") ?? "";
+
   useEffect(() => {
     if (!ruta) return;
     let vivo = true;
-    setCargando(true);
-    llamar<T[]>("GET", ruta)
-      .then((d) => { if (vivo) { setDatos(d); setError(null); } })
+    if (!tuvoDatos.current) setCargando(true);
+    llamar<T>("GET", ruta)
+      .then((d) => { if (vivo) { tuvoDatos.current = true; setDatos(d); setError(null); } })
       .catch((e) => { if (vivo) setError(mensajeDe(e)); })
       .finally(() => { if (vivo) setCargando(false); });
     return () => { vivo = false; };
   }, [ruta, version]);
+
   const recargar = useCallback(() => setVersion((v) => v + 1), []);
+
+  useEffect(() => {
+    if (!ruta || !temasClave) return;
+    return suscribirTemas(temasClave.split(","), recargar);
+  }, [ruta, temasClave, recargar]);
+
   return { datos, error, cargando, recargar };
+}
+
+/** Carga una lista de la API con estado de carga, error y recarga automática en vivo por temas. */
+export function useLista<T>(ruta: string | null, temas?: readonly string[]) {
+  return useDato<T[]>(ruta, temas);
 }

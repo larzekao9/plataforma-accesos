@@ -17,9 +17,9 @@ const Titulo = ({ etiqueta, titulo, texto, derecha }: { etiqueta: string; titulo
 
 // ───────── Resumen ─────────
 export function Resumen({ ir }: { ir: Ir }) {
-  const asig = useLista<Asignacion>("/api/asignaciones");
-  const con = useLista<Concesion>("/api/concesiones");
-  const ven = useLista<Vendedor>("/api/vendedores");
+  const asig = useLista<Asignacion>("/api/asignaciones", ["asignaciones"]);
+  const con = useLista<Concesion>("/api/concesiones", ["concesiones"]);
+  const ven = useLista<Vendedor>("/api/vendedores", ["vendedores"]);
   const [aud, setAud] = useState<Auditoria | null>(null);
   const [errAud, setErrAud] = useState<string | null>(null);
   const [ahora, setAhora] = useState(() => Date.now());
@@ -110,9 +110,9 @@ type Dlg = { tipo: "emitir" | "cupo" | "reponer" | "suspender" | "reactivar" | "
 type FiltroAsig = "todas" | "ACTIVA" | "SUSPENDIDA" | "RETIRADA";
 
 export function Asignaciones({ filtro }: { filtro?: { vendedorId?: string } }) {
-  const asig = useLista<Asignacion>("/api/asignaciones");
-  const prod = useLista<Producto>("/api/productos");
-  const ven = useLista<Vendedor>("/api/vendedores");
+  const asig = useLista<Asignacion>("/api/asignaciones", ["asignaciones"]);
+  const prod = useLista<Producto>("/api/productos", ["productos"]);
+  const ven = useLista<Vendedor>("/api/vendedores", ["vendedores"]);
   const [f, setF] = useState<FiltroAsig>("todas");
   const [dlg, setDlg] = useState<Dlg | null>(null);
   const [emitido, setEmitido] = useState<{ e: Emision; producto: string; cliente: string } | null>(null);
@@ -206,15 +206,15 @@ type FiltroAcc = "todos" | "ACTIVA" | "ACTIVANDO" | "SUSPENDIDA" | "REVOCADA";
 const POR_PAGINA = 10;
 
 export function Accesos({ filtro }: { filtro?: { estado?: string } }) {
-  const con = useLista<Concesion>("/api/concesiones");
-  const ven = useLista<Vendedor>("/api/vendedores");
+  const con = useLista<Concesion>("/api/concesiones", ["concesiones"]);
+  const ven = useLista<Vendedor>("/api/vendedores", ["vendedores"]);
   const [f, setF] = useState<FiltroAcc>((["ACTIVA", "ACTIVANDO", "SUSPENDIDA", "REVOCADA"].includes(filtro?.estado ?? "") ? filtro!.estado : "todos") as FiltroAcc);
   const [q, setQ] = useState("");
   const [prodF, setProdF] = useState("");
   const [vendF, setVendF] = useState("");
   const [pag, setPag] = useState(1);
   const [sel, setSel] = useState<SeleccionAcceso | null>(null);
-  const prod = useLista<Producto>("/api/productos");
+  const prod = useLista<Producto>("/api/productos", ["productos"]);
   const [directo, setDirecto] = useState(false);
   const [emitido, setEmitido] = useState<{ e: Emision; producto: string; cliente: string } | null>(null);
 

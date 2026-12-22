@@ -3,7 +3,8 @@ import { AlertTriangle, Check, Download, Eye, EyeOff, KeyRound, Plus, RefreshCw,
 import { useEffect, useMemo, useState } from "react";
 import { llamar, mensajeDe } from "./api";
 import { DialogoConfirmar } from "./dialogos";
-import type { Asignacion, Auditoria, FilaAuditoria, Ir, Producto, Vendedor } from "./tipos";
+import { FichaVentaEditor } from "./negocio-panel";
+import type { Asignacion, Auditoria, FichaVentaPanel, FilaAuditoria, Ir, Producto, Vendedor } from "./tipos";
 import { Avatar, Aviso, BarraCupo, BloqueSecreto, Boton, Campo, ErrorCarga, Esqueletos, Estado, Paginacion, Pildoras, Tarjeta, Vacio, claseInput } from "./ui";
 import { fechaHora, hace, porcentaje, useLista } from "./utilidades";
 
@@ -15,7 +16,9 @@ const Titulo = ({ etiqueta, titulo, texto, derecha }: { etiqueta: string; titulo
 
 // ───────── Productos y llaves ─────────
 export function Productos() {
-  const { datos, error, cargando, recargar } = useLista<Producto>("/api/productos");
+  const { datos, error, cargando, recargar } = useLista<Producto>("/api/productos", ["productos"]);
+  const fichas = useLista<FichaVentaPanel>("/api/ventas/fichas", ["productos"]);
+  const [fichaAbierta, setFichaAbierta] = useState<string | null>(null);
   const [llave, setLlave] = useState<{ producto: string; apiKey: string } | null>(null);
   const [vigencia, setVigencia] = useState("vitalicia");
   const [pinEn, setPinEn] = useState<"portal" | "producto">("portal");
@@ -89,9 +92,21 @@ export function Productos() {
           <tbody className="divide-y divide-borde">{lista.map((p) => (
             <tr key={p.id}><td className="px-5 py-3"><p className="font-semibold">{p.nombre}</p><p className="font-mono text-xs text-muted">{p.slug}</p></td><td className="px-3 py-3"><span className="rounded bg-soft px-2 py-0.5 text-xs font-medium capitalize">{p.tipo}</span><p className="mt-1 text-[11px] text-muted">PIN: {p.pinEn === "producto" ? "en el producto" : "en el portal"}</p></td>
               <td className="px-3 py-3 text-muted">{p.vigenciaTipo === "dias" ? `${p.vigenciaDias} días` : "Vitalicia"}</td><td className="px-3 py-3 font-mono tnum">{p.ttl}s</td><td className="px-3 py-3"><Estado estado={p.estado} /></td>
-              <td className="px-5 py-3 text-right"><Boton chico variante="secundario" onClick={() => setNueva(p)}><RefreshCw className="size-3.5" aria-hidden />Nueva llave</Boton></td></tr>
+              <td className="px-5 py-3 text-right">
+                <div className="flex justify-end gap-2">
+                  <Boton chico variante="fantasma" onClick={() => setFichaAbierta(fichaAbierta === p.id ? null : p.id)}>Ficha de venta</Boton>
+                  <Boton chico variante="secundario" onClick={() => setNueva(p)}><RefreshCw className="size-3.5" aria-hidden />Nueva llave</Boton>
+                </div>
+              </td></tr>
           ))}</tbody></table></div>}
       </Tarjeta>
+      {fichaAbierta && datos?.find((p) => p.id === fichaAbierta) && (
+        <FichaVentaEditor
+          producto={datos.find((p) => p.id === fichaAbierta)!}
+          ficha={fichas.datos?.find((f) => f.productoId === fichaAbierta)}
+          onGuardado={() => { fichas.recargar(); recargar(); }}
+        />
+      )}
       {nueva && <DialogoConfirmar titulo="Generar una llave nueva" subtitulo={nueva.nombre} icono={<KeyRound className="size-5" />} tono="aviso" textoBoton="Generar llave nueva" onCerrar={() => setNueva(null)}
         texto="La llave anterior dejará de funcionar en cuanto el validador reciba el evento. Tendrás que poner la nueva en el servidor del producto."
         onConfirmar={async () => { const r = await llamar<{ apiKey: string }>("POST", `/api/productos/${nueva.id}`, { accion: "regenerar_api_key" }); setLlave({ producto: nueva.nombre, apiKey: r.apiKey }); }} />}
@@ -106,8 +121,8 @@ function fuerza(c: string): { puntos: number; texto: string } {
 }
 
 export function Vendedores({ ir }: { ir: Ir }) {
-  const ven = useLista<Vendedor>("/api/vendedores");
-  const asig = useLista<Asignacion>("/api/asignaciones");
+  const ven = useLista<Vendedor>("/api/vendedores", ["vendedores"]);
+  const asig = useLista<Asignacion>("/api/asignaciones", ["asignaciones"]);
   const [clave, setClave] = useState("");
   const [ver, setVer] = useState(false);
   const [enviando, setEnviando] = useState(false);

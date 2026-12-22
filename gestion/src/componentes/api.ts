@@ -3,7 +3,7 @@ export class ErrorApi extends Error {
   constructor(readonly codigo: string, readonly estado: number, readonly detalle?: string | null) { super(codigo); }
 }
 
-export async function llamar<T = unknown>(metodo: "GET" | "POST", ruta: string, cuerpo?: unknown): Promise<T> {
+export async function llamar<T = unknown>(metodo: "GET" | "POST" | "DELETE", ruta: string, cuerpo?: unknown): Promise<T> {
   const res = await fetch(ruta, {
     method: metodo,
     headers: cuerpo === undefined ? undefined : { "content-type": "application/json" },
@@ -17,6 +17,17 @@ export async function llamar<T = unknown>(metodo: "GET" | "POST", ruta: string, 
       if (codigo === "sesion") window.dispatchEvent(new Event("sesion-terminada"));
       else if (["demasiadas_peticiones", "no_disponible"].includes(codigo)) window.dispatchEvent(new CustomEvent("aviso-global", { detail: codigo }));
     }
+    throw new ErrorApi(codigo, res.status, datos.mensaje);
+  }
+  return datos as T;
+}
+
+export async function subirFormulario<T = unknown>(ruta: string, formData: FormData): Promise<T> {
+  const res = await fetch(ruta, { method: "POST", body: formData });
+  const datos = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const codigo: string = datos.error ?? "interno";
+    if (typeof window !== "undefined" && codigo === "sesion") window.dispatchEvent(new Event("sesion-terminada"));
     throw new ErrorApi(codigo, res.status, datos.mensaje);
   }
   return datos as T;

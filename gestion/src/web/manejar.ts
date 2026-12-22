@@ -23,6 +23,7 @@ interface Opciones<S extends TipoSesion, E> {
   /** Con `personal`: permiso grueso por rol. Las reglas finas (pertenencia) las aplica cada caso de uso con `puede()`. */
   readonly permiso?: Accion;
   readonly id?: boolean;
+  readonly idTexto?: boolean;
   readonly operacion?: boolean;
   readonly respetarCache?: boolean;
   readonly entrada?: z.ZodType<E>;
@@ -117,6 +118,10 @@ export function manejar<S extends TipoSesion, E = undefined>(
         const r = z.uuid().safeParse((await rc?.params)?.id);
         if (!r.success) throw errorApp("no_encontrado");
         id = r.data;
+      } else if (o.idTexto) {
+        const raw = (await rc?.params)?.id;
+        if (typeof raw !== "string" || !raw.trim()) throw errorApp("no_encontrado");
+        id = raw.trim();
       }
 
       let operacion = "";

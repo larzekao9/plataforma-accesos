@@ -5,3 +5,4 @@ export * from "./entregas.ts";
 export * from "./pedidos.ts";
 export * from "./config.ts";
 export * from "./agente.ts";
+export * from "./panel.ts";
