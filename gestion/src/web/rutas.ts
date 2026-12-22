@@ -18,6 +18,7 @@ import { detectarMimePorBytes, guardarArchivoVenta, MAX_BYTES_IMAGEN_VENTA } fro
 import { procesarOutbox } from "../publicador/worker.ts";
 import { TTL_SESION_SEGUNDOS } from "../seguridad/sesion.ts";
 import { llamarBandejaAgente, traerMedioBandeja } from "./canal-bandeja.ts";
+import { responderPorPartes } from "./por-partes.ts";
 import { contexto, type Contexto } from "./contexto.ts";
 import { crearRespuestaEnVivo } from "./en-vivo.ts";
 import { cookieSesion, json, manejar } from "./manejar.ts";
@@ -272,15 +273,12 @@ export function crearRutas(obtener: () => Contexto = contexto) {
     },
 
     publico: {
-      medio: m({ limite: "publico", sesion: "ninguna", id: true, respetarCache: true }, async ({ id, ctx }) => {
+      medio: m({ limite: "publico", sesion: "ninguna", id: true, respetarCache: true }, async ({ req, id, ctx }) => {
         const medio = await obtenerMedioPublico(ctx.deps, id);
         if (!medio) throw errorApp("no_encontrado");
-        return new Response(new Uint8Array(medio.bytes), {
-          status: 200,
-          headers: {
-            "content-type": medio.mime,
-            "cache-control": "public, max-age=3600",
-          },
+        return responderPorPartes(req, new Uint8Array(medio.bytes), {
+          "content-type": medio.mime,
+          "cache-control": "public, max-age=3600",
         });
       }),
     },

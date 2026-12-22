@@ -2,6 +2,8 @@
 import { Bot, Hand, Lock, Send, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { llamar, mensajeDe } from "./api";
+import { MedioChat } from "./medio-chat";
+import { rutaDeMedio } from "./medio-chat-ruta";
 import type { ConversacionListaPanel } from "./tipos";
 import { Aviso, Boton, ErrorCarga, Esqueletos, Tarjeta, Vacio, claseInput } from "./ui";
 import { fechaHora, hace, useLista } from "./utilidades";
@@ -15,10 +17,18 @@ interface MensajeChat {
   fecha: string;
   estado?: string;
   mediaId?: string | null;
+  mediaUrl?: string | null;
 }
 
 const AUTOR: Record<MensajeChat["autor"], string> = { cliente: "Cliente", agente: "Agente", persona: "Persona", sistema: "Sistema" };
 const ESTADO: Record<string, string> = { agente: "Atiende el agente", pide_persona: "Pide una persona", tomada: "La atiende una persona" };
+
+/** Con el archivo a la vista sobra decir «Foto» o «[sticker]»; sin él, al menos se nombra. */
+function textoDe(m: MensajeChat): string {
+  const texto = /^\[(foto|audio|video|sticker)\]$/.test(m.texto) ? "" : m.texto;
+  if (texto || rutaDeMedio(m)) return texto;
+  return m.texto || (m.tipo === "image" ? "Foto" : m.tipo === "video" ? "Video" : "Mensaje");
+}
 
 interface DetalleConversacion {
   conversacion?: { id: string; estado: string; ventana24hAbierta?: boolean; tomadaPor?: string | null; nombre?: string | null };
@@ -122,9 +132,9 @@ export function ConversacionesPanel({ inicial }: { inicial?: string }) {
 
               <div className="flex-1 space-y-2 overflow-y-auto rounded-lg bg-soft/60 p-3 max-h-[420px]">
                 {(detalle?.mensajes ?? []).map((m) => (
-                  <div key={m.id} className={`max-w-[80%] rounded-xl px-3 py-2 text-sm ${m.autor === "cliente" ? "bg-card border border-borde" : "ml-auto bg-primary text-on-primary"}`}>
-                    {m.mediaId && m.tipo === "image" && <img src={`/api/ventas/conversaciones/medio?id=${encodeURIComponent(m.mediaId)}`} alt="Foto que envió el cliente" className="mb-1 max-h-64 rounded-lg object-contain" loading="lazy" />}
-                    <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{m.texto || (m.tipo === "image" ? "Foto" : m.tipo === "video" ? "Video" : "Mensaje")}</p>
+                  <div key={m.id} className={`w-fit max-w-[80%] rounded-xl px-3 py-2 text-sm ${m.autor === "cliente" ? "bg-card border border-borde" : "ml-auto bg-primary text-on-primary"}`}>
+                    <MedioChat mensaje={m} delCliente={m.autor === "cliente"} />
+                    {textoDe(m) && <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{textoDe(m)}</p>}
                     <p className="mt-1 text-[11px] opacity-75">{m.autorNombre ?? AUTOR[m.autor]}, {fechaHora(m.fecha)}{m.estado === "failed" ? ". No se pudo enviar" : m.estado === "pending" ? ". Enviando" : ""}</p>
                   </div>
                 ))}
