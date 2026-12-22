@@ -49,6 +49,11 @@ const TEXTOS: Record<string, string> = {
   ya_emitida: "Esa emisión ya se hizo (el PIN y el enlace solo se muestran una vez).",
   no_disponible: "El servicio no está disponible.",
   interno: "Error interno. Intenta de nuevo.",
+  no_existe: "El agente no tiene esa conversación.",
+  ventana_cerrada: "Pasaron más de 24 h desde el último mensaje del cliente: WhatsApp no permite escribirle hasta que responda.",
+  agente_no_configurado: "El agente de WhatsApp todavía no está conectado.",
+  agente_no_disponible: "El agente de WhatsApp no responde. Intenta en un momento.",
+  agente_error: "El agente de WhatsApp tuvo un problema. Intenta de nuevo.",
 };
 
 export function mensajeDe(e: unknown): string {

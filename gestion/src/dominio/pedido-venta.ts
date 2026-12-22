@@ -1,3 +1,4 @@
+import { diaBolivia } from "./horario.ts";
 import { fallo, ok, type Resultado } from "./resultado.ts";
 
 export type EstadoPedidoVenta = "creado" | "confirmado" | "completado" | "cancelado";
@@ -7,6 +8,7 @@ export type EstadoEntregaVenta = "lista" | "enviada" | "recibida" | "anulada";
 export const MAX_UNIDADES_PEDIDO = 50;
 export const HORAS_CANCELACION_IMPAGO = 72;
 export const DIAS_LIMPIEZA_SECRETOS = 7;
+export const DIAS_SECRETO_SIN_ENVIAR = 30;
 
 const TRANSICIONES_PEDIDO: Record<EstadoPedidoVenta, readonly EstadoPedidoVenta[]> = {
   creado: ["confirmado", "cancelado"],
@@ -98,10 +100,12 @@ export function validarDatosComprobante(
   const destinatario_ok = !!dest && !!esperado && (dest.includes(esperado) || esperado.includes(dest));
 
   let fecha_ok = false;
-  if (datos.fechaOperacion && /^\d{4}-\d{2}-\d{2}$/.test(datos.fechaOperacion)) {
-    const fechaPedidoDia = p.pedidoCreadoEn.toISOString().slice(0, 10);
-    const hoyDia = p.ahora.toISOString().slice(0, 10);
-    fecha_ok = datos.fechaOperacion >= fechaPedidoDia && datos.fechaOperacion <= hoyDia;
+  // El agente puede mandarla con hora («2026-12-22T00:00:00…»): solo cuenta el día impreso en el comprobante.
+  const diaOperacion = datos.fechaOperacion?.slice(0, 10) ?? "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(diaOperacion)) {
+    const fechaPedidoDia = diaBolivia(p.pedidoCreadoEn);
+    const hoyDia = diaBolivia(p.ahora);
+    fecha_ok = diaOperacion >= fechaPedidoDia && diaOperacion <= hoyDia;
   }
 
   const legible = datos.montoBs != null && !!datos.nroOperacion && !!datos.fechaOperacion && !!datos.destinatario;

@@ -22,7 +22,7 @@ import {
   ventaEntregas, ventaFichas, ventaItems, ventaMedios, ventaPedidos, ventaPoliticas, ventaTareas,
 } from "../../datos/esquema.ts";
 import {
-  calcularTotalCentavos, horarioATexto, qrEstaVigente, todasEntregasEnviadas,
+  calcularTotalCentavos, diaBolivia, horarioATexto, qrEstaVigente, todasEntregasEnviadas,
   transicionarEntregaVenta, type Horario,
 } from "../../dominio/index.ts";
 import { descifrar, indiceCiego } from "../../seguridad/datos-personales.ts";
@@ -188,6 +188,7 @@ async function ejecutarSinIdempotencia(
         const ped = await crearPedidoVenta(d, {
           resourceId: e.data.resourceId,
           nombre: e.data.nombreCliente,
+          reemplazar: e.data.reemplazar,
           items: e.data.items.map((i) => ({ productoSlug: i.productoId, cantidad: i.cantidad })),
         });
         const totalBs = ped.totalCentavos / 100;
@@ -210,7 +211,7 @@ async function ejecutarSinIdempotencia(
           descuento_bs: 0,
           envio_bs: 0,
           total_bs: totalBs,
-          creado: true,
+          creado: ped.creadoEn.toISOString(),
           direccion: null,
           entregaEstado: null,
           envioPorCotizar: false,
@@ -254,12 +255,12 @@ async function ejecutarSinIdempotencia(
             descuento_bs: 0,
             envio_bs: 0,
             total_bs: totalBs,
-            creado: false,
+            creado: ped.creadoEn.toISOString(),
             direccion: null,
             entregaEstado: null,
             envioPorCotizar: false,
           },
-          cambios: ["Pedido actualizado"],
+          cambios: ped.cambios,
           entrega: null,
         });
         return { http: 200, respuesta: salida };
@@ -457,7 +458,7 @@ async function ejecutarSinIdempotencia(
       const e = EntradaInformacionNegocioSchema.safeParse(cuerpo ?? {});
       if (!e.success) throw new ErrorAgente(400, "entrada_invalida", "Entrada inválida");
       const [cfg] = await d.db.select().from(ventaConfig).where(eq(ventaConfig.id, 1));
-      const hoyIso = ahora.toISOString().slice(0, 10);
+      const hoyIso = diaBolivia(ahora);
       const vigente = cfg ? qrEstaVigente({ clave: cfg.qrClave, titular: cfg.qrTitular, vigenteHasta: cfg.qrVigenteHasta }, hoyIso) : false;
       let qr: { mime: string; base64: string; vigenteHasta: string } | null = null;
       if (vigente && cfg?.qrClave && cfg.qrVigenteHasta) {
@@ -482,6 +483,9 @@ async function ejecutarSinIdempotencia(
         metodosPago: cfg?.qrTitular ? [{ tipo: "qr", nombre: "Pago con QR", detalle: `QR a nombre de ${cfg.qrTitular}` }] : [],
         qr,
         enlaceTienda: cfg?.sitioWeb?.startsWith("http") ? cfg.sitioWeb : null,
+        descripcion: cfg?.descripcion ?? "",
+        ciudad: cfg?.ciudad ?? "",
+        trato: cfg?.trato ?? "usted",
       });
       return { http: 200, respuesta: salida };
     }

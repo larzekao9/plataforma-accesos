@@ -7,7 +7,7 @@ import {
   cambiarEstadoConcesion, confirmarActivacion, crearProducto, crearVendedor,
   ejecutarOperacionAgente, eliminarMedioProducto, emitirConcesion,
   guardarConfigVentas, guardarFichaProducto, guardarPolitica, guardarQrVentas,
-  indicadoresDeGestion, iniciarSesion, leerComprobanteImagen, leerNegocioPanel, leerQrImagenAdmin,
+  indicadoresDeGestion, iniciarReembolso, iniciarSesion, leerComprobanteImagen, leerNegocioPanel, leerQrImagenAdmin,
   listarAsignaciones, listarAuditoria, listarClientesPanel, listarConcesiones,
   listarConversacionesLocal, listarFichasPanel, listarProductos, listarVendedores,
   listarVentasPanel, nombreDe, obtenerMedioPublico, reactivarAsignacion, rechazarComprobante,
@@ -17,7 +17,7 @@ import {
 import { detectarMimePorBytes, guardarArchivoVenta, MAX_BYTES_IMAGEN_VENTA } from "../datos/archivos-ventas.ts";
 import { procesarOutbox } from "../publicador/worker.ts";
 import { TTL_SESION_SEGUNDOS } from "../seguridad/sesion.ts";
-import { llamarBandejaAgente } from "./canal-bandeja.ts";
+import { llamarBandejaAgente, traerMedioBandeja } from "./canal-bandeja.ts";
 import { contexto, type Contexto } from "./contexto.ts";
 import { crearRespuestaEnVivo } from "./en-vivo.ts";
 import { cookieSesion, json, manejar } from "./manejar.ts";
@@ -106,6 +106,11 @@ export function crearRutas(obtener: () => Contexto = contexto) {
         if (body?.accion === "aprobar") return json(await aprobarComprobante(ctx.deps, actor, compId));
         if (body?.accion === "rechazar") return json(await rechazarComprobante(ctx.deps, actor, compId, String(body.motivo ?? "")));
         throw errorApp("entrada");
+      }),
+      reembolsoIniciar: m({ limite: "escritura", sesion: "personal", permiso: "resolver_reembolso" }, async ({ req, actor, ctx }) => {
+        const body = await req.json().catch(() => null) as { pedido_id?: string; motivo?: string } | null;
+        if (!/^[0-9a-f-]{36}$/i.test(body?.pedido_id ?? "")) throw errorApp("entrada");
+        return json(await iniciarReembolso(ctx.deps, actor, body!.pedido_id!, String(body?.motivo ?? "")), 201);
       }),
       reembolsoAccion: m({ limite: "escritura", sesion: "personal", permiso: "resolver_reembolso", id: true }, async ({ req, actor, id, ctx }) => {
         const body = await req.json().catch(() => null) as {
@@ -225,22 +230,29 @@ export function crearRutas(obtener: () => Contexto = contexto) {
       conversacionesListar: m({ limite: "lectura", sesion: "personal", permiso: "atender_conversaciones" }, async ({ actor, ctx }) =>
         json(await listarConversacionesLocal(ctx.deps, actor))),
       conversacionVer: m({ limite: "lectura", sesion: "personal", permiso: "atender_conversaciones", idTexto: true }, async ({ id, ctx }) => {
-        const r = await llamarBandejaAgente(ctx.deps.config, "GET", `/arm/bandeja/conversaciones/${encodeURIComponent(id)}`, undefined, ctx.deps.reloj());
+        const r = await llamarBandejaAgente(ctx.deps.config, "GET", `/arm/bandeja/conversaciones/${encodeURIComponent(id)}/mensajes`, undefined, ctx.deps.reloj());
         if (!r.ok) return json({ error: r.motivo, mensaje: r.mensaje }, r.estado);
         await actualizarEstadoConversacionLocal(ctx.deps, id, { sinLeer: 0 });
         return json(r.datos);
       }),
+      conversacionMedio: m({ limite: "lectura", sesion: "personal", permiso: "atender_conversaciones" }, async ({ req, ctx }) => {
+        const medio = await traerMedioBandeja(ctx.deps.config, new URL(req.url).searchParams.get("id") ?? "", ctx.deps.reloj());
+        if (!medio) throw errorApp("no_encontrado");
+        return new Response(medio.bytes, { status: 200, headers: { "content-type": medio.mime, "x-content-type-options": "nosniff" } });
+      }),
       conversacionAccion: m({ limite: "escritura", sesion: "personal", permiso: "atender_conversaciones", idTexto: true }, async ({ req, actor, id, ctx }) => {
-        const body = await req.json().catch(() => null) as { accion?: string; texto?: string } | null;
+        const body = await req.json().catch(() => null) as { accion?: string; texto?: string; idempotencia?: string } | null;
         const accion = body?.accion;
         if (!accion || !["tomar", "devolver", "responder", "olvidar"].includes(accion)) throw errorApp("entrada");
         const nombre = await nombreDe(ctx.deps, actor);
+        const texto = String(body?.texto ?? "").trim();
+        if (accion === "responder" && (!texto || texto.length > 4000)) throw errorApp("entrada");
         const payload = accion === "responder"
-          ? { texto: String(body?.texto ?? ""), autor: nombre }
-          : { agente: nombre, actor: nombre };
+          ? { texto, usuario: nombre, idempotencia: String(body?.idempotencia ?? ctx.deps.gen.uuid()).slice(0, 100) }
+          : { usuario: nombre };
         const r = await llamarBandejaAgente(ctx.deps.config, "POST", `/arm/bandeja/conversaciones/${encodeURIComponent(id)}/${accion}`, payload, ctx.deps.reloj());
         if (!r.ok) return json({ error: r.motivo, mensaje: r.mensaje }, r.estado);
-        if (accion === "tomar") await actualizarEstadoConversacionLocal(ctx.deps, id, { estado: "tomada", tomadaPor: nombre, sinLeer: 0 });
+        if (accion === "tomar" || accion === "responder") await actualizarEstadoConversacionLocal(ctx.deps, id, { estado: "tomada", tomadaPor: nombre, sinLeer: 0 });
         else if (accion === "devolver") await actualizarEstadoConversacionLocal(ctx.deps, id, { estado: "agente", tomadaPor: null });
         return json(r.datos);
       }),

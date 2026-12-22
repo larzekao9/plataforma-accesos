@@ -1,5 +1,5 @@
 import { errorApp } from "@plataforma/contratos";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { registrar } from "../../auditoria/cadena.ts";
 import type { Db } from "../../datos/conexion.ts";
 import {
@@ -34,6 +34,12 @@ export async function solicitarReembolso(d: Deps, pedidoId: string, motivo: stri
     if (esViolacionUnica(err)) throw errorApp("conflicto", "YA_EXISTE_REEMBOLSO_SOLICITADO");
     throw err;
   }
+}
+
+/** El dueño inicia el reembolso desde el panel, aunque el cliente no lo haya pedido por el chat. */
+export async function iniciarReembolso(d: Deps, admin: Actor, pedidoId: string, motivo: string) {
+  exigir(admin, "resolver_reembolso");
+  return solicitarReembolso(d, pedidoId, motivo);
 }
 
 export type DecisionReembolso =
@@ -102,6 +108,13 @@ export async function resolverReembolso(
       .for("update");
     if (entregas.length !== idsUnicos.length) throw errorApp("entrada", "ENTREGA_INVALIDA");
 
+    const esTotal = decision.montoCentavos === saldoCobrado;
+    if (esTotal) {
+      const vivas = await tx.select({ id: ventaEntregas.id }).from(ventaEntregas)
+        .where(and(eq(ventaEntregas.pedidoId, pedido.id), ne(ventaEntregas.estado, "anulada")));
+      if (vivas.length > idsUnicos.length) throw errorApp("conflicto", "Si devuelves todo el dinero, marca todos los accesos para revocarlos");
+    }
+
     const depsTx: Deps = { ...d, db: tx as unknown as Db };
     for (const ent of entregas) {
       const tEnt = transicionarEntregaVenta(ent.estado, "anulada");
@@ -127,7 +140,6 @@ export async function resolverReembolso(
       .set({ estado: "aprobado", montoCentavos: decision.montoCentavos, resueltoPor: admin.id, resueltoEn: ahora, nota: notaLimpia })
       .where(eq(ventaReembolsos.id, reem.id));
 
-    const esTotal = decision.montoCentavos === saldoCobrado;
     let nuevoPagoEstado: EstadoPagoVenta = pedido.pagoEstado;
     if (esTotal) {
       const tPago = transicionarPagoVenta(pedido.pagoEstado, "reembolsado");

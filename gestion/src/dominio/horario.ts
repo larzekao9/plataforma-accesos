@@ -62,6 +62,9 @@ export function horarioATexto(h: Horario): string {
 const FECHA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /** El QR está vigente si tiene archivo, titular y fecha AAAA-MM-DD >= hoy. */
+/** Día (AAAA-MM-DD) en Bolivia: UTC-4 fijo. Con la hora UTC el día cambiaría a las 20:00. */
+export const diaBolivia = (t: Date): string => new Date(t.getTime() - 4 * 3_600_000).toISOString().slice(0, 10);
+
 export function qrEstaVigente(qr: { clave?: string | null; titular?: string | null; vigenteHasta?: string | null }, hoyIso: string): boolean {
   return !!qr.clave && !!qr.titular?.trim() && !!qr.vigenteHasta && FECHA_ISO.test(qr.vigenteHasta) && qr.vigenteHasta >= hoyIso;
 }
@@ -69,9 +72,9 @@ export function qrEstaVigente(qr: { clave?: string | null; titular?: string | nu
 /** Avisa si el QR vence dentro de los próximos 7 días (inclusive). */
 export function qrVencePronto(vigenteHasta: string | null | undefined, ahora: Date): boolean {
   if (!vigenteHasta || !FECHA_ISO.test(vigenteHasta)) return false;
-  const hoyIso = ahora.toISOString().slice(0, 10);
+  const hoyIso = diaBolivia(ahora);
   if (vigenteHasta < hoyIso) return false;
-  const limite = new Date(ahora.getTime() + 7 * 86_400_000).toISOString().slice(0, 10);
+  const limite = diaBolivia(new Date(ahora.getTime() + 7 * 86_400_000));
   return vigenteHasta <= limite;
 }
 

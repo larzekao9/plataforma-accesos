@@ -22,6 +22,23 @@ export type ResultadoBandeja<T> =
   | { readonly ok: true; readonly datos: T }
   | { readonly ok: false; readonly estado: number; readonly motivo: string; readonly mensaje: string };
 
+/** Foto que mandó el cliente por el chat: se pide firmada y se reenvía al panel. */
+export async function traerMedioBandeja(config: ConfigGestion, mediaId: string, ahora = new Date(), fetchFn: typeof fetch = fetch): Promise<{ bytes: ArrayBuffer; mime: string } | null> {
+  if (!config.agenteUrl || !config.agenteSecreto) return null;
+  // La firma va sobre la ruta sin codificar, que es como la ve el agente; el id solo trae caracteres seguros.
+  if (!/^[A-Za-z0-9._/-]{1,300}$/.test(mediaId) || mediaId.includes("..") || mediaId.startsWith("/")) return null;
+  const ruta = `/arm/bandeja/media/${mediaId}`, tenantId = config.ventasTenant ?? "kaxor", ts = String(Math.floor(ahora.getTime() / 1000));
+  try {
+    const r = await fetchFn(`${config.agenteUrl}${ruta}`, {
+      headers: { "X-Tenant-Id": tenantId, "X-Arm-Timestamp": ts, "X-Arm-Signature": firmarLlamadaBandeja(config.agenteSecreto, ts, "GET", ruta, tenantId, "") },
+      signal: AbortSignal.timeout(10_000),
+    });
+    const mime = (r.headers.get("content-type") ?? "").split(";")[0]!.trim();
+    if (!r.ok || !/^(image\/(jpeg|png|webp)|audio\/[a-z0-9.+-]+|video\/mp4)$/.test(mime)) return null;
+    return { bytes: await r.arrayBuffer(), mime };
+  } catch { return null; }
+}
+
 export async function llamarBandejaAgente<T>(
   config: ConfigGestion,
   metodo: "GET" | "POST",

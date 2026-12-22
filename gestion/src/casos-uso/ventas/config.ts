@@ -3,7 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { registrar } from "../../auditoria/cadena.ts";
 import { productos, ventaConfig, ventaFichas, ventaPoliticas } from "../../datos/esquema.ts";
 import {
-  evaluarListoParaVender, horarioVacio, limpiarTextoVenta, qrEstaVigente, qrVencePronto,
+  diaBolivia, evaluarListoParaVender, horarioVacio, limpiarTextoVenta, qrEstaVigente, qrVencePronto,
   validarHorario, type Actor, type EstadoListoParaVender, type Horario,
 } from "../../dominio/index.ts";
 import { exigir, type Deps } from "../comun.ts";
@@ -16,7 +16,7 @@ export async function leerConfigVentas(d: Deps) {
 
 export async function estadoListoParaVender(d: Deps): Promise<EstadoListoParaVender> {
   const ahora = d.reloj();
-  const hoyIso = ahora.toISOString().slice(0, 10);
+  const hoyIso = diaBolivia(ahora);
   const [cfg] = await d.db.select().from(ventaConfig).where(eq(ventaConfig.id, 1));
   const publicados = await d.db
     .select({ productoId: ventaFichas.productoId })
@@ -104,7 +104,7 @@ export async function guardarQrVentas(
 ) {
   exigir(admin, "configurar_ventas");
   const ahora = d.reloj();
-  const hoyIso = ahora.toISOString().slice(0, 10);
+  const hoyIso = diaBolivia(ahora);
   const titular = limpiarTextoVenta(datos.titular, 120);
   if (!qrEstaVigente({ clave: datos.clave, titular, vigenteHasta: datos.vigenteHasta }, hoyIso)) {
     throw errorApp("entrada", "QR_INVALIDO_O_VENCIDO");

@@ -102,7 +102,7 @@ export async function aprobarComprobante(d: Deps, admin: Actor, comprobanteId: n
         tipo: "pago_aprobado",
         pedidoCodigo: pedido.codigo,
         clienteId: pedido.clienteId,
-        datos: { unidades: totalUnidades, totalBs: pedido.totalCentavos / 100 },
+        datos: { unidades: totalUnidades, totalBs: pedido.totalCentavos / 100, entregasIds },
       }, ahora);
 
       await registrar(tx, {

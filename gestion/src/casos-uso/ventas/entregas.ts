@@ -3,10 +3,10 @@ import { and, eq, inArray, isNotNull, lte, or } from "drizzle-orm";
 import { registrar } from "../../auditoria/cadena.ts";
 import type { Db } from "../../datos/conexion.ts";
 import {
-  ventaClientes, ventaComprobantes, ventaEntregas, ventaItems, ventaPedidos,
+  avisosAgente, idempotenciaAgente, ventaClientes, ventaComprobantes, ventaEntregas, ventaItems, ventaPedidos,
 } from "../../datos/esquema.ts";
 import {
-  DIAS_LIMPIEZA_SECRETOS, HORAS_CANCELACION_IMPAGO, transicionarEntregaVenta, transicionarPedidoVenta,
+  DIAS_LIMPIEZA_SECRETOS, DIAS_SECRETO_SIN_ENVIAR, HORAS_CANCELACION_IMPAGO, transicionarEntregaVenta, transicionarPedidoVenta,
   type Actor,
 } from "../../dominio/index.ts";
 import { cifrar } from "../../seguridad/datos-personales.ts";
@@ -127,15 +127,20 @@ export async function reponerAcceso(
   });
 }
 
-/** Borra `secreto_cifrado` de entregas ya recibidas o con más de 7 días. */
+/** Borra `secreto_cifrado` de lo recibido, de lo enviado hace más de 7 días y de lo que nadie reclamó en 30. */
 export async function limpiarSecretos(d: Deps): Promise<{ limpiados: number }> {
   const ahora = d.reloj();
   const corte = new Date(ahora.getTime() - DIAS_LIMPIEZA_SECRETOS * 86_400_000);
+  const corteSinEnviar = new Date(ahora.getTime() - DIAS_SECRETO_SIN_ENVIAR * 86_400_000);
   const filas = await d.db.update(ventaEntregas)
     .set({ secretoCifrado: null })
     .where(and(
       isNotNull(ventaEntregas.secretoCifrado),
-      or(eq(ventaEntregas.estado, "recibida"), lte(ventaEntregas.creadoEn, corte)),
+      or(
+        eq(ventaEntregas.estado, "recibida"),
+        and(eq(ventaEntregas.estado, "enviada"), lte(ventaEntregas.enviadaEn, corte)),
+        lte(ventaEntregas.creadoEn, corteSinEnviar),
+      ),
     ))
     .returning({ id: ventaEntregas.id });
   return { limpiados: filas.length };
@@ -174,4 +179,14 @@ export async function cancelarPedidosVencidos(d: Deps): Promise<{ cancelados: nu
     }
     return { cancelados };
   });
+}
+
+/** Tareas periódicas del módulo: las corre el proceso `outbox` cada pocos minutos. */
+export async function mantenimientoVentas(d: Deps): Promise<{ secretosBorrados: number; pedidosCancelados: number }> {
+  const { limpiados } = await limpiarSecretos(d);
+  const { cancelados } = await cancelarPedidosVencidos(d);
+  const hace = (dias: number) => new Date(d.reloj().getTime() - dias * 86_400_000);
+  await d.db.delete(idempotenciaAgente).where(lte(idempotenciaAgente.creadoEn, hace(7)));
+  await d.db.delete(avisosAgente).where(and(eq(avisosAgente.estado, "entregado"), lte(avisosAgente.creadoEn, hace(30))));
+  return { secretosBorrados: limpiados, pedidosCancelados: cancelados };
 }

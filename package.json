@@ -21,7 +21,8 @@
     "carga": "tsx scripts/carga.ts",
     "sdk:exportar": "node scripts/exportar-sdk.mjs",
     "demo:preparar": "tsx scripts/demo-preparar.ts",
-    "outbox:local": "tsx scripts/outbox-local.ts"
+    "outbox:local": "tsx scripts/outbox-local.ts",
+    "contrato:agente": "tsx contratos/scripts/exportar-agente.ts"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.15",

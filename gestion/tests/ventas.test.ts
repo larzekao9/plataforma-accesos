@@ -13,7 +13,7 @@ import {
 } from "../src/datos/esquema.ts";
 import {
   horarioATexto, horarioVacio, puedeModificarOCancelar, todasEntregasEnviadas,
-  transicionarEntregaVenta, transicionarPagoVenta, transicionarPedidoVenta, validarHorario,
+  transicionarEntregaVenta, transicionarPagoVenta, transicionarPedidoVenta, validarDatosComprobante, validarHorario,
 } from "../src/dominio/index.ts";
 import { descifrar } from "../src/seguridad/datos-personales.ts";
 import { crearEntorno, type Entorno } from "./ayudas.ts";
@@ -65,6 +65,18 @@ beforeAll(async () => {
 afterAll(async () => { await e.cerrar(); });
 
 describe("dominio puro de ventas", () => {
+  test("un comprobante de hoy no sale como «fecha anterior», aunque llegue con hora o de noche en Bolivia", () => {
+    const p = { totalCentavos: 5000, titularEsperado: "Kaxor Digital", operacionNueva: true };
+    const datos = { montoBs: 50, nroOperacion: "1", destinatario: "Kaxor Digital" };
+    const noche = new Date("2026-12-23T02:30:00Z"); // 22 de diciembre, 22:30 en Bolivia
+    for (const fechaOperacion of ["2026-12-22", "2026-12-22T00:00:00+00:00"]) {
+      expect(validarDatosComprobante({ ...datos, fechaOperacion }, { ...p, pedidoCreadoEn: noche, ahora: noche }).alertas).toEqual([]);
+    }
+    for (const fechaOperacion of ["2026-12-21", "2026-12-23"]) {
+      expect(validarDatosComprobante({ ...datos, fechaOperacion }, { ...p, pedidoCreadoEn: noche, ahora: noche }).validaciones.fecha_ok).toBe(false);
+    }
+  });
+
   test("transiciones de pedido, pago y entrega", () => {
     expect(transicionarPedidoVenta("creado", "confirmado").ok).toBe(true);
     expect(transicionarPedidoVenta("confirmado", "cancelado").ok).toBe(false);
@@ -326,7 +338,10 @@ describe("casos de uso de ventas (F1)", () => {
     const [pv] = await e.db.select().from(ventaPedidos).where(eq(ventaPedidos.id, pedViejo.id));
     expect(pv!.pedidoEstado).toBe("cancelado");
 
-    const limp = await limpiarSecretos(e.d);
-    expect(limp.limpiados).toBeGreaterThanOrEqual(1);
+    // Un acceso que aún no se pudo enviar conserva su secreto (si no, el cliente pagó y no lo recibe);
+    // a los 30 días se borra igual.
+    expect((await limpiarSecretos(e.d)).limpiados).toBe(0);
+    e.reloj.ahora = new Date(e.reloj.ahora.getTime() + 23 * 86_400_000);
+    expect((await limpiarSecretos(e.d)).limpiados).toBeGreaterThanOrEqual(1);
   });
 });

@@ -17,6 +17,7 @@ export function VentasPanel() {
   const [reemSel, setReemSel] = useState<Record<string, { entregas: string[]; montoBs: string; nota: string }>>({});
 
   async function aprobar(c: ComprobantePendiente) {
+    if (!window.confirm(`¿Entraron ${bs(c.totalCentavos)} a tu cuenta por el pedido ${c.pedidoCodigo}? Al aprobar se envían los accesos al cliente.`)) return;
     setOcupado(`ap-${c.id}`); setMsg(null);
     try {
       const r = await llamar<{ codigo: string; unidades: number }>("POST", `/api/ventas/comprobantes/${c.id}`, { accion: "aprobar" });
@@ -47,8 +48,20 @@ export function VentasPanel() {
     } catch (e) { setMsg({ tipo: "error", texto: mensajeDe(e) }); } finally { setOcupado(null); }
   }
 
+  async function iniciarReem(p: PedidoVentaPanel) {
+    const motivo = window.prompt(`Motivo del reembolso del pedido ${p.codigo}`)?.trim();
+    if (!motivo) return;
+    setOcupado(`ini-${p.id}`); setMsg(null);
+    try {
+      await llamar("POST", "/api/ventas/reembolsos", { pedido_id: p.id, motivo });
+      setTab("reembolsos");
+      recargar();
+    } catch (e) { setMsg({ tipo: "error", texto: mensajeDe(e) }); } finally { setOcupado(null); }
+  }
+
   async function resolverReem(r: ReembolsoPanel, accion: "aprobar" | "rechazar") {
     const st = reemSel[r.id] ?? { entregas: r.entregas.map((e) => e.id), montoBs: String(r.totalCentavos / 100), nota: "" };
+    if (accion === "aprobar" && !window.confirm(`Se registrará una devolución de Bs ${st.montoBs} y ${st.entregas.length} acceso(s) dejarán de funcionar. El dinero lo devuelves tú. ¿Continuar?`)) return;
     setOcupado(`reem-${r.id}`); setMsg(null);
     try {
       await llamar("POST", `/api/ventas/reembolsos/${r.id}`, accion === "aprobar"
@@ -145,6 +158,7 @@ export function VentasPanel() {
                             {p.items.map((it) => <li key={it.id}>{it.cantidad} × {it.nombre} ({bs(it.precioCentavos)} c/u)</li>)}
                           </ul>
                         </div>
+                        {p.pagoEstado === "pagado" && <Boton chico variante="peligro-suave" cargando={ocupado === `ini-${p.id}`} onClick={() => iniciarReem(p)}>Hacer un reembolso</Boton>}
                         {p.entregas.length > 0 && (
                           <div className="space-y-2">
                             <p className="font-semibold">Entregas ({p.entregas.length})</p>

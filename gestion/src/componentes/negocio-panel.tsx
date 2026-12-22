@@ -66,6 +66,14 @@ export function NegocioPanel() {
     } catch (e) { setMsg({ tipo: "error", texto: mensajeDe(e) }); } finally { setGuardando(false); }
   }
 
+  async function alternarPolitica(p: { id: number; titulo: string; texto: string; estado: string; orden: number }) {
+    setGuardando(true); setMsg(null);
+    try {
+      await llamar("POST", "/api/ventas/politicas", { ...p, estado: p.estado === "publicada" ? "borrador" : "publicada" });
+      recargar();
+    } catch (e) { setMsg({ tipo: "error", texto: mensajeDe(e) }); } finally { setGuardando(false); }
+  }
+
   const cfg = datos?.config;
   const listo = datos?.listoParaVender;
 
@@ -95,7 +103,7 @@ export function NegocioPanel() {
         <>
           <Tarjeta>
             <h2 className="mb-3 text-lg font-semibold">Datos del negocio y horario de revisión</h2>
-            <form onSubmit={guardarDatos} className="grid gap-3 sm:grid-cols-2">
+            <form onSubmit={guardarDatos} className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
               <Campo etiqueta="Nombre del negocio">{(id) => <input id={id} name="nombre" required defaultValue={cfg?.nombre ?? ""} className={claseInput} />}</Campo>
               <Campo etiqueta="Rubro">{(id) => <input id={id} name="rubro" defaultValue={cfg?.rubro ?? ""} className={claseInput} />}</Campo>
               <Campo etiqueta="Descripción" className="sm:col-span-2">{(id) => <textarea id={id} name="descripcion" rows={2} defaultValue={cfg?.descripcion ?? ""} className={`${claseInput} py-2`} />}</Campo>
@@ -104,15 +112,15 @@ export function NegocioPanel() {
               <Campo etiqueta="Trato del agente">{(id) => <select id={id} name="trato" defaultValue={cfg?.trato ?? "usted"} className={claseInput}><option value="usted">Usted</option><option value="tu">Tú</option></select>}</Campo>
               <div className="sm:col-span-2">
                 <p className="mb-2 text-xs font-semibold text-muted">Horario de revisión humana de pagos (opcional)</p>
-                <div className="grid gap-2 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {DIAS.map((d) => {
                     const t = cfg?.horario?.[d]?.[0];
                     return (
                       <div key={d} className="flex items-center gap-2 text-xs">
-                        <span className="w-20 capitalize">{d}</span>
-                        <input name={`h_${d}_d`} type="time" defaultValue={t?.desde ?? ""} className={`${claseInput} min-h-9`} />
+                        <span className="w-16 shrink-0 capitalize">{d}</span>
+                        <input name={`h_${d}_d`} type="time" defaultValue={t?.desde ?? ""} className={`${claseInput} min-h-9 min-w-0 px-2`} />
                         <span>a</span>
-                        <input name={`h_${d}_h`} type="time" defaultValue={t?.hasta ?? ""} className={`${claseInput} min-h-9`} />
+                        <input name={`h_${d}_h`} type="time" defaultValue={t?.hasta ?? ""} className={`${claseInput} min-h-9 min-w-0 px-2`} />
                       </div>
                     );
                   })}
@@ -124,18 +132,18 @@ export function NegocioPanel() {
 
           <Tarjeta>
             <h2 className="mb-3 text-lg font-semibold">Datos de pago (QR)</h2>
-            <div className="grid gap-4 lg:grid-cols-[200px_1fr]">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[200px_1fr]">
               <div className="flex items-center justify-center rounded-lg border border-borde bg-soft p-3">
                 {cfg?.tieneQr
                   ? <img src="/api/ventas/qr" alt="QR de pago" className="max-h-44 object-contain" />
                   : <span className="text-xs text-muted">Sin QR subido</span>}
               </div>
-              <form onSubmit={subirQr} className="grid gap-3 sm:grid-cols-2">
+              <form onSubmit={subirQr} className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
                 <Campo etiqueta="Titular de la cuenta">{(id) => <input id={id} name="titular" required defaultValue={cfg?.qrTitular ?? ""} className={claseInput} />}</Campo>
                 <Campo etiqueta="Banco">{(id) => <input id={id} name="banco" defaultValue={cfg?.qrBanco ?? ""} className={claseInput} />}</Campo>
                 <Campo etiqueta="Número de cuenta">{(id) => <input id={id} name="cuenta" defaultValue={cfg?.qrCuenta ?? ""} className={claseInput} />}</Campo>
                 <Campo etiqueta="Vigente hasta">{(id) => <input id={id} name="vigente_hasta" type="date" required defaultValue={cfg?.qrVigenteHasta ?? ""} className={claseInput} />}</Campo>
-                <Campo etiqueta="Imagen del QR (JPG/PNG, máx. 5 MB)" className="sm:col-span-2">{(id) => <input id={id} name="archivo" type="file" accept="image/jpeg,image/png" required className="text-sm" />}</Campo>
+                <Campo etiqueta="Imagen del QR (JPG/PNG, máx. 5 MB)" className="sm:col-span-2">{(id) => <input id={id} name="archivo" type="file" accept="image/jpeg,image/png" required className="w-full min-w-0 text-sm" />}</Campo>
                 <div className="sm:col-span-2"><Boton type="submit" cargando={guardando}><Upload className="size-4" aria-hidden />Guardar QR</Boton></div>
               </form>
             </div>
@@ -148,10 +156,11 @@ export function NegocioPanel() {
                 <div key={p.id} className="rounded-lg bg-soft p-3 text-sm">
                   <p className="font-semibold">{p.titulo} <span className="ml-2 rounded bg-card px-2 py-0.5 text-xs">{p.estado}</span></p>
                   <p className="mt-1 whitespace-pre-wrap text-xs text-muted">{p.texto}</p>
+                  <button type="button" disabled={guardando} onClick={() => void alternarPolitica(p)} className="mt-2 min-h-9 text-xs font-semibold text-primary-strong underline">{p.estado === "publicada" ? "Dejar de usar" : "Publicar"}</button>
                 </div>
               ))}
             </div>
-            <form onSubmit={crearPolitica} className="grid gap-3 border-t border-borde pt-3">
+            <form onSubmit={crearPolitica} className="grid grid-cols-1 gap-3 border-t border-borde pt-3 [&>*]:min-w-0">
               <Campo etiqueta="Título">{(id) => <input id={id} name="titulo" required placeholder="Ej.: Política de reembolsos" className={claseInput} />}</Campo>
               <Campo etiqueta="Texto">{(id) => <textarea id={id} name="texto" required rows={3} className={`${claseInput} py-2`} />}</Campo>
               <Campo etiqueta="Estado">{(id) => <select id={id} name="estado" className={claseInput}><option value="publicada">Publicada</option><option value="borrador">Borrador</option></select>}</Campo>
@@ -209,7 +218,7 @@ export function FichaVentaEditor({ producto, ficha, onGuardado }: { producto: Pr
     <div className="mt-3 space-y-3 rounded-lg border border-borde bg-soft/60 p-4">
       <p className="text-sm font-semibold">Ficha de venta en WhatsApp · {producto.nombre}</p>
       {msg && <p className="text-xs text-primary-strong">{msg}</p>}
-      <form onSubmit={guardar} className="grid gap-3 sm:grid-cols-2">
+      <form onSubmit={guardar} className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
         <Campo etiqueta="Precio (Bs)">{(id) => <input id={id} name="precio_bs" type="number" step="0.01" min="0.5" required defaultValue={ficha ? ficha.precioCentavos / 100 : 25} className={claseInput} />}</Campo>
         <Campo etiqueta="Máximo por pedido">{(id) => <input id={id} name="max_por_pedido" type="number" min="1" max="50" defaultValue={ficha?.maxPorPedido ?? 20} className={claseInput} />}</Campo>
         <Campo etiqueta="URL de demo (opcional)" className="sm:col-span-2">{(id) => <input id={id} name="demo_url" type="url" defaultValue={ficha?.demoUrl ?? ""} placeholder="https://..." className={claseInput} />}</Campo>
@@ -230,7 +239,7 @@ export function FichaVentaEditor({ producto, ficha, onGuardado }: { producto: Pr
           ))}
         </div>
         <form onSubmit={subirMedio} className="flex flex-wrap items-center gap-2">
-          <input name="archivo" type="file" accept="image/jpeg,image/png,video/mp4" required className="text-xs" />
+          <input name="archivo" type="file" accept="image/jpeg,image/png,video/mp4" required className="w-full min-w-0 text-xs sm:w-auto" />
           <input name="texto" placeholder="Texto opcional" className={`${claseInput} min-h-9 w-48`} />
           <Boton chico variante="secundario" type="submit" cargando={guardando}><Upload className="size-3.5" aria-hidden />Subir</Boton>
         </form>

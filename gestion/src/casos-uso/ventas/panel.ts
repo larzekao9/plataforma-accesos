@@ -1,5 +1,5 @@
 import { errorApp } from "@plataforma/contratos";
-import { and, asc, desc, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt } from "drizzle-orm";
 import { registrar } from "../../auditoria/cadena.ts";
 import {
   borrarArchivoVenta, detectarMimePorBytes, guardarArchivoVenta, leerArchivoVenta,
@@ -10,7 +10,7 @@ import {
   ventaConfig, ventaEntregas, ventaFichas, ventaItems, ventaMedios, ventaMovimientos,
   ventaPedidos, ventaPoliticas, ventaReembolsos,
 } from "../../datos/esquema.ts";
-import { type Actor } from "../../dominio/index.ts";
+import { diaBolivia, type Actor } from "../../dominio/index.ts";
 import { descifrar } from "../../seguridad/datos-personales.ts";
 import { exigir, type Deps } from "../comun.ts";
 import { encolarAvisoAgente } from "./comun.ts";
@@ -154,7 +154,7 @@ export async function leerQrImagenAdmin(d: Deps, admin: Actor): Promise<{ bytes:
 
 export async function listarClientesPanel(d: Deps, admin: Actor) {
   exigir(admin, "ver_ventas");
-  const [clientes, pedidos, entregas, convs] = await Promise.all([
+  const [clientes, pedidos, entregas, convs, movimientos] = await Promise.all([
     d.db.select().from(ventaClientes).orderBy(desc(ventaClientes.ultimoEn)).limit(200),
     d.db.select().from(ventaPedidos).orderBy(desc(ventaPedidos.creadoEn)),
     d.db.select({
@@ -164,8 +164,11 @@ export async function listarClientesPanel(d: Deps, admin: Actor) {
       concesionEstado: concesiones.estado,
     }).from(ventaEntregas).innerJoin(concesiones, eq(concesiones.id, ventaEntregas.concesionId)),
     d.db.select().from(conversacionesCanal),
+    d.db.select({ pedidoId: ventaMovimientos.pedidoId, monto: ventaMovimientos.montoCentavos }).from(ventaMovimientos),
   ]);
 
+  const netoPorPedido = new Map<string, number>();
+  for (const m of movimientos) netoPorPedido.set(m.pedidoId, (netoPorPedido.get(m.pedidoId) ?? 0) + m.monto);
   const convPorCliente = new Map(convs.map((c) => [c.clienteId, c.conversacionId]));
   const entPorPedido = new Map<string, Array<{ concesionId: string; estado: string; concesionEstado: string }>>();
   for (const en of entregas) {
@@ -177,7 +180,7 @@ export async function listarClientesPanel(d: Deps, admin: Actor) {
   return clientes.map((c) => {
     const susPedidos = pedidos.filter((p) => p.clienteId === c.id);
     const pagados = susPedidos.filter((p) => p.pagoEstado === "pagado" || p.pagoEstado === "reembolsado");
-    const totalGastadoCentavos = pagados.reduce((s, p) => s + p.totalCentavos, 0);
+    const totalGastadoCentavos = pagados.reduce((s, p) => s + (netoPorPedido.get(p.id) ?? 0), 0);
     return {
       id: c.id,
       canal: descifrar(d.config.claveDatos, c.canalCifrado),
@@ -204,11 +207,6 @@ function inicioDiaLaPazUtc(fechaIso: string): Date {
   return new Date(`${fechaIso}T04:00:00.000Z`);
 }
 
-function hoyLaPazIso(ahora: Date): string {
-  const lp = new Date(ahora.getTime() - 4 * 3600_000);
-  return lp.toISOString().slice(0, 10);
-}
-
 export async function reporteIngresosPanel(
   d: Deps,
   admin: Actor,
@@ -216,7 +214,7 @@ export async function reporteIngresosPanel(
 ) {
   exigir(admin, "ver_ventas");
   const ahora = d.reloj();
-  const hoyIso = hoyLaPazIso(ahora);
+  const hoyIso = diaBolivia(ahora);
   let desdeDate: Date;
   let hastaDate = new Date(inicioDiaLaPazUtc(hoyIso).getTime() + 86_400_000);
 
@@ -234,7 +232,7 @@ export async function reporteIngresosPanel(
   }
 
   const movs = await d.db.select().from(ventaMovimientos)
-    .where(and(gte(ventaMovimientos.en, desdeDate), lte(ventaMovimientos.en, hastaDate)))
+    .where(and(gte(ventaMovimientos.en, desdeDate), lt(ventaMovimientos.en, hastaDate)))
     .orderBy(desc(ventaMovimientos.en));
 
   let cobradoCentavos = 0;

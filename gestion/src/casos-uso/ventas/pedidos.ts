@@ -4,7 +4,7 @@ import {
   productos, ventaClientes, ventaComprobantes, ventaConfig, ventaFichas, ventaItems, ventaPedidos,
 } from "../../datos/esquema.ts";
 import {
-  calcularTotalCentavos, MAX_UNIDADES_PEDIDO, puedeModificarOCancelar, qrEstaVigente,
+  calcularTotalCentavos, diaBolivia, MAX_UNIDADES_PEDIDO, puedeModificarOCancelar, qrEstaVigente,
   transicionarPagoVenta, transicionarPedidoVenta, validarDatosComprobante,
   type DatosComprobanteLeidos, type ValidacionesComprobante,
 } from "../../dominio/index.ts";
@@ -21,6 +21,7 @@ export interface PedidoVentaCreado {
   readonly id: string;
   readonly codigo: string;
   readonly totalCentavos: number;
+  readonly creadoEn: Date;
   readonly items: Array<{ productoId: string; slug: string; nombre: string; cantidad: number; precioCentavos: number }>;
 }
 
@@ -65,13 +66,13 @@ async function resolverItemsPorSlug(
 
 export async function crearPedidoVenta(
   d: Deps,
-  entrada: { readonly resourceId: string; readonly nombre?: string | null; readonly items: readonly ItemEntradaVenta[]; readonly exigirQrVigente?: boolean },
+  entrada: { readonly resourceId: string; readonly nombre?: string | null; readonly items: readonly ItemEntradaVenta[]; readonly exigirQrVigente?: boolean; readonly reemplazar?: readonly string[] | null },
 ): Promise<PedidoVentaCreado> {
   const ahora = d.reloj();
   return d.db.transaction(async (tx) => {
     if (entrada.exigirQrVigente !== false) {
       const [cfg] = await tx.select().from(ventaConfig).where(eq(ventaConfig.id, 1));
-      const hoy = ahora.toISOString().slice(0, 10);
+      const hoy = diaBolivia(ahora);
       if (!cfg || !qrEstaVigente({ clave: cfg.qrClave, titular: cfg.qrTitular, vigenteHasta: cfg.qrVigenteHasta }, hoy)) {
         throw errorApp("conflicto", "QR_NO_VIGENTE");
       }
@@ -79,6 +80,14 @@ export async function crearPedidoVenta(
 
     const cliente = await obtenerOcrearCliente(tx, d, entrada.resourceId, entrada.nombre, ahora);
     const { items, totalCentavos } = await resolverItemsPorSlug(tx, entrada.items);
+    // Los pedidos que este sustituye se cancelan aquí mismo: o quedan los dos cambios o ninguno.
+    for (const previo of new Set((entrada.reemplazar ?? []).map((c) => c.trim().toUpperCase()))) {
+      const [p] = await tx.select().from(ventaPedidos)
+        .where(and(eq(ventaPedidos.codigo, previo), eq(ventaPedidos.clienteId, cliente.id))).for("update");
+      if (!p) throw errorApp("no_encontrado");
+      if (!puedeModificarOCancelar(p.pedidoEstado, p.pagoEstado)) throw errorApp("conflicto", "PEDIDO_NO_MODIFICABLE");
+      await tx.update(ventaPedidos).set({ pedidoEstado: "cancelado", canceladoEn: ahora }).where(eq(ventaPedidos.id, p.id));
+    }
     const codigo = await siguienteCodigoPedido(tx);
     const id = d.gen.uuid();
 
@@ -103,9 +112,11 @@ export async function crearPedidoVenta(
       });
     }
 
-    return { id, codigo, totalCentavos, items };
+    return { id, codigo, totalCentavos, creadoEn: ahora, items };
   });
 }
+
+export interface CambioPedido { readonly productoId: string; readonly nombre: string; readonly antes: number; readonly despues: number }
 
 export async function modificarPedidoVenta(
   d: Deps,
@@ -116,10 +127,10 @@ export async function modificarPedidoVenta(
     readonly quitar?: readonly string[];
     readonly cantidades?: readonly ItemEntradaVenta[];
   },
-): Promise<PedidoVentaCreado> {
+): Promise<PedidoVentaCreado & { cambios: CambioPedido[] }> {
   const indice = indiceCiego(d.config.claveIndice, entrada.resourceId);
   return d.db.transaction(async (tx) => {
-    const [pedido] = await tx.select().from(ventaPedidos).where(eq(ventaPedidos.codigo, entrada.codigo)).for("update");
+    const [pedido] = await tx.select().from(ventaPedidos).where(eq(ventaPedidos.codigo, entrada.codigo.trim().toUpperCase())).for("update");
     if (!pedido) throw errorApp("no_encontrado");
 
     const [dueno] = await tx.select({ id: ventaClientes.id }).from(ventaClientes)
@@ -131,7 +142,7 @@ export async function modificarPedidoVenta(
     }
 
     const actuales = await tx
-      .select({ itemId: ventaItems.id, productoId: ventaItems.productoId, slug: productos.slug, cantidad: ventaItems.cantidad })
+      .select({ itemId: ventaItems.id, productoId: ventaItems.productoId, slug: productos.slug, nombre: ventaItems.nombre, cantidad: ventaItems.cantidad })
       .from(ventaItems)
       .innerJoin(productos, eq(productos.id, ventaItems.productoId))
       .where(eq(ventaItems.pedidoId, pedido.id));
@@ -162,7 +173,12 @@ export async function modificarPedidoVenta(
     }
     await tx.update(ventaPedidos).set({ totalCentavos }).where(eq(ventaPedidos.id, pedido.id));
 
-    return { id: pedido.id, codigo: pedido.codigo, totalCentavos, items };
+    const antes = new Map(actuales.map((a) => [a.slug, a]));
+    const cambios: CambioPedido[] = [
+      ...items.map((i) => ({ productoId: i.slug, nombre: i.nombre, antes: antes.get(i.slug)?.cantidad ?? 0, despues: i.cantidad })),
+      ...actuales.filter((a) => !mapa.has(a.slug)).map((a) => ({ productoId: a.slug, nombre: a.nombre, antes: a.cantidad, despues: 0 })),
+    ].filter((c) => c.antes !== c.despues);
+    return { id: pedido.id, codigo: pedido.codigo, totalCentavos, creadoEn: pedido.creadoEn, items, cambios };
   });
 }
 
@@ -178,7 +194,7 @@ export async function cancelarPedidoVenta(
     if (!dueno) throw errorApp("no_encontrado");
 
     const [pedido] = await tx.select().from(ventaPedidos)
-      .where(and(eq(ventaPedidos.codigo, entrada.codigo), eq(ventaPedidos.clienteId, dueno.id)))
+      .where(and(eq(ventaPedidos.codigo, entrada.codigo.trim().toUpperCase()), eq(ventaPedidos.clienteId, dueno.id)))
       .for("update");
     if (!pedido) throw errorApp("no_encontrado");
     if (pedido.pedidoEstado === "cancelado") throw errorApp("conflicto", "YA_CANCELADO");
@@ -226,7 +242,6 @@ export async function registrarComprobanteVenta(
 
   try {
     return await d.db.transaction(async (tx) => {
-      const { ventaClientes } = await import("../../datos/esquema.ts");
       const [dueno] = await tx.select({ id: ventaClientes.id }).from(ventaClientes)
         .where(eq(ventaClientes.canalIndice, indice));
       if (!dueno) return { ok: false as const, motivo: "sin_pedido" as const };

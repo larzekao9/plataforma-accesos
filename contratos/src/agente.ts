@@ -123,7 +123,7 @@ export const SalidaCotizarCarritoSchema = z.strictObject({
   total_bs: z.number(),
   zona: z.string().nullable(),
   moneda: z.string(),
-  envioPorCotizar: z.boolean(),
+  envioPorCotizar: z.literal(false),
 });
 
 // 3. crearPedido
@@ -131,7 +131,8 @@ export const EntradaCrearPedidoSchema = z.strictObject({
   resourceId: z.string().min(1).max(200),
   tipoEntrega: z.enum(["recojo", "delivery"]).optional(),
   items: z.array(ItemEntrada).min(1),
-  reemplazar: z.string().nullable().optional(),
+  /** Pedidos sin pagar del mismo cliente que este sustituye: se cancelan en la misma transacción. */
+  reemplazar: z.array(z.string().min(1).max(40)).max(5).nullable().optional(),
   zona: z.string().nullable().optional(),
   direccion: z.string().nullable().optional(),
   deliveryExterno: z.boolean().optional(),
@@ -150,7 +151,8 @@ export const SalidaCrearPedidoSchema = z.strictObject({
   descuento_bs: z.number().optional(),
   envio_bs: z.number(),
   total_bs: z.number(),
-  creado: z.boolean(),
+  /** Fecha de creación (ISO). */
+  creado: z.string(),
   direccion: z.string().nullable().optional(),
   entregaEstado: z.string().nullable().optional(),
   envioPorCotizar: z.boolean().optional(),
@@ -169,7 +171,7 @@ export const EntradaModificarPedidoSchema = z.strictObject({
 export const SalidaModificarPedidoSchema = z.strictObject({
   ok: z.literal(true),
   pedido: SalidaCrearPedidoSchema,
-  cambios: z.array(z.string()),
+  cambios: z.array(z.strictObject({ productoId: z.string(), nombre: z.string(), antes: z.number().int(), despues: z.number().int() })),
   entrega: z.null(),
 });
 
@@ -241,8 +243,8 @@ export const SalidaCancelarPedidoSchema = z.strictObject({
 export const EntradaSolicitarDevolucionSchema = z.strictObject({
   resourceId: z.string().min(1).max(200),
   pedidoCodigo: z.string().min(1).max(40),
-  motivo: z.string().min(3).max(500),
-  items: z.array(ItemEntrada).optional(),
+  motivo: z.string().min(1).max(500),
+  items: z.array(ItemEntrada).nullable().optional(),
 });
 export const SalidaSolicitarDevolucionSchema = z.strictObject({
   ok: z.literal(true),
@@ -296,12 +298,15 @@ export const SalidaInformacionNegocioSchema = z.strictObject({
     vigenteHasta: z.string(),
   }).nullable(),
   enlaceTienda: z.url().nullable().optional(),
+  descripcion: z.string(),
+  ciudad: z.string(),
+  trato: z.enum(["usted", "tu"]),
 });
 
 // 12. pedirPersona
 export const EntradaPedirPersonaSchema = z.strictObject({
   resourceId: z.string().min(1).max(200),
-  resumen: z.string().min(1).max(500),
+  resumen: z.string().min(1).max(600),
   detalle: z.string().max(2000).nullable().optional(),
   pedidoCodigo: z.string().max(40).nullable().optional(),
 });

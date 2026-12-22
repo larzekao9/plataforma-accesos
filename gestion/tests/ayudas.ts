@@ -1,4 +1,4 @@
-import { crearBasePglite, type BasePrueba } from "../../herramientas/base-prueba.ts";
+import { crearBasePglite, crearBasePostgres, type BasePrueba } from "../../herramientas/base-prueba.ts";
 import type { Deps } from "../src/casos-uso/index.ts";
 import { crearAdministrador, crearProducto, crearVendedor, asignarProducto } from "../src/casos-uso/index.ts";
 import type { Db } from "../src/datos/conexion.ts";
@@ -31,8 +31,9 @@ export interface Entorno {
   cerrar(): Promise<void>;
 }
 
-export async function crearEntorno(): Promise<Entorno> {
-  const base = await crearBasePglite();
+/** Con `urlPostgres` usa un Postgres real (conexiones simultáneas de verdad) en vez de PGlite. */
+export async function crearEntorno(urlPostgres?: string): Promise<Entorno> {
+  const base = urlPostgres ? await crearBasePostgres(urlPostgres) : await crearBasePglite();
   const db = base.drizzle(esquema) as Db;
   const reloj = { ahora: new Date("2026-11-15T12:00:00Z") };
   const d: Deps = { db, config: CONFIG_PRUEBA, reloj: () => reloj.ahora, gen: generadorDePrueba(), costoClave: 2 ** 14 };
