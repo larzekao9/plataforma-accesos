@@ -2,7 +2,7 @@
 import { Ban, KeyRound, MessageCircle, PauseCircle, RotateCcw, ShieldAlert, SlidersHorizontal, Trash2, Undo2, Send } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { llamar, mensajeDe } from "./api";
-import type { Asignacion, Concesion, Emision } from "./tipos";
+import type { Asignacion, Concesion, Emision, Producto } from "./tipos";
 import { BloqueSecreto, Aviso, Boton, Campo, Dialogo, claseInput } from "./ui";
 import { copiar, mensajeWhatsApp } from "./utilidades";
 
@@ -58,6 +58,39 @@ export function DialogoEmitir({ asignacion, onCerrar, onEmitido }: { asignacion:
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Boton type="button" variante="secundario" onClick={onCerrar}>Cancelar</Boton>
           <Boton type="submit" cargando={enviando}>{enviando ? "Emitiendo…" : "Emitir acceso"}</Boton>
+        </div>
+      </form>
+    </Dialogo>
+  );
+}
+
+/** El administrador emite sin vendedor: elige el producto. */
+export function DialogoEmitirDirecto({ productos, onCerrar, onEmitido }: { productos: Producto[]; onCerrar: () => void; onEmitido: (e: Emision, producto: string, cliente: string) => void }) {
+  const activos = productos.filter((p) => p.estado === "ACTIVO");
+  const [productoId, setProductoId] = useState("");
+  const [cliente, setCliente] = useState("");
+  const { enviando, error, ejecutar } = useEnvio();
+  const elegido = activos.find((p) => p.id === productoId) ?? activos[0];
+  async function emitir(ev: React.FormEvent) {
+    ev.preventDefault();
+    if (!elegido) return;
+    const nombre = cliente.trim();
+    const e = await ejecutar(() => llamar<Emision>("POST", "/api/concesiones", {
+      producto_id: elegido.id, titular: nombre ? { nombre } : undefined, clave_idempotencia: crypto.randomUUID(),
+    }));
+    if (e) onEmitido(e, elegido.nombre, nombre);
+  }
+  return (
+    <Dialogo titulo="Emitir acceso directo" subtitulo="Sin vendedor y sin cupo" icono={<Send className="size-5" />} onCerrar={onCerrar}>
+      <form onSubmit={emitir} className="flex flex-col gap-4">
+        <Campo etiqueta="Producto *">{(id) => <select id={id} className={claseInput} value={elegido?.id ?? ""} onChange={(e) => setProductoId(e.target.value)} required>{activos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select>}</Campo>
+        <Campo etiqueta="Nombre del cliente (opcional)" ayuda="Solo para que lo reconozcas en tu lista.">
+          {(id) => <input id={id} className={claseInput} value={cliente} onChange={(e) => setCliente(e.target.value)} maxLength={120} autoComplete="off" placeholder="Ej. Ana Pérez" />}
+        </Campo>
+        {error && <Aviso tipo="error">{error}</Aviso>}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Boton type="button" variante="secundario" onClick={onCerrar}>Cancelar</Boton>
+          <Boton type="submit" cargando={enviando} disabled={!elegido}>{enviando ? "Emitiendo…" : "Emitir acceso"}</Boton>
         </div>
       </form>
     </Dialogo>

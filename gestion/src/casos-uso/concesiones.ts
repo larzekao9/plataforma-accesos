@@ -2,6 +2,7 @@ import { errorApp, hashPin, hashToken, ConfirmacionActivacionSchema, EmitirConce
 import { and, eq } from "drizzle-orm";
 import type { z } from "zod";
 import { registrar } from "../auditoria/cadena.ts";
+import { reservarCupoDirecto } from "../datos/directo.ts";
 import { consumirCupo, type FilaAsignacion } from "../datos/emision.ts";
 import { asignaciones, concesiones, productos } from "../datos/esquema.ts";
 import {
@@ -33,7 +34,9 @@ export async function emitirConcesion(d: Deps, actor: Actor, entrada: z.input<ty
   const ahora = d.reloj();
   try {
     return await d.db.transaction(async (tx) => {
-      const [a] = await tx.select().from(asignaciones).where(eq(asignaciones.id, e.asignacion_id));
+      if (e.producto_id) exigir(actor, "emitir_directo");
+      const asignacionId = e.asignacion_id ?? await reservarCupoDirecto(tx, e.producto_id!, actor.id);
+      const [a] = await tx.select().from(asignaciones).where(eq(asignaciones.id, asignacionId));
       if (!a) throw errorApp("no_encontrado");
       exigir(actor, "emitir_concesion", { asignacionVendedorId: a.vendedorId });
 

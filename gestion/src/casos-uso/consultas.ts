@@ -1,5 +1,6 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, ne, sql } from "drizzle-orm";
 import { administradores, asignaciones, auditoria, concesiones, productos, vendedores } from "../datos/esquema.ts";
+import { USUARIO_DIRECTO } from "../datos/directo.ts";
 import { puede, type Actor } from "../dominio/index.ts";
 import { descifrar } from "../seguridad/datos-personales.ts";
 import { errorApp } from "@plataforma/contratos";
@@ -15,7 +16,7 @@ export async function listarProductos(d: Deps, _actor: Actor) {
 
 export async function listarVendedores(d: Deps, actor: Actor) {
   if (!puede(actor, "crear_vendedor")) throw errorApp("sin_permiso");
-  return d.db.select({ id: vendedores.id, usuario: vendedores.usuario, nombre: vendedores.nombre, estado: vendedores.estado }).from(vendedores);
+  return d.db.select({ id: vendedores.id, usuario: vendedores.usuario, nombre: vendedores.nombre, estado: vendedores.estado }).from(vendedores).where(ne(vendedores.usuario, USUARIO_DIRECTO));
 }
 
 export async function listarAsignaciones(d: Deps, actor: Actor) {
@@ -26,7 +27,7 @@ export async function listarAsignaciones(d: Deps, actor: Actor) {
   }).from(asignaciones)
     .innerJoin(productos, eq(productos.id, asignaciones.productoId))
     .innerJoin(vendedores, eq(vendedores.id, asignaciones.vendedorId));
-  return actor.rol === "administrador" ? q : q.where(eq(asignaciones.vendedorId, actor.id));
+  return actor.rol === "administrador" ? q.where(ne(vendedores.usuario, USUARIO_DIRECTO)) : q.where(eq(asignaciones.vendedorId, actor.id));
 }
 
 export async function listarConcesiones(d: Deps, actor: Actor) {

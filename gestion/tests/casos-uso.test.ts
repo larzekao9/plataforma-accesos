@@ -312,3 +312,23 @@ describe("dónde se pide el PIN (portal o dentro del producto)", () => {
     await expect(e.base.exec(`INSERT INTO gestion.productos(slug,nombre,tipo,modo_validacion,origen,pin_en) VALUES('z9','z','html','jwt','u','producto')`)).rejects.toThrow(/enlace_coherente/);
   });
 });
+
+describe("emisión directa del administrador (sin vendedor)", () => {
+  test("emite sin vendedor ni cupo, y la cuenta interna no aparece en las listas", async () => {
+    const p = await crearProducto(e.d, e.admin, { slug: "directo-1", nombre: "Directo", tipo: "html", origen: "https://d.test" });
+    const uno = await emitirConcesion(e.d, e.admin, { producto_id: p.id });
+    const dos = await emitirConcesion(e.d, e.admin, { producto_id: p.id });
+    expect((await concesion(uno.concesionId)).asignacionId).toBe((await concesion(dos.concesionId)).asignacionId);
+    expect((await asignacion((await concesion(dos.concesionId)).asignacionId)).cupoUsado).toBe(2);
+    expect((await listarVendedores(e.d, e.admin)).map((v) => v.usuario)).not.toContain("__directo__");
+    expect((await listarAsignaciones(e.d, e.admin)).filter((a) => a.productoId === p.id)).toEqual([]);
+    expect((await listarConcesiones(e.d, e.admin)).map((c) => c.id)).toContain(uno.concesionId);
+  });
+
+  test("un vendedor no puede emitir por producto, y hay que indicar exactamente un origen", async () => {
+    const { vendedor, p, a } = await escenario(e);
+    expect(await codigo(emitirConcesion(e.d, vendedor, { producto_id: p.id }))).toBe("sin_permiso");
+    await expect(emitirConcesion(e.d, e.admin, { producto_id: p.id, asignacion_id: a.id })).rejects.toThrow();
+    await expect(emitirConcesion(e.d, e.admin, {})).rejects.toThrow();
+  });
+});

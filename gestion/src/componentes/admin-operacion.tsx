@@ -3,7 +3,7 @@ import { ArrowRight, ClipboardCheck, Hourglass, PauseCircle, PieChart, Plus, Ref
 import { useEffect, useMemo, useState } from "react";
 import { DialogosDeAcceso, type SeleccionAcceso } from "./accesos-comun";
 import { llamar, mensajeDe } from "./api";
-import { DialogoAccesoEmitido, DialogoAsignacionAccion, DialogoCupo, DialogoEmitir, DialogoReponer } from "./dialogos";
+import { DialogoAccesoEmitido, DialogoAsignacionAccion, DialogoCupo, DialogoEmitir, DialogoEmitirDirecto, DialogoReponer } from "./dialogos";
 import type { Asignacion, Auditoria, Concesion, Emision, Ir, Producto, Vendedor } from "./tipos";
 import { Avatar, Aviso, BarraCupo, Boton, Campo, ErrorCarga, Esqueletos, Estado, Paginacion, Pildoras, Tarjeta, Vacio, claseInput } from "./ui";
 import { fecha, hace, porcentaje, useLista } from "./utilidades";
@@ -59,7 +59,7 @@ export function Resumen({ ir }: { ir: Ir }) {
     <div>
       <Titulo etiqueta="Centro de operaciones" titulo="Panel de control operativo" texto="Un vistazo a cupos, accesos que requieren atención y la integridad de la auditoría." derecha={
         <div className="flex items-center gap-3"><span className="hidden items-center gap-1.5 text-xs text-muted sm:flex"><RefreshCw className="size-3.5" aria-hidden />Se actualiza cada 30 s</span>
-          <Boton onClick={() => ir("asignaciones")}><Plus className="size-4" aria-hidden />Emitir acceso</Boton></div>} />
+          <Boton onClick={() => ir("accesos")}><Plus className="size-4" aria-hidden />Emitir acceso</Boton></div>} />
       {(asig.error || con.error) && <div className="mb-4"><ErrorCarga mensaje={asig.error ?? con.error ?? ""} onReintentar={() => { asig.recargar(); con.recargar(); }} /></div>}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -214,9 +214,13 @@ export function Accesos({ filtro }: { filtro?: { estado?: string } }) {
   const [vendF, setVendF] = useState("");
   const [pag, setPag] = useState(1);
   const [sel, setSel] = useState<SeleccionAcceso | null>(null);
+  const prod = useLista<Producto>("/api/productos");
+  const [directo, setDirecto] = useState(false);
+  const [emitido, setEmitido] = useState<{ e: Emision; producto: string; cliente: string } | null>(null);
 
   const lista = con.datos ?? [];
-  const nombreVend = (id: string) => ven.datos?.find((v) => v.id === id)?.nombre ?? "—";
+  // Los accesos sin vendedor cuelgan de una cuenta interna que no viene en la lista de vendedores.
+  const nombreVend = (id: string) => (ven.datos ? ven.datos.find((v) => v.id === id)?.nombre ?? "Directo (administrador)" : "—");
   const productos = [...new Set(lista.map((c) => c.productoSlug))];
   const cuenta = (e: FiltroAcc) => (e === "todos" ? lista.length : lista.filter((c) => c.estado === e).length);
   const vista = useMemo(() => {
@@ -236,7 +240,8 @@ export function Accesos({ filtro }: { filtro?: { estado?: string } }) {
 
   return (
     <div>
-      <Titulo etiqueta="Control global" titulo="Accesos y concesiones emitidas" texto="Todos los accesos de todos los vendedores. Suspender es reversible; revocar es definitivo y no devuelve el cupo." />
+      <Titulo etiqueta="Control global" titulo="Accesos y concesiones emitidas" texto="Todos los accesos, directos y de vendedores. Suspender es reversible; revocar es definitivo y no devuelve el cupo."
+        derecha={<Boton onClick={() => setDirecto(true)}><Plus className="size-4" aria-hidden />Emitir acceso</Boton>} />
       <Tarjeta className="mb-4 flex flex-col gap-3">
         <div className="grid gap-3 md:grid-cols-[1fr_200px_200px]">
           <div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden /><input aria-label="Buscar por cliente o producto" className={`${claseInput} pl-9`} placeholder="Buscar por cliente o producto…" value={q} onChange={(e) => { setQ(e.target.value); setPag(1); }} /></div>
@@ -268,6 +273,8 @@ export function Accesos({ filtro }: { filtro?: { estado?: string } }) {
         ))}<Paginacion pagina={pag} total={vista.length} porPagina={POR_PAGINA} onCambiar={setPag} etiqueta="accesos" /></div>
       </>}
 
+      {directo && <DialogoEmitirDirecto productos={prod.datos ?? []} onCerrar={() => setDirecto(false)} onEmitido={(e, producto, cliente) => { setEmitido({ e, producto, cliente }); setDirecto(false); con.recargar(); }} />}
+      {emitido && <DialogoAccesoEmitido emision={emitido.e} producto={emitido.producto} cliente={emitido.cliente} onCerrar={() => setEmitido(null)} />}
       <DialogosDeAcceso sel={sel} cliente={(c) => c.titular ?? "(Sin titular)"} onCerrar={() => setSel(null)} onHecho={con.recargar} />
     </div>
   );

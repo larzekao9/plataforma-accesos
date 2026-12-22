@@ -36,12 +36,14 @@ export const AjustarCupoSchema = z.object({ cupo_total: z.number().int().min(0).
 export const ReponerCupoSchema = z.object({ cantidad: z.number().int().positive(), motivo: z.string().min(3).max(500) });
 
 export const EmitirConcesionSchema = z.object({
-  asignacion_id: IdSchema,
+  /** El vendedor emite sobre su asignación; el administrador puede indicar solo el producto. Va una de las dos. */
+  asignacion_id: IdSchema.optional(),
+  producto_id: IdSchema.optional(),
   /** Datos del titular: se cifran en reposo. Opcionales. */
   titular: z.object({ nombre: z.string().max(120).optional(), contacto: z.string().max(200).optional() }).optional(),
   /** El cliente que reintenta con la misma clave no emite dos veces. */
   clave_idempotencia: z.string().min(8).max(100).optional(),
-});
+}).refine((e) => (e.asignacion_id === undefined) !== (e.producto_id === undefined), { message: "indica asignacion_id o producto_id, solo uno", path: ["asignacion_id"] });
 export const MotivoSchema = z.object({ motivo: z.string().min(3).max(500) });
 
 export const LoginSchema = z.object({ usuario: z.string().min(1).max(60), clave: z.string().min(1).max(200) });
