@@ -7,4 +7,6 @@ export const REGLAS_RITMO = {
   escritura: { max: 60, ventanaSegundos: 60 },
   lectura: { max: 240, ventanaSegundos: 60 },
   interno: { max: 600, ventanaSegundos: 60 },
+  agente: { max: 300, ventanaSegundos: 60 },
+  publico: { max: 240, ventanaSegundos: 60 },
 } as const satisfies Record<string, ReglaRitmo>;

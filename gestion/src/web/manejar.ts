@@ -1,4 +1,7 @@
-import { aRespuestaError, ErrorApp, ErrorLimitadorNoDisponible, errorApp } from "@plataforma/contratos";
+import { createHash } from "node:crypto";
+import {
+  aRespuestaError, ErrorAgente, ErrorApp, ErrorLimitadorNoDisponible, errorApp, hexIguales,
+} from "@plataforma/contratos";
 import { ZodError, z } from "zod";
 import { actorDeSesion } from "../casos-uso/index.ts";
 import { puede, type Accion, type Actor } from "../dominio/index.ts";
@@ -13,18 +16,20 @@ import type { Logger } from "../registro/log.ts";
  */
 export const COOKIE_SESION = "gestion_sesion";
 
-type TipoSesion = "personal" | "ninguna";
+type TipoSesion = "personal" | "agente" | "ninguna";
 interface Opciones<S extends TipoSesion, E> {
   readonly limite: keyof typeof REGLAS_RITMO | null;
   readonly sesion: S;
   /** Con `personal`: permiso grueso por rol. Las reglas finas (pertenencia) las aplica cada caso de uso con `puede()`. */
   readonly permiso?: Accion;
   readonly id?: boolean;
+  readonly operacion?: boolean;
+  readonly respetarCache?: boolean;
   readonly entrada?: z.ZodType<E>;
 }
 export type Ctx<S extends TipoSesion, E> = {
-  req: Request; entrada: E; id: string; ctx: Contexto; log: Logger; idPeticion: string;
-} & (S extends "personal" ? { actor: Actor } : object);
+  req: Request; entrada: E; id: string; operacion: string; ctx: Contexto; log: Logger; idPeticion: string;
+} & (S extends "personal" ? { actor: Actor } : S extends "agente" ? { tenantId: string } : object);
 export type ContextoRuta = { params: Promise<Record<string, string | string[] | undefined>> };
 
 export function leerCookie(req: Request, nombre: string): string | undefined {
@@ -60,6 +65,9 @@ export function manejar<S extends TipoSesion, E = undefined>(
     const idPeticion = req.headers.get("x-request-id") ?? crypto.randomUUID();
     let ctx: Contexto;
     try { ctx = obtener(); } catch {
+      if (o.sesion === "agente") {
+        return json({ codigo: "error_interno", error: "Servicio no disponible" }, 503, { "x-request-id": idPeticion });
+      }
       return json({ error: "no_disponible", id_peticion: idPeticion }, 503); // configuración incompleta: sin detalles
     }
     const log = ctx.log.hijo({ id_peticion: idPeticion });
@@ -70,9 +78,15 @@ export function manejar<S extends TipoSesion, E = undefined>(
       if (o.limite) {
         const regla: ReglaRitmo = REGLAS_RITMO[o.limite];
         const espera = await ctx.limitador.consumir(`${o.limite}:${ipDe(req)}`, regla);
-        if (espera > 0) throw new ErrorApp("demasiadas_peticiones", 429, `Espera ${espera} s`);
+        if (espera > 0) {
+          if (o.sesion === "agente") throw new ErrorAgente(429, "limite_tasa_excedido", `Espera ${espera} s`);
+          throw new ErrorApp("demasiadas_peticiones", 429, `Espera ${espera} s`);
+        }
       }
-      if (!origenValido(req)) throw errorApp("sin_permiso", "origen");
+      if (!origenValido(req)) {
+        if (o.sesion === "agente") throw new ErrorAgente(403, "no_autorizado", "Origen no permitido");
+        throw errorApp("sin_permiso", "origen");
+      }
 
       const extra: Record<string, unknown> = {};
       if (o.sesion === "personal") {
@@ -80,6 +94,22 @@ export function manejar<S extends TipoSesion, E = undefined>(
         if (!actor) throw errorApp("sesion");
         if (o.permiso && !puede(actor, o.permiso)) throw errorApp("sin_permiso");
         extra.actor = actor;
+      } else if (o.sesion === "agente") {
+        const esperadoSha = ctx.deps.config.agenteApiKeySha256;
+        if (!esperadoSha) throw new ErrorAgente(404, "operacion_no_encontrada", "API de agente no configurada");
+        const auth = req.headers.get("authorization") ?? "";
+        const mBearer = /^Bearer\s+(.+)$/i.exec(auth.trim());
+        if (!mBearer) throw new ErrorAgente(401, "no_autorizado", "Falta cabecera Authorization Bearer");
+        const hashRecibido = createHash("sha256").update(mBearer[1]!.trim()).digest("hex");
+        if (!hexIguales(hashRecibido, esperadoSha.toLowerCase())) {
+          throw new ErrorAgente(401, "no_autorizado", "Llave inválida");
+        }
+        const tenantId = (req.headers.get("x-tenant-id") ?? "").trim();
+        const tenantEsperado = ctx.deps.config.ventasTenant ?? "kaxor";
+        if (!tenantId || tenantId !== tenantEsperado) {
+          throw new ErrorAgente(403, "tenant_invalido", "X-Tenant-Id inválido");
+        }
+        extra.tenantId = tenantId;
       }
 
       let id = "";
@@ -87,6 +117,16 @@ export function manejar<S extends TipoSesion, E = undefined>(
         const r = z.uuid().safeParse((await rc?.params)?.id);
         if (!r.success) throw errorApp("no_encontrado");
         id = r.data;
+      }
+
+      let operacion = "";
+      if (o.operacion) {
+        const op = (await rc?.params)?.operacion;
+        if (typeof op !== "string" || !op.trim()) {
+          if (o.sesion === "agente") throw new ErrorAgente(404, "operacion_no_encontrada", "Operación inválida");
+          throw errorApp("no_encontrado");
+        }
+        operacion = op.trim();
       }
 
       let entrada = undefined as E;
@@ -97,12 +137,26 @@ export function manejar<S extends TipoSesion, E = undefined>(
         entrada = r.data;
       }
 
-      const res = await ruta({ req, entrada, id, ctx, log, idPeticion, ...extra } as Ctx<S, E>);
+      const res = await ruta({ req, entrada, id, operacion, ctx, log, idPeticion, ...extra } as Ctx<S, E>);
       estado = res.status;
       res.headers.set("x-request-id", idPeticion);
-      res.headers.set("cache-control", "no-store");
+      if (!o.respetarCache) res.headers.set("cache-control", "no-store");
       return res;
     } catch (e) {
+      if (o.sesion === "agente") {
+        if (e instanceof ErrorAgente) {
+          estado = e.estado;
+          return json({ codigo: e.codigo, error: e.mensaje, ...(e.detalles ? { detalles: e.detalles } : {}) }, e.estado, { "x-request-id": idPeticion });
+        }
+        if (e instanceof ErrorLimitadorNoDisponible) {
+          log.error("limitador distribuido no disponible", { error: e.causa });
+          estado = 503;
+          return json({ codigo: "error_interno", error: "Servicio no disponible" }, 503, { "x-request-id": idPeticion });
+        }
+        log.error("error inesperado en api agente", { error: e });
+        estado = 500;
+        return json({ codigo: "error_interno", error: "Error interno" }, 500, { "x-request-id": idPeticion });
+      }
       let r = aRespuestaError(e);
       if (e instanceof ErrorLimitadorNoDisponible) {
         log.error("limitador distribuido no disponible", { error: e.causa });

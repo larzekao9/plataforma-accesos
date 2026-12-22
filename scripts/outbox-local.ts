@@ -4,6 +4,8 @@ import { crearLogger } from "@plataforma/contratos";
 import { leerConfig } from "../gestion/src/config/index.ts";
 import { crearDb, leerConfigConexion } from "../gestion/src/datos/conexion.ts";
 import { procesarOutbox } from "../gestion/src/publicador/worker.ts";
+import { procesarAvisosAgente } from "../gestion/src/publicador/avisos-agente.ts";
+import { descifrar } from "../gestion/src/seguridad/datos-personales.ts";
 import { cargarEntornoLocal, ejecutarBucle } from "./runtime-produccion.ts";
 
 cargarEntornoLocal(join(import.meta.dirname, "..", "gestion", ".env.local"));
@@ -22,11 +24,23 @@ try {
   await ejecutarBucle({
     signal: detener.signal, unaVez, cerrar,
     // Un solo evento por pasada en producción: evita que un lote largo exceda la reserva de 60 s.
-    pasar: () => procesarOutbox({
-      db, validadorUrl: config.validadorUrl, eventosSecreto: config.eventosSecreto,
-      reloj: () => new Date(), azar: Math.random, lote: process.env.NODE_ENV === "production" ? 1 : undefined,
-      enviar: (url, init) => fetch(url, init), log,
-    }),
+    pasar: async () => {
+      const r = await procesarOutbox({
+        db, validadorUrl: config.validadorUrl, eventosSecreto: config.eventosSecreto,
+        reloj: () => new Date(), azar: Math.random, lote: process.env.NODE_ENV === "production" ? 1 : undefined,
+        enviar: (url, init) => fetch(url, init), log,
+      });
+      if (config.agenteUrl && config.agenteSecreto) {
+        await procesarAvisosAgente({
+          db, agenteUrl: config.agenteUrl, agenteSecreto: config.agenteSecreto,
+          tenantId: config.ventasTenant ?? "kaxor",
+          descifrarCanal: (c) => descifrar(config.claveDatos, c),
+          reloj: () => new Date(), azar: Math.random,
+          enviar: (url, init) => fetch(url, init), log,
+        });
+      }
+      return r;
+    },
     resultado: r => { if (unaVez) process.stdout.write(JSON.stringify(r) + "\n"); },
   });
 } finally {

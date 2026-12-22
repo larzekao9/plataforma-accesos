@@ -3,9 +3,10 @@ import {
   CrearVendedorSchema, CABECERAS_EVENTO, EmitirConcesionSchema, LoginSchema, errorApp, hexIguales, verificarEntrega,
 } from "@plataforma/contratos";
 import {
-  ajustarCupo, asignarProducto, cambiarEstadoConcesion, confirmarActivacion, crearProducto, crearVendedor, emitirConcesion, regenerarApiKey,
+  ajustarCupo, asignarProducto, cambiarEstadoConcesion, confirmarActivacion, crearProducto, crearVendedor,
+  ejecutarOperacionAgente, emitirConcesion, regenerarApiKey,
   indicadoresDeGestion, iniciarSesion, listarAsignaciones, listarAuditoria, listarConcesiones, listarProductos, listarVendedores, nombreDe,
-  reactivarAsignacion, regenerarPin, reponerCupoAsignacion, retirarAsignacion, suspenderAsignacion,
+  obtenerMedioPublico, reactivarAsignacion, regenerarPin, reponerCupoAsignacion, retirarAsignacion, suspenderAsignacion,
 } from "../casos-uso/index.ts";
 import { procesarOutbox } from "../publicador/worker.ts";
 import { TTL_SESION_SEGUNDOS } from "../seguridad/sesion.ts";
@@ -17,7 +18,7 @@ import { cookieSesion, json, manejar } from "./manejar.ts";
  * así se prueban sin levantar Next.
  */
 export function crearRutas(obtener: () => Contexto = contexto) {
-  const m = <S extends "personal" | "ninguna", E = undefined>(...a: Parameters<typeof manejar<S, E>> extends [infer O, infer R, ...unknown[]] ? [O, R] : never) =>
+  const m = <S extends "personal" | "agente" | "ninguna", E = undefined>(...a: Parameters<typeof manejar<S, E>> extends [infer O, infer R, ...unknown[]] ? [O, R] : never) =>
     manejar<S, E>(a[0] as never, a[1] as never, obtener);
 
   return {
@@ -74,6 +75,33 @@ export function crearRutas(obtener: () => Contexto = contexto) {
       }),
     },
     auditoria: m({ limite: "lectura", sesion: "personal", permiso: "ver_auditoria" }, async ({ actor, ctx }) => json(await listarAuditoria(ctx.deps, actor))),
+
+    agente: {
+      operacion: m({ limite: "agente", sesion: "agente", operacion: true }, async ({ req, operacion, tenantId, ctx }) => {
+        const cuerpoCrudo = await req.text();
+        const r = await ejecutarOperacionAgente(ctx.deps, {
+          operacion,
+          tenantId,
+          idempotencyKey: req.headers.get("idempotency-key"),
+          cuerpoCrudo,
+        });
+        return json(r.respuesta, r.http);
+      }),
+    },
+
+    publico: {
+      medio: m({ limite: "publico", sesion: "ninguna", id: true, respetarCache: true }, async ({ id, ctx }) => {
+        const medio = await obtenerMedioPublico(ctx.deps, id);
+        if (!medio) throw errorApp("no_encontrado");
+        return new Response(new Uint8Array(medio.bytes), {
+          status: 200,
+          headers: {
+            "content-type": medio.mime,
+            "cache-control": "public, max-age=3600",
+          },
+        });
+      }),
+    },
 
     /** Confirmación del validador (ACTIVANDO → ACTIVA): firmada con HMAC, sin sesión. */
     activacion: m({ limite: "interno", sesion: "ninguna" }, async ({ req, ctx }) => {
