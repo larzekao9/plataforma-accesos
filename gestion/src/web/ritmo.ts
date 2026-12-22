@@ -7,6 +7,7 @@ export const REGLAS_RITMO = {
   escritura: { max: 60, ventanaSegundos: 60 },
   lectura: { max: 240, ventanaSegundos: 60 },
   interno: { max: 600, ventanaSegundos: 60 },
-  agente: { max: 300, ventanaSegundos: 60 },
+  // Es un solo servidor nuestro (todas las charlas llegan con su misma IP), con firma y clave.
+  agente: { max: 3000, ventanaSegundos: 60 },
   publico: { max: 240, ventanaSegundos: 60 },
 } as const satisfies Record<string, ReglaRitmo>;
