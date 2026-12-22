@@ -87,6 +87,12 @@ export interface ValidacionesComprobante {
 const normTexto = (s: string) =>
   s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
 
+/** «ARZE KAO LUIS ANGEL» y «Luis Angel Arze Kao» son la misma persona: los bancos cambian el orden o recortan. */
+function mismasPalabras(a: string, b: string): boolean {
+  const [corto, largo] = [new Set(a.split(" ")), new Set(b.split(" "))].sort((x, y) => x.size - y.size) as [Set<string>, Set<string>];
+  return corto.size >= 2 && [...corto].every((p) => largo.has(p));
+}
+
 /** Validaciones puras de un comprobante contra el pedido y titular configurado. Nunca rechazan solas: producen alertas. */
 export function validarDatosComprobante(
   datos: DatosComprobanteLeidos,
@@ -97,7 +103,7 @@ export function validarDatosComprobante(
 
   const dest = datos.destinatario ? normTexto(datos.destinatario) : "";
   const esperado = normTexto(p.titularEsperado);
-  const destinatario_ok = !!dest && !!esperado && (dest.includes(esperado) || esperado.includes(dest));
+  const destinatario_ok = !!dest && !!esperado && (dest.includes(esperado) || esperado.includes(dest) || mismasPalabras(dest, esperado));
 
   let fecha_ok = false;
   // El agente puede mandarla con hora («2026-12-22T00:00:00…»): solo cuenta el día impreso en el comprobante.

@@ -65,6 +65,16 @@ beforeAll(async () => {
 afterAll(async () => { await e.cerrar(); });
 
 describe("dominio puro de ventas", () => {
+  test("el destinatario vale con los apellidos primero o al final, pero no si es otra persona", () => {
+    const hoy = new Date("2026-12-22T15:00:00Z");
+    const ok = (destinatario: string) => validarDatosComprobante(
+      { montoBs: 20, nroOperacion: "1", fechaOperacion: "2026-12-22", destinatario },
+      { totalCentavos: 2000, titularEsperado: "PEREZ ROJAS ANA MARIA", operacionNueva: true, pedidoCreadoEn: hoy, ahora: hoy },
+    ).validaciones.destinatario_ok;
+    expect([ok("Ana María Pérez Rojas"), ok("Ana Perez")]).toEqual([true, true]);
+    expect([ok("Ana Maria Lopez"), ok("Perez Rojas Juan")]).toEqual([false, false]);
+  });
+
   test("un comprobante de hoy no sale como «fecha anterior», aunque llegue con hora o de noche en Bolivia", () => {
     const p = { totalCentavos: 5000, titularEsperado: "Kaxor Digital", operacionNueva: true };
     const datos = { montoBs: 50, nroOperacion: "1", destinatario: "Kaxor Digital" };

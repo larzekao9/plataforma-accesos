@@ -219,7 +219,7 @@ export function FichaVentaEditor({ producto, ficha, onGuardado }: { producto: Pr
       <p className="text-sm font-semibold">Ficha de venta en WhatsApp · {producto.nombre}</p>
       {msg && <p className="text-xs text-primary-strong">{msg}</p>}
       <form onSubmit={guardar} className="grid grid-cols-1 gap-3 sm:grid-cols-2 [&>*]:min-w-0">
-        <Campo etiqueta="Precio (Bs)">{(id) => <input id={id} name="precio_bs" type="number" step="0.01" min="0.5" required defaultValue={ficha ? ficha.precioCentavos / 100 : 25} className={claseInput} />}</Campo>
+        <Campo etiqueta="Precio (Bs)">{(id) => <input id={id} name="precio_bs" type="number" step="0.01" min="0.5" required defaultValue={ficha ? ficha.precioCentavos / 100 : 20} className={claseInput} />}</Campo>
         <Campo etiqueta="Máximo por pedido">{(id) => <input id={id} name="max_por_pedido" type="number" min="1" max="50" defaultValue={ficha?.maxPorPedido ?? 20} className={claseInput} />}</Campo>
         <Campo etiqueta="URL de demo (opcional)" className="sm:col-span-2">{(id) => <input id={id} name="demo_url" type="url" defaultValue={ficha?.demoUrl ?? ""} placeholder="https://..." className={claseInput} />}</Campo>
         <Campo etiqueta="Descripción comercial" className="sm:col-span-2">{(id) => <textarea id={id} name="descripcion" rows={2} defaultValue={ficha?.descripcion ?? ""} className={`${claseInput} py-2`} />}</Campo>
