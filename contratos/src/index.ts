@@ -6,3 +6,4 @@ export * from "./cripto.ts";
 export * from "./registro.ts";
 export * from "./ritmo.ts";
 export * from "./metricas.ts";
+export * from "./agente.ts";

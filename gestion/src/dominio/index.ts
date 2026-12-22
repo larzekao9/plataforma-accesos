@@ -5,3 +5,5 @@ export * from "./asignaciones.ts";
 export * from "./permisos.ts";
 export * from "./login.ts";
 export * from "./reintentos.ts";
+export * from "./pedido-venta.ts";
+export * from "./horario.ts";

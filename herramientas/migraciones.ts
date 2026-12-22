@@ -9,6 +9,8 @@ export const ARCHIVOS_MIGRACION = [
   "gestion/migraciones/0002_staff_e_idempotencia.sql",
   "gestion/migraciones/0003_producto_pin.sql",
   "gestion/migraciones/0004_limites_ritmo.sql",
+  "gestion/migraciones/0005_ventas.sql",
+  "gestion/migraciones/0006_en_vivo.sql",
   "validador/migraciones/0001_validacion.sql",
   "validador/migraciones/0002_validador_fase3.sql",
   "validador/migraciones/0003_limites_ritmo.sql",

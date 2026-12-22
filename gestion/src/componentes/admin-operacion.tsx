@@ -17,9 +17,9 @@ const Titulo = ({ etiqueta, titulo, texto, derecha }: { etiqueta: string; titulo
 
 // ───────── Resumen ─────────
 export function Resumen({ ir }: { ir: Ir }) {
-  const asig = useLista<Asignacion>("/api/asignaciones");
-  const con = useLista<Concesion>("/api/concesiones");
-  const ven = useLista<Vendedor>("/api/vendedores");
+  const asig = useLista<Asignacion>("/api/asignaciones", ["asignaciones"]);
+  const con = useLista<Concesion>("/api/concesiones", ["concesiones"]);
+  const ven = useLista<Vendedor>("/api/vendedores", ["vendedores"]);
   const [aud, setAud] = useState<Auditoria | null>(null);
   const [errAud, setErrAud] = useState<string | null>(null);
   const [ahora, setAhora] = useState(() => Date.now());
@@ -62,7 +62,7 @@ export function Resumen({ ir }: { ir: Ir }) {
           <Boton onClick={() => ir("accesos")}><Plus className="size-4" aria-hidden />Emitir acceso</Boton></div>} />
       {(asig.error || con.error) && <div className="mb-4"><ErrorCarga mensaje={asig.error ?? con.error ?? ""} onReintentar={() => { asig.recargar(); con.recargar(); }} /></div>}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {tarjetas.map((t) => (
           <Tarjeta key={t.titulo} className={`flex flex-col gap-3 border-t-4 ${tono[t.tono].split(" ")[0]}`}>
             <div className="flex items-center justify-between"><span className={`flex size-9 items-center justify-center rounded-lg ${tono[t.tono].split(" ").slice(1).join(" ")}`}><t.icono className="size-5" aria-hidden /></span><span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${tono[t.tono].split(" ").slice(1).join(" ")}`}>{t.etiqueta}</span></div>
@@ -79,7 +79,7 @@ export function Resumen({ ir }: { ir: Ir }) {
         </Tarjeta>
       </div>
 
-      <div className="mt-5 grid gap-5 lg:grid-cols-[1fr_340px]">
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px]">
         <Tarjeta className="!p-0">
           <div className="flex items-center justify-between p-5 pb-3"><h2 className="text-lg font-semibold tracking-tight">Actividad de emisión reciente</h2><button onClick={() => ir("accesos")} className="text-[13px] font-semibold text-primary-strong hover:underline">Ver todos</button></div>
           {con.cargando && !con.datos ? <div className="p-5"><Esqueletos n={3} /></div> : listaC.length === 0 ? <div className="p-5"><Vacio titulo="Aún no se emitió ningún acceso." /></div> : (
@@ -110,9 +110,9 @@ type Dlg = { tipo: "emitir" | "cupo" | "reponer" | "suspender" | "reactivar" | "
 type FiltroAsig = "todas" | "ACTIVA" | "SUSPENDIDA" | "RETIRADA";
 
 export function Asignaciones({ filtro }: { filtro?: { vendedorId?: string } }) {
-  const asig = useLista<Asignacion>("/api/asignaciones");
-  const prod = useLista<Producto>("/api/productos");
-  const ven = useLista<Vendedor>("/api/vendedores");
+  const asig = useLista<Asignacion>("/api/asignaciones", ["asignaciones"]);
+  const prod = useLista<Producto>("/api/productos", ["productos"]);
+  const ven = useLista<Vendedor>("/api/vendedores", ["vendedores"]);
   const [f, setF] = useState<FiltroAsig>("todas");
   const [dlg, setDlg] = useState<Dlg | null>(null);
   const [emitido, setEmitido] = useState<{ e: Emision; producto: string; cliente: string } | null>(null);
@@ -151,7 +151,7 @@ export function Asignaciones({ filtro }: { filtro?: { vendedorId?: string } }) {
       <Titulo etiqueta="Cupos & licenciamiento" titulo="Asignaciones de productos a vendedores" texto="Define quién puede emitir qué, con qué cupo y hasta cuándo. Retirar o suspender una asignación no toca los accesos ya emitidos." />
       <Tarjeta className="mb-5">
         <h2 className="mb-4 flex items-center gap-2 text-lg font-semibold tracking-tight"><span className="flex size-8 items-center justify-center rounded-lg bg-primary-soft text-primary-strong"><PieChart className="size-4" aria-hidden /></span>Asignar producto a un vendedor</h2>
-        <form onSubmit={crear} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <form onSubmit={crear} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Campo etiqueta="Producto *">{(id) => <select id={id} name="producto" required className={claseInput}>{(prod.datos ?? []).filter((p) => p.estado === "ACTIVO").map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select>}</Campo>
           <Campo etiqueta="Vendedor *">{(id) => <select id={id} name="vendedor" required className={claseInput} defaultValue={filtro?.vendedorId}>{(ven.datos ?? []).filter((v) => v.estado === "ACTIVO").map((v) => <option key={v.id} value={v.id}>{v.nombre} ({v.usuario})</option>)}</select>}</Campo>
           <Campo etiqueta="Cupo" ayuda="Accesos que podrá emitir.">{(id) => <input id={id} name="cupo" type="number" min={0} defaultValue={10} required className={`${claseInput} font-mono`} />}</Campo>
@@ -186,7 +186,7 @@ export function Asignaciones({ filtro }: { filtro?: { vendedorId?: string } }) {
             </table>
           </div>
         </Tarjeta>
-        <div className="grid gap-3 md:hidden">{vista.map((a) => (
+        <div className="grid grid-cols-1 gap-3 md:hidden">{vista.map((a) => (
           <Tarjeta key={a.id} className="flex flex-col gap-3"><div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate font-semibold">{a.productoNombre}</p><p className="truncate text-xs text-muted">{a.vendedor} · <span className="font-mono">{a.productoSlug}</span></p></div><Estado estado={a.estado} /></div>
             <BarraCupo usado={a.cupoUsado} total={a.cupoTotal} /><p className="text-xs text-muted">Vence: {a.vence ? fecha(a.vence) : "Vitalicio"}</p>{acciones(a)}</Tarjeta>
         ))}</div>
@@ -206,15 +206,15 @@ type FiltroAcc = "todos" | "ACTIVA" | "ACTIVANDO" | "SUSPENDIDA" | "REVOCADA";
 const POR_PAGINA = 10;
 
 export function Accesos({ filtro }: { filtro?: { estado?: string } }) {
-  const con = useLista<Concesion>("/api/concesiones");
-  const ven = useLista<Vendedor>("/api/vendedores");
+  const con = useLista<Concesion>("/api/concesiones", ["concesiones"]);
+  const ven = useLista<Vendedor>("/api/vendedores", ["vendedores"]);
   const [f, setF] = useState<FiltroAcc>((["ACTIVA", "ACTIVANDO", "SUSPENDIDA", "REVOCADA"].includes(filtro?.estado ?? "") ? filtro!.estado : "todos") as FiltroAcc);
   const [q, setQ] = useState("");
   const [prodF, setProdF] = useState("");
   const [vendF, setVendF] = useState("");
   const [pag, setPag] = useState(1);
   const [sel, setSel] = useState<SeleccionAcceso | null>(null);
-  const prod = useLista<Producto>("/api/productos");
+  const prod = useLista<Producto>("/api/productos", ["productos"]);
   const [directo, setDirecto] = useState(false);
   const [emitido, setEmitido] = useState<{ e: Emision; producto: string; cliente: string } | null>(null);
 
@@ -243,7 +243,7 @@ export function Accesos({ filtro }: { filtro?: { estado?: string } }) {
       <Titulo etiqueta="Control global" titulo="Accesos y concesiones emitidas" texto="Todos los accesos, directos y de vendedores. Suspender es reversible; revocar es definitivo y no devuelve el cupo."
         derecha={<Boton onClick={() => setDirecto(true)}><Plus className="size-4" aria-hidden />Emitir acceso</Boton>} />
       <Tarjeta className="mb-4 flex flex-col gap-3">
-        <div className="grid gap-3 md:grid-cols-[1fr_200px_200px]">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-[1fr_200px_200px]">
           <div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden /><input aria-label="Buscar por cliente o producto" className={`${claseInput} pl-9`} placeholder="Buscar por cliente o producto…" value={q} onChange={(e) => { setQ(e.target.value); setPag(1); }} /></div>
           <select aria-label="Filtrar por producto" className={claseInput} value={prodF} onChange={(e) => { setProdF(e.target.value); setPag(1); }}><option value="">Todos los productos</option>{productos.map((p) => <option key={p} value={p}>{p}</option>)}</select>
           <select aria-label="Filtrar por vendedor" className={claseInput} value={vendF} onChange={(e) => { setVendF(e.target.value); setPag(1); }}><option value="">Todos los vendedores</option>{(ven.datos ?? []).map((v) => <option key={v.id} value={v.id}>{v.nombre}</option>)}</select>
@@ -267,7 +267,7 @@ export function Accesos({ filtro }: { filtro?: { estado?: string } }) {
             ))}</tbody></table></div>
           <Paginacion pagina={pag} total={vista.length} porPagina={POR_PAGINA} onCambiar={setPag} etiqueta="accesos" />
         </Tarjeta>
-        <div className="grid gap-3 md:hidden">{pagina.map((c) => (
+        <div className="grid grid-cols-1 gap-3 md:hidden">{pagina.map((c) => (
           <Tarjeta key={c.id} className="flex flex-col gap-3"><div className="flex items-start justify-between gap-2"><span className="flex min-w-0 items-center gap-2.5"><Avatar nombre={c.titular} /><span className="min-w-0"><span className={`block truncate font-semibold ${c.titular ? "" : "text-muted"}`}>{c.titular ?? "(Sin titular)"}</span><span className="block truncate font-mono text-xs text-muted">{c.productoSlug}</span></span></span><Estado estado={c.estado} /></div>
             <p className="text-xs text-muted">Emitido por {nombreVend(c.vendedorId)} · {fecha(c.creadoEn)} · Vence: {c.vence ? fecha(c.vence) : "Vitalicio"}</p>{acciones(c)}</Tarjeta>
         ))}<Paginacion pagina={pag} total={vista.length} porPagina={POR_PAGINA} onCambiar={setPag} etiqueta="accesos" /></div>

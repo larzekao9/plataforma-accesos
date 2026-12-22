@@ -1,16 +1,22 @@
 "use client";
 import { LogIn, Timer } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Accesos, Asignaciones, Resumen } from "./admin-operacion";
 import { Productos, VistaAuditoria, Vendedores } from "./admin-catalogo";
+import { Accesos, Asignaciones, Resumen } from "./admin-operacion";
 import { llamar } from "./api";
+import { ClientesPanel, IngresosPanel } from "./clientes-ingresos";
+import { ConversacionesPanel } from "./conversaciones-panel";
+import { NegocioPanel } from "./negocio-panel";
 import { Shell } from "./shell";
-import type { Vista, Yo } from "./tipos";
+import type { ResumenVentas, Vista, Yo } from "./tipos";
 import { Aviso, Boton, Esqueletos } from "./ui";
+import { useDato } from "./utilidades";
 import { MisAccesos, MisProductos } from "./vendedor";
+import { VentasPanel } from "./ventas-panel";
 
 const TITULOS: Record<Vista, string> = {
-  resumen: "Resumen", asignaciones: "Asignaciones", accesos: "Accesos", productos: "Productos", vendedores: "Vendedores", auditoria: "Auditoría",
+  resumen: "Resumen", ventas: "Ventas", conversaciones: "Conversaciones", clientes: "Clientes", ingresos: "Ingresos", negocio: "Mi negocio",
+  asignaciones: "Asignaciones", accesos: "Accesos", productos: "Productos", vendedores: "Vendedores", auditoria: "Auditoría",
   "mis-productos": "Mis productos", "mis-accesos": "Mis accesos",
 };
 
@@ -20,7 +26,6 @@ const AVISOS: Record<string, { titulo: string; texto: string }> = {
   sin_permiso: { titulo: "No tienes permiso para hacer esto", texto: "Si crees que es un error, avisa al administrador." },
 };
 
-/** Pantalla completa cuando la sesión terminó (cookie vencida o cuenta suspendida). */
 function SesionTerminada() {
   return (
     <div className="flex min-h-dvh items-center justify-center p-4">
@@ -37,10 +42,13 @@ function SesionTerminada() {
 export function Panel() {
   const [yo, setYo] = useState<Yo | null>(null);
   const [vista, setVista] = useState<Vista | null>(null);
-  const [filtro, setFiltro] = useState<{ estado?: string; vendedorId?: string } | undefined>();
+  const [filtro, setFiltro] = useState<{ estado?: string; vendedorId?: string; conversacionId?: string } | undefined>();
   const [terminada, setTerminada] = useState(false);
   const [aviso, setAviso] = useState<string | null>(null);
-  const [version, setVersion] = useState(0); // forzar remontar la pantalla al navegar con otro filtro
+  const [version, setVersion] = useState(0);
+  const [sonido, setSonido] = useState(false);
+
+  const resumenVentas = useDato<ResumenVentas>(yo?.rol === "administrador" ? "/api/ventas/resumen" : null, ["pedidos", "conversaciones", "ajustes"]);
 
   useEffect(() => {
     llamar<Yo>("GET", "/api/yo").then((y) => { setYo(y); setVista(y.rol === "administrador" ? "resumen" : "mis-productos"); }).catch(() => setTerminada(true));
@@ -51,7 +59,9 @@ export function Panel() {
     return () => { window.removeEventListener("sesion-terminada", fin); window.removeEventListener("aviso-global", av); };
   }, []);
 
-  const ir = useCallback((v: Vista, f?: { estado?: string; vendedorId?: string }) => { setVista(v); setFiltro(f); setVersion((n) => n + 1); window.scrollTo({ top: 0 }); }, []);
+  const ir = useCallback((v: Vista, f?: { estado?: string; vendedorId?: string; conversacionId?: string }) => {
+    setVista(v); setFiltro(f); setVersion((n) => n + 1); window.scrollTo({ top: 0 });
+  }, []);
   async function salir() { await llamar("POST", "/api/logout").catch(() => null); window.location.assign("/login"); }
 
   if (terminada) return <SesionTerminada />;
@@ -59,10 +69,16 @@ export function Panel() {
 
   const info = aviso ? AVISOS[aviso] : null;
   return (
-    <Shell yo={yo} vista={vista} onVista={(v) => ir(v)} onSalir={salir} titulo={TITULOS[vista]}>
+    <Shell yo={yo} vista={vista} onVista={(v) => ir(v)} onSalir={salir} titulo={TITULOS[vista]}
+      resumenVentas={resumenVentas.datos} sonido={sonido} onToggleSonido={() => setSonido((s) => !s)}>
       {info && <div className="mb-4"><Aviso tipo={aviso === "sin_permiso" ? "warn" : "error"} titulo={info.titulo} onCerrar={() => setAviso(null)}>{info.texto}</Aviso></div>}
       <div key={`${vista}-${version}`}>
         {vista === "resumen" && <Resumen ir={ir} />}
+        {vista === "ventas" && <VentasPanel />}
+        {vista === "conversaciones" && <ConversacionesPanel inicial={filtro?.conversacionId} />}
+        {vista === "clientes" && <ClientesPanel ir={ir} />}
+        {vista === "ingresos" && <IngresosPanel />}
+        {vista === "negocio" && <NegocioPanel />}
         {vista === "asignaciones" && <Asignaciones filtro={filtro} />}
         {vista === "accesos" && <Accesos filtro={filtro} />}
         {vista === "productos" && <Productos />}

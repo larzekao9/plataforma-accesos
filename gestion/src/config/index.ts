@@ -9,6 +9,13 @@ export interface ConfigGestion {
   readonly validadorUrl: string;
   /** URL pública del portal; si falta, se conserva la URL anterior. */
   readonly validadorUrlPublica?: string;
+  /** Módulo de ventas / agente (todas opcionales: sin AGENTE_API_KEY_SHA256 la API del agente responde 404). */
+  readonly agenteApiKeySha256?: string;
+  readonly agenteUrl?: string;
+  readonly agenteSecreto?: string;
+  readonly ventasTenant?: string;
+  readonly ventasArchivosDir?: string;
+  readonly urlPublicaGestion?: string;
 }
 
 type Env = Record<string, string | undefined>;
@@ -49,5 +56,11 @@ export function leerConfig(env: Env = process.env): ConfigGestion {
     pinSecreto: texto(env, "PIN_HMAC_SECRETO"),
     validadorUrl: validadorUrl.replace(/\/+$/, ""),
     validadorUrlPublica: env.VALIDADOR_URL_PUBLICA ? urlPublica(env.VALIDADOR_URL_PUBLICA) : validadorUrl.replace(/\/+$/, ""),
+    agenteApiKeySha256: env.AGENTE_API_KEY_SHA256?.trim() || undefined,
+    agenteUrl: env.AGENTE_URL?.trim().replace(/\/+$/, "") || undefined,
+    agenteSecreto: env.AGENTE_SECRETO?.trim() || undefined,
+    ventasTenant: env.VENTAS_TENANT?.trim() || "kaxor",
+    ventasArchivosDir: env.VENTAS_ARCHIVOS_DIR?.trim() || "/var/lib/plataforma-gestion/ventas",
+    urlPublicaGestion: env.URL_PUBLICA_GESTION?.trim().replace(/\/+$/, "") || undefined,
   };
 }

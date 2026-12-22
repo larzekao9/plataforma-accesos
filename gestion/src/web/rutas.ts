@@ -3,13 +3,23 @@ import {
   CrearVendedorSchema, CABECERAS_EVENTO, EmitirConcesionSchema, LoginSchema, errorApp, hexIguales, verificarEntrega,
 } from "@plataforma/contratos";
 import {
-  ajustarCupo, asignarProducto, cambiarEstadoConcesion, confirmarActivacion, crearProducto, crearVendedor, emitirConcesion, regenerarApiKey,
-  indicadoresDeGestion, iniciarSesion, listarAsignaciones, listarAuditoria, listarConcesiones, listarProductos, listarVendedores, nombreDe,
-  reactivarAsignacion, regenerarPin, reponerCupoAsignacion, retirarAsignacion, suspenderAsignacion,
+  actualizarEstadoConversacionLocal, ajustarCupo, aprobarComprobante, asignarProducto,
+  cambiarEstadoConcesion, confirmarActivacion, crearProducto, crearVendedor,
+  ejecutarOperacionAgente, eliminarMedioProducto, emitirConcesion,
+  guardarConfigVentas, guardarFichaProducto, guardarPolitica, guardarQrVentas,
+  indicadoresDeGestion, iniciarReembolso, iniciarSesion, leerComprobanteImagen, leerNegocioPanel, leerQrImagenAdmin,
+  listarAsignaciones, listarAuditoria, listarClientesPanel, listarConcesiones,
+  listarConversacionesLocal, listarFichasPanel, listarProductos, listarVendedores,
+  listarVentasPanel, nombreDe, obtenerMedioPublico, reactivarAsignacion, rechazarComprobante,
+  regenerarApiKey, regenerarPin, reponerAcceso, reponerCupoAsignacion, reporteIngresosPanel,
+  resolverReembolso, resumenPanelVentas, retirarAsignacion, subirMedioProducto, suspenderAsignacion,
 } from "../casos-uso/index.ts";
+import { detectarMimePorBytes, guardarArchivoVenta, MAX_BYTES_IMAGEN_VENTA } from "../datos/archivos-ventas.ts";
 import { procesarOutbox } from "../publicador/worker.ts";
 import { TTL_SESION_SEGUNDOS } from "../seguridad/sesion.ts";
+import { llamarBandejaAgente, traerMedioBandeja } from "./canal-bandeja.ts";
 import { contexto, type Contexto } from "./contexto.ts";
+import { crearRespuestaEnVivo } from "./en-vivo.ts";
 import { cookieSesion, json, manejar } from "./manejar.ts";
 
 /**
@@ -17,7 +27,7 @@ import { cookieSesion, json, manejar } from "./manejar.ts";
  * así se prueban sin levantar Next.
  */
 export function crearRutas(obtener: () => Contexto = contexto) {
-  const m = <S extends "personal" | "ninguna", E = undefined>(...a: Parameters<typeof manejar<S, E>> extends [infer O, infer R, ...unknown[]] ? [O, R] : never) =>
+  const m = <S extends "personal" | "agente" | "ninguna", E = undefined>(...a: Parameters<typeof manejar<S, E>> extends [infer O, infer R, ...unknown[]] ? [O, R] : never) =>
     manejar<S, E>(a[0] as never, a[1] as never, obtener);
 
   return {
@@ -74,6 +84,206 @@ export function crearRutas(obtener: () => Contexto = contexto) {
       }),
     },
     auditoria: m({ limite: "lectura", sesion: "personal", permiso: "ver_auditoria" }, async ({ actor, ctx }) => json(await listarAuditoria(ctx.deps, actor))),
+
+    enVivo: m({ limite: "lectura", sesion: "personal", respetarCache: true }, async ({ req }) => crearRespuestaEnVivo(req)),
+
+    ventas: {
+      resumen: m({ limite: "lectura", sesion: "personal", permiso: "ver_ventas" }, async ({ actor, ctx }) =>
+        json(await resumenPanelVentas(ctx.deps, actor))),
+      pedidos: m({ limite: "lectura", sesion: "personal", permiso: "ver_ventas" }, async ({ actor, ctx }) =>
+        json(await listarVentasPanel(ctx.deps, actor))),
+      comprobanteImagen: m({ limite: "lectura", sesion: "personal", permiso: "revisar_pagos", idTexto: true }, async ({ actor, id, ctx }) => {
+        const compId = Number(id);
+        if (!Number.isInteger(compId) || compId <= 0) throw errorApp("no_encontrado");
+        const img = await leerComprobanteImagen(ctx.deps, actor, compId);
+        if (!img) throw errorApp("no_encontrado");
+        return new Response(new Uint8Array(img.bytes), { status: 200, headers: { "content-type": img.mime } });
+      }),
+      comprobanteAccion: m({ limite: "escritura", sesion: "personal", permiso: "revisar_pagos", idTexto: true }, async ({ req, actor, id, ctx }) => {
+        const compId = Number(id);
+        if (!Number.isInteger(compId) || compId <= 0) throw errorApp("no_encontrado");
+        const body = await req.json().catch(() => null) as { accion?: string; motivo?: string } | null;
+        if (body?.accion === "aprobar") return json(await aprobarComprobante(ctx.deps, actor, compId));
+        if (body?.accion === "rechazar") return json(await rechazarComprobante(ctx.deps, actor, compId, String(body.motivo ?? "")));
+        throw errorApp("entrada");
+      }),
+      reembolsoIniciar: m({ limite: "escritura", sesion: "personal", permiso: "resolver_reembolso" }, async ({ req, actor, ctx }) => {
+        const body = await req.json().catch(() => null) as { pedido_id?: string; motivo?: string } | null;
+        if (!/^[0-9a-f-]{36}$/i.test(body?.pedido_id ?? "")) throw errorApp("entrada");
+        return json(await iniciarReembolso(ctx.deps, actor, body!.pedido_id!, String(body?.motivo ?? "")), 201);
+      }),
+      reembolsoAccion: m({ limite: "escritura", sesion: "personal", permiso: "resolver_reembolso", id: true }, async ({ req, actor, id, ctx }) => {
+        const body = await req.json().catch(() => null) as {
+          accion?: string; entregas_ids?: string[]; monto_centavos?: number; nota?: string;
+        } | null;
+        if (body?.accion === "aprobar") {
+          return json(await resolverReembolso(ctx.deps, actor, id, {
+            accion: "aprobar",
+            entregasIds: Array.isArray(body.entregas_ids) ? body.entregas_ids : [],
+            montoCentavos: Number(body.monto_centavos ?? 0),
+            nota: body.nota,
+          }));
+        }
+        if (body?.accion === "rechazar") {
+          return json(await resolverReembolso(ctx.deps, actor, id, { accion: "rechazar", nota: body.nota }));
+        }
+        throw errorApp("entrada");
+      }),
+      entregaAccion: m({ limite: "escritura", sesion: "personal", permiso: "revisar_pagos", id: true }, async ({ req, actor, id, ctx }) => {
+        const body = await req.json().catch(() => null) as { accion?: string; motivo?: string } | null;
+        if (body?.accion === "reponer_enlace") return json(await reponerAcceso(ctx.deps, actor, id, { tipo: "enlace", motivo: String(body.motivo ?? "") }));
+        if (body?.accion === "reponer_pin") return json(await reponerAcceso(ctx.deps, actor, id, { tipo: "pin", motivo: String(body.motivo ?? "") }));
+        throw errorApp("entrada");
+      }),
+      clientes: m({ limite: "lectura", sesion: "personal", permiso: "ver_ventas" }, async ({ actor, ctx }) =>
+        json(await listarClientesPanel(ctx.deps, actor))),
+      ingresos: m({ limite: "lectura", sesion: "personal", permiso: "ver_ventas" }, async ({ req, actor, ctx }) => {
+        const u = new URL(req.url);
+        return json(await reporteIngresosPanel(ctx.deps, actor, {
+          periodo: u.searchParams.get("periodo") ?? "hoy",
+          desde: u.searchParams.get("desde") ?? undefined,
+          hasta: u.searchParams.get("hasta") ?? undefined,
+        }));
+      }),
+      fichasListar: m({ limite: "lectura", sesion: "personal", permiso: "configurar_ventas" }, async ({ actor, ctx }) =>
+        json(await listarFichasPanel(ctx.deps, actor))),
+      fichaGuardar: m({ limite: "escritura", sesion: "personal", permiso: "configurar_ventas", id: true }, async ({ req, actor, id, ctx }) => {
+        const body = await req.json().catch(() => null) as {
+          precio_centavos?: number; descripcion?: string; demo_url?: string | null; publicado?: boolean; orden?: number; max_por_pedido?: number;
+        } | null;
+        if (!body) throw errorApp("entrada");
+        await guardarFichaProducto(ctx.deps, actor, id, {
+          precioCentavos: Number(body.precio_centavos),
+          descripcion: String(body.descripcion ?? ""),
+          demoUrl: body.demo_url ?? null,
+          publicado: Boolean(body.publicado),
+          orden: body.orden !== undefined ? Number(body.orden) : 0,
+          maxPorPedido: body.max_por_pedido !== undefined ? Number(body.max_por_pedido) : 20,
+        });
+        return json({ ok: true });
+      }),
+      medioSubir: m({ limite: "escritura", sesion: "personal", permiso: "configurar_ventas" }, async ({ req, actor, ctx }) => {
+        const form = await req.formData().catch(() => null);
+        if (!form) throw errorApp("entrada");
+        const productoId = String(form.get("producto_id") ?? "");
+        const archivo = form.get("archivo");
+        const texto = form.get("texto") ? String(form.get("texto")) : null;
+        if (!productoId || !(archivo instanceof File)) throw errorApp("entrada");
+        const bytes = Buffer.from(await archivo.arrayBuffer());
+        return json(await subirMedioProducto(ctx.deps, actor, { productoId, bytes, texto }), 201);
+      }),
+      medioEliminar: m({ limite: "escritura", sesion: "personal", permiso: "configurar_ventas", id: true }, async ({ actor, id, ctx }) =>
+        json(await eliminarMedioProducto(ctx.deps, actor, id))),
+      negocioLeer: m({ limite: "lectura", sesion: "personal", permiso: "configurar_ventas" }, async ({ actor, ctx }) =>
+        json(await leerNegocioPanel(ctx.deps, actor))),
+      negocioGuardar: m({ limite: "escritura", sesion: "personal", permiso: "configurar_ventas" }, async ({ req, actor, ctx }) => {
+        const body = await req.json().catch(() => null) as {
+          nombre?: string; rubro?: string; descripcion?: string; horario?: unknown; ciudad?: string; sitio_web?: string; trato?: "usted" | "tu";
+        } | null;
+        if (!body) throw errorApp("entrada");
+        return json(await guardarConfigVentas(ctx.deps, actor, {
+          nombre: String(body.nombre ?? ""),
+          rubro: body.rubro,
+          descripcion: body.descripcion,
+          horario: (body.horario as never) ?? undefined,
+          ciudad: body.ciudad,
+          sitioWeb: body.sitio_web,
+          trato: body.trato,
+        }));
+      }),
+      qrImagen: m({ limite: "lectura", sesion: "personal", permiso: "configurar_ventas" }, async ({ actor, ctx }) => {
+        const img = await leerQrImagenAdmin(ctx.deps, actor);
+        if (!img) throw errorApp("no_encontrado");
+        return new Response(new Uint8Array(img.bytes), { status: 200, headers: { "content-type": img.mime } });
+      }),
+      qrSubir: m({ limite: "escritura", sesion: "personal", permiso: "configurar_ventas" }, async ({ req, actor, ctx }) => {
+        const form = await req.formData().catch(() => null);
+        if (!form) throw errorApp("entrada");
+        const archivo = form.get("archivo");
+        const titular = String(form.get("titular") ?? "");
+        const cuenta = String(form.get("cuenta") ?? "");
+        const banco = String(form.get("banco") ?? "");
+        const vigenteHasta = String(form.get("vigente_hasta") ?? "");
+        if (!(archivo instanceof File)) throw errorApp("entrada");
+        const bytes = Buffer.from(await archivo.arrayBuffer());
+        if (bytes.length === 0 || bytes.length > MAX_BYTES_IMAGEN_VENTA) throw errorApp("entrada", "IMAGEN_MAX_5MB");
+        const mime = detectarMimePorBytes(bytes);
+        if (mime !== "image/jpeg" && mime !== "image/png") throw errorApp("entrada", "IMAGEN_INVALIDA");
+        const dir = ctx.deps.config.ventasArchivosDir ?? "/var/lib/plataforma-gestion/ventas";
+        const g = await guardarArchivoVenta(dir, "qr", bytes, mime);
+        await guardarQrVentas(ctx.deps, actor, { titular, cuenta, banco, clave: g.clave, mime, vigenteHasta });
+        return json({ ok: true });
+      }),
+      politicaGuardar: m({ limite: "escritura", sesion: "personal", permiso: "configurar_ventas" }, async ({ req, actor, ctx }) => {
+        const body = await req.json().catch(() => null) as {
+          id?: number; titulo?: string; texto?: string; estado?: "borrador" | "publicada"; orden?: number;
+        } | null;
+        if (!body) throw errorApp("entrada");
+        return json(await guardarPolitica(ctx.deps, actor, {
+          id: body.id ? Number(body.id) : undefined,
+          titulo: String(body.titulo ?? ""),
+          texto: String(body.texto ?? ""),
+          estado: body.estado === "publicada" ? "publicada" : "borrador",
+          orden: body.orden !== undefined ? Number(body.orden) : 0,
+        }));
+      }),
+      conversacionesListar: m({ limite: "lectura", sesion: "personal", permiso: "atender_conversaciones" }, async ({ actor, ctx }) =>
+        json(await listarConversacionesLocal(ctx.deps, actor))),
+      conversacionVer: m({ limite: "lectura", sesion: "personal", permiso: "atender_conversaciones", idTexto: true }, async ({ id, ctx }) => {
+        const r = await llamarBandejaAgente(ctx.deps.config, "GET", `/arm/bandeja/conversaciones/${encodeURIComponent(id)}/mensajes`, undefined, ctx.deps.reloj());
+        if (!r.ok) return json({ error: r.motivo, mensaje: r.mensaje }, r.estado);
+        await actualizarEstadoConversacionLocal(ctx.deps, id, { sinLeer: 0 });
+        return json(r.datos);
+      }),
+      conversacionMedio: m({ limite: "lectura", sesion: "personal", permiso: "atender_conversaciones" }, async ({ req, ctx }) => {
+        const medio = await traerMedioBandeja(ctx.deps.config, new URL(req.url).searchParams.get("id") ?? "", ctx.deps.reloj());
+        if (!medio) throw errorApp("no_encontrado");
+        return new Response(medio.bytes, { status: 200, headers: { "content-type": medio.mime, "x-content-type-options": "nosniff" } });
+      }),
+      conversacionAccion: m({ limite: "escritura", sesion: "personal", permiso: "atender_conversaciones", idTexto: true }, async ({ req, actor, id, ctx }) => {
+        const body = await req.json().catch(() => null) as { accion?: string; texto?: string; idempotencia?: string } | null;
+        const accion = body?.accion;
+        if (!accion || !["tomar", "devolver", "responder", "olvidar"].includes(accion)) throw errorApp("entrada");
+        const nombre = await nombreDe(ctx.deps, actor);
+        const texto = String(body?.texto ?? "").trim();
+        if (accion === "responder" && (!texto || texto.length > 4000)) throw errorApp("entrada");
+        const payload = accion === "responder"
+          ? { texto, usuario: nombre, idempotencia: String(body?.idempotencia ?? ctx.deps.gen.uuid()).slice(0, 100) }
+          : { usuario: nombre };
+        const r = await llamarBandejaAgente(ctx.deps.config, "POST", `/arm/bandeja/conversaciones/${encodeURIComponent(id)}/${accion}`, payload, ctx.deps.reloj());
+        if (!r.ok) return json({ error: r.motivo, mensaje: r.mensaje }, r.estado);
+        if (accion === "tomar" || accion === "responder") await actualizarEstadoConversacionLocal(ctx.deps, id, { estado: "tomada", tomadaPor: nombre, sinLeer: 0 });
+        else if (accion === "devolver") await actualizarEstadoConversacionLocal(ctx.deps, id, { estado: "agente", tomadaPor: null });
+        return json(r.datos);
+      }),
+    },
+
+    agente: {
+      operacion: m({ limite: "agente", sesion: "agente", operacion: true }, async ({ req, operacion, tenantId, ctx }) => {
+        const cuerpoCrudo = await req.text();
+        const r = await ejecutarOperacionAgente(ctx.deps, {
+          operacion,
+          tenantId,
+          idempotencyKey: req.headers.get("idempotency-key"),
+          cuerpoCrudo,
+        });
+        return json(r.respuesta, r.http);
+      }),
+    },
+
+    publico: {
+      medio: m({ limite: "publico", sesion: "ninguna", id: true, respetarCache: true }, async ({ id, ctx }) => {
+        const medio = await obtenerMedioPublico(ctx.deps, id);
+        if (!medio) throw errorApp("no_encontrado");
+        return new Response(new Uint8Array(medio.bytes), {
+          status: 200,
+          headers: {
+            "content-type": medio.mime,
+            "cache-control": "public, max-age=3600",
+          },
+        });
+      }),
+    },
 
     /** Confirmación del validador (ACTIVANDO → ACTIVA): firmada con HMAC, sin sesión. */
     activacion: m({ limite: "interno", sesion: "ninguna" }, async ({ req, ctx }) => {

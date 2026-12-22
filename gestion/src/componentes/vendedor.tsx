@@ -9,7 +9,7 @@ import { fecha, useLista } from "./utilidades";
 
 // ───────── Mis productos ─────────
 export function MisProductos({ ir }: { ir: Ir }) {
-  const { datos, error, cargando, recargar } = useLista<Asignacion>("/api/asignaciones");
+  const { datos, error, cargando, recargar } = useLista<Asignacion>("/api/asignaciones", ["asignaciones"]);
   const [emitir, setEmitir] = useState<Asignacion | null>(null);
   const [emitido, setEmitido] = useState<{ e: Emision; producto: string; cliente: string } | null>(null);
 
@@ -57,7 +57,7 @@ const POR_PAGINA = 10;
 type FiltroEstado = "todos" | "ACTIVA" | "ACTIVANDO" | "SUSPENDIDA" | "REVOCADA";
 
 export function MisAccesos({ ir, filtroInicial }: { ir: Ir; filtroInicial?: string }) {
-  const { datos, error, cargando, recargar } = useLista<Concesion>("/api/concesiones");
+  const { datos, error, cargando, recargar } = useLista<Concesion>("/api/concesiones", ["concesiones"]);
   const [filtro, setFiltro] = useState<FiltroEstado>((["ACTIVA", "ACTIVANDO", "SUSPENDIDA", "REVOCADA"].includes(filtroInicial ?? "") ? filtroInicial : "todos") as FiltroEstado);
   const [q, setQ] = useState("");
   const [visibles, setVisibles] = useState(POR_PAGINA);
