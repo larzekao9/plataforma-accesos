@@ -137,6 +137,8 @@ export interface ConversacionListaPanel {
   ultimoEn: string;
   sinLeer: number;
   motivo: string | null;
+  nivel?: "caliente" | "tibio" | "frio" | null;
+  seguimiento?: "enviado" | "ya_tuvo" | "despues" | "no" | null;
 }
 
 export interface NegocioPanelDatos {

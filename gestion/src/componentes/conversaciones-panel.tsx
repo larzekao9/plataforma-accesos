@@ -23,6 +23,9 @@ interface MensajeChat {
 const AUTOR: Record<MensajeChat["autor"], string> = { cliente: "Cliente", agente: "Agente", persona: "Persona", sistema: "Sistema" };
 const ESTADO: Record<string, string> = { agente: "Atiende el agente", pide_persona: "Pide una persona", tomada: "La atiende una persona" };
 
+const NIVEL = { caliente: "🔥 Caliente", tibio: "🙂 Tibio", frio: "❄️ Frío" };
+const SEGUIMIENTO = { enviado: "recordatorio enviado", ya_tuvo: "ya tuvo su recordatorio", despues: "recordatorio en espera", no: "sin recordatorio" };
+
 /** Con el archivo a la vista sobra decir «Foto» o «[sticker]»; sin él, al menos se nombra. */
 function textoDe(m: MensajeChat): string {
   const texto = /^\[(foto|audio|video|sticker)\]$/.test(m.texto) ? "" : m.texto;
@@ -103,6 +106,7 @@ export function ConversacionesPanel({ inicial }: { inicial?: string }) {
                     {c.sinLeer > 0 && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-bold text-on-primary">{c.sinLeer}</span>}
                   </div>
                   <p className="mt-0.5 truncate text-xs text-muted">{c.vistaPrevia || "Sin mensajes"}</p>
+                  {c.nivel && <p className="mt-1 text-[11px] font-semibold">{NIVEL[c.nivel]}{c.seguimiento ? <span className="font-normal text-muted">, {SEGUIMIENTO[c.seguimiento]}</span> : null}</p>}
                   <div className="mt-1 flex items-center justify-between text-[11px] text-muted">
                     <span>{ESTADO[c.estado] ?? c.estado}</span>
                     <span>{hace(c.ultimoEn)}</span>

@@ -2,7 +2,7 @@ import { createHmac } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { crearLogger, crearMetricas } from "@plataforma/contratos";
 import { iniciarSesion } from "../src/casos-uso/index.ts";
-import { firmarLlamadaBandeja } from "../src/web/canal-bandeja.ts";
+import { conNivelDeLead, firmarLlamadaBandeja } from "../src/web/canal-bandeja.ts";
 import type { Contexto } from "../src/web/contexto.ts";
 import { crearLimitadorGestion } from "../src/web/limitador.ts";
 import { COOKIE_SESION } from "../src/web/manejar.ts";
@@ -77,5 +77,16 @@ describe("panel de ventas y SSE en vivo (F3)", () => {
     const cuerpo = JSON.stringify({ texto: "Hola" });
     const esperada = `sha256=${createHmac("sha256", secreto).update(`${ts}.POST ${ruta}\nkaxor\n${cuerpo}`).digest("hex")}`;
     expect(firmarLlamadaBandeja(secreto, ts, "POST", ruta, "kaxor", cuerpo)).toBe(esperada);
+  });
+
+  test("la lista de chats suma el nivel del cliente y sale igual si el agente no responde", async () => {
+    const config = { ...CONFIG_PRUEBA, agenteUrl: "http://agente.prueba", agenteSecreto: "secreto-prueba-bandeja-123456" };
+    const chats = [{ id: "1" }, { id: "2" }];
+    const responde = (async () => Response.json({ conversaciones: [{ id: "1", nivel: "caliente", seguimiento: "enviado" }] })) as typeof fetch;
+    expect(await conNivelDeLead(config, chats, new Date(), responde)).toEqual([
+      { id: "1", nivel: "caliente", seguimiento: "enviado" }, { id: "2", nivel: null, seguimiento: null },
+    ]);
+    const caido = (async () => { throw new Error("sin red"); }) as typeof fetch;
+    expect((await conNivelDeLead(config, chats, new Date(), caido)).map((c) => c.nivel)).toEqual([null, null]);
   });
 });

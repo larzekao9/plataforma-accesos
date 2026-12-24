@@ -39,6 +39,15 @@ export async function traerMedioBandeja(config: ConfigGestion, mediaId: string, 
   } catch { return null; }
 }
 
+interface FilaLead { id: string; nivel?: string | null; seguimiento?: string | null }
+
+/** Suma a cada chat qué tan interesado quedó el cliente. Si el agente no responde, la lista sale igual, sin la etiqueta. */
+export async function conNivelDeLead<C extends { id: string }>(config: ConfigGestion, chats: C[], ahora = new Date(), fetchFn: typeof fetch = fetch) {
+  const r = await llamarBandejaAgente<{ conversaciones?: FilaLead[] }>(config, "GET", "/arm/bandeja/conversaciones?limite=200", undefined, ahora, fetchFn);
+  const leads = new Map((r.ok ? r.datos.conversaciones ?? [] : []).map((c) => [c.id, c]));
+  return chats.map((c) => ({ ...c, nivel: leads.get(c.id)?.nivel ?? null, seguimiento: leads.get(c.id)?.seguimiento ?? null }));
+}
+
 export async function llamarBandejaAgente<T>(
   config: ConfigGestion,
   metodo: "GET" | "POST",

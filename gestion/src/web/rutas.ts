@@ -17,7 +17,7 @@ import {
 import { detectarMimePorBytes, guardarArchivoVenta, MAX_BYTES_IMAGEN_VENTA } from "../datos/archivos-ventas.ts";
 import { procesarOutbox } from "../publicador/worker.ts";
 import { TTL_SESION_SEGUNDOS } from "../seguridad/sesion.ts";
-import { llamarBandejaAgente, traerMedioBandeja } from "./canal-bandeja.ts";
+import { conNivelDeLead, llamarBandejaAgente, traerMedioBandeja } from "./canal-bandeja.ts";
 import { responderPorPartes } from "./por-partes.ts";
 import { contexto, type Contexto } from "./contexto.ts";
 import { crearRespuestaEnVivo } from "./en-vivo.ts";
@@ -229,7 +229,7 @@ export function crearRutas(obtener: () => Contexto = contexto) {
         }));
       }),
       conversacionesListar: m({ limite: "lectura", sesion: "personal", permiso: "atender_conversaciones" }, async ({ actor, ctx }) =>
-        json(await listarConversacionesLocal(ctx.deps, actor))),
+        json(await conNivelDeLead(ctx.deps.config, await listarConversacionesLocal(ctx.deps, actor), ctx.deps.reloj()))),
       conversacionVer: m({ limite: "lectura", sesion: "personal", permiso: "atender_conversaciones", idTexto: true }, async ({ id, ctx }) => {
         const r = await llamarBandejaAgente(ctx.deps.config, "GET", `/arm/bandeja/conversaciones/${encodeURIComponent(id)}/mensajes`, undefined, ctx.deps.reloj());
         if (!r.ok) return json({ error: r.motivo, mensaje: r.mensaje }, r.estado);
