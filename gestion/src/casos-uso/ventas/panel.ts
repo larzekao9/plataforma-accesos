@@ -1,5 +1,5 @@
 import { errorApp } from "@plataforma/contratos";
-import { and, asc, desc, eq, gte, inArray, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lt, ne } from "drizzle-orm";
 import { registrar } from "../../auditoria/cadena.ts";
 import {
   borrarArchivoVenta, detectarMimePorBytes, guardarArchivoVenta, leerArchivoVenta,
@@ -383,10 +383,20 @@ export async function leerNegocioPanel(d: Deps, admin: Actor) {
 
 export async function listarConversacionesLocal(d: Deps, admin: Actor) {
   exigir(admin, "atender_conversaciones");
-  const [convs, clientes] = await Promise.all([
-    d.db.select().from(conversacionesCanal).orderBy(desc(conversacionesCanal.ultimoEn)).limit(100),
+  const [convs, clientes, pedidos] = await Promise.all([
+    d.db.select().from(conversacionesCanal).orderBy(desc(conversacionesCanal.ultimoEn)).limit(200),
     d.db.select().from(ventaClientes),
+    d.db.select({ clienteId: ventaPedidos.clienteId, codigo: ventaPedidos.codigo, totalCentavos: ventaPedidos.totalCentavos, pagoEstado: ventaPedidos.pagoEstado })
+      .from(ventaPedidos).where(ne(ventaPedidos.pedidoEstado, "cancelado")).orderBy(desc(ventaPedidos.creadoEn)),
   ]);
+  // De cada cliente, el pedido que más atención pide: comprobante por revisar, después sin pagar, después pagado.
+  const SITUACION = { por_validar: "por_revisar", pendiente: "por_pagar", rechazado: "por_pagar", pagado: "pagado", reembolsado: null } as const;
+  const URGENCIA = { por_revisar: 0, por_pagar: 1, pagado: 2 } as const;
+  const pedidoDe = new Map<string, { codigo: string; totalCentavos: number; situacion: keyof typeof URGENCIA }>();
+  for (const p of pedidos) {
+    const situacion = SITUACION[p.pagoEstado], antes = pedidoDe.get(p.clienteId);
+    if (situacion && (!antes || URGENCIA[situacion] < URGENCIA[antes.situacion])) pedidoDe.set(p.clienteId, { codigo: p.codigo, totalCentavos: p.totalCentavos, situacion });
+  }
   const cliMap = new Map(clientes.map((c) => [c.id, {
     canal: descifrar(d.config.claveDatos, c.canalCifrado),
     nombre: c.nombreCifrado ? descifrar(d.config.claveDatos, c.nombreCifrado) : null,
@@ -404,6 +414,7 @@ export async function listarConversacionesLocal(d: Deps, admin: Actor) {
       ultimoEn: c.ultimoEn.toISOString(),
       sinLeer: c.sinLeer,
       motivo: c.motivo,
+      pedido: pedidoDe.get(c.clienteId) ?? null,
     };
   });
 }

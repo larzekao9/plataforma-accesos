@@ -39,13 +39,16 @@ export async function traerMedioBandeja(config: ConfigGestion, mediaId: string, 
   } catch { return null; }
 }
 
-interface FilaLead { id: string; nivel?: string | null; seguimiento?: string | null }
+interface FilaLead { id: string; nivel?: string | null; seguimiento?: string | null; resumen?: string | null; recordatorio?: unknown }
 
 /** Suma a cada chat qué tan interesado quedó el cliente. Si el agente no responde, la lista sale igual, sin la etiqueta. */
 export async function conNivelDeLead<C extends { id: string }>(config: ConfigGestion, chats: C[], ahora = new Date(), fetchFn: typeof fetch = fetch) {
   const r = await llamarBandejaAgente<{ conversaciones?: FilaLead[] }>(config, "GET", "/arm/bandeja/conversaciones?limite=200", undefined, ahora, fetchFn);
   const leads = new Map((r.ok ? r.datos.conversaciones ?? [] : []).map((c) => [c.id, c]));
-  return chats.map((c) => ({ ...c, nivel: leads.get(c.id)?.nivel ?? null, seguimiento: leads.get(c.id)?.seguimiento ?? null }));
+  return chats.map((c) => {
+    const l = leads.get(c.id);
+    return { ...c, nivel: l?.nivel ?? null, seguimiento: l?.seguimiento ?? null, resumen: l?.resumen ?? null, recordatorio: l?.recordatorio ?? null };
+  });
 }
 
 export async function llamarBandejaAgente<T>(
@@ -55,6 +58,7 @@ export async function llamarBandejaAgente<T>(
   cuerpoObj?: Record<string, unknown>,
   ahora = new Date(),
   fetchFn: typeof fetch = fetch,
+  esperaMs = 5000,
 ): Promise<ResultadoBandeja<T>> {
   if (!config.agenteUrl || !config.agenteSecreto) {
     return { ok: false, estado: 503, motivo: "agente_no_configurado", mensaje: "El agente no está configurado en este servidor." };
@@ -74,7 +78,7 @@ export async function llamarBandejaAgente<T>(
         ...(cuerpo ? { "Content-Type": "application/json" } : {}),
       },
       ...(cuerpo ? { body: cuerpo } : {}),
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(esperaMs),
     });
     if (resp.status === 404) {
       return { ok: false, estado: 404, motivo: "no_existe", mensaje: "La conversación no existe en el agente." };

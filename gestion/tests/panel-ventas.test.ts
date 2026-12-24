@@ -84,7 +84,7 @@ describe("panel de ventas y SSE en vivo (F3)", () => {
     const chats = [{ id: "1" }, { id: "2" }];
     const responde = (async () => Response.json({ conversaciones: [{ id: "1", nivel: "caliente", seguimiento: "enviado" }] })) as typeof fetch;
     expect(await conNivelDeLead(config, chats, new Date(), responde)).toEqual([
-      { id: "1", nivel: "caliente", seguimiento: "enviado" }, { id: "2", nivel: null, seguimiento: null },
+      { id: "1", nivel: "caliente", seguimiento: "enviado", resumen: null, recordatorio: null }, { id: "2", nivel: null, seguimiento: null, resumen: null, recordatorio: null },
     ]);
     const caido = (async () => { throw new Error("sin red"); }) as typeof fetch;
     expect((await conNivelDeLead(config, chats, new Date(), caido)).map((c) => c.nivel)).toEqual([null, null]);

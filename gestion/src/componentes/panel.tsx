@@ -75,7 +75,7 @@ export function Panel() {
       <div key={`${vista}-${version}`}>
         {vista === "resumen" && <Resumen ir={ir} />}
         {vista === "ventas" && <VentasPanel />}
-        {vista === "conversaciones" && <ConversacionesPanel inicial={filtro?.conversacionId} />}
+        {vista === "conversaciones" && <ConversacionesPanel inicial={filtro?.conversacionId} ir={ir} />}
         {vista === "clientes" && <ClientesPanel ir={ir} />}
         {vista === "ingresos" && <IngresosPanel />}
         {vista === "negocio" && <NegocioPanel />}

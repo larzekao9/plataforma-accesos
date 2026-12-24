@@ -244,10 +244,17 @@ export function crearRutas(obtener: () => Contexto = contexto) {
       conversacionAccion: m({ limite: "escritura", sesion: "personal", permiso: "atender_conversaciones", idTexto: true }, async ({ req, actor, id, ctx }) => {
         const body = await req.json().catch(() => null) as { accion?: string; texto?: string; idempotencia?: string } | null;
         const accion = body?.accion;
-        if (!accion || !["tomar", "devolver", "responder", "olvidar"].includes(accion)) throw errorApp("entrada");
+        if (!accion || !["tomar", "devolver", "responder", "olvidar", "recordar", "silenciar", "reanudar"].includes(accion)) throw errorApp("entrada");
         const nombre = await nombreDe(ctx.deps, actor);
         const texto = String(body?.texto ?? "").trim();
         if (accion === "responder" && (!texto || texto.length > 4000)) throw errorApp("entrada");
+        if (accion === "recordar" || accion === "silenciar" || accion === "reanudar") {
+          // «Enviar ahora» lee la charla con la IA antes de escribir: tarda más que un botón común.
+          const r = await llamarBandejaAgente<{ ok: boolean; mensaje?: string }>(ctx.deps.config, "POST", `/arm/bandeja/conversaciones/${encodeURIComponent(id)}/recordatorio`,
+            { usuario: nombre, accion: accion === "recordar" ? "enviar" : accion, idempotencia: String(body?.idempotencia ?? ctx.deps.gen.uuid()).slice(0, 100) }, ctx.deps.reloj(), fetch, 40_000);
+          if (!r.ok) return json({ error: r.motivo, mensaje: r.mensaje }, r.estado);
+          return r.datos.ok ? json(r.datos) : json({ error: "no_enviado", mensaje: r.datos.mensaje || "No se envió el recordatorio." }, 409);
+        }
         const payload = accion === "responder"
           ? { texto, usuario: nombre, idempotencia: String(body?.idempotencia ?? ctx.deps.gen.uuid()).slice(0, 100) }
           : { usuario: nombre };

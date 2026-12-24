@@ -5,11 +5,11 @@ import { verificarCadena } from "../src/auditoria/cadena.ts";
 import {
   aprobarComprobante, cancelarPedidosVencidos, crearPedidoVenta, crearProducto,
   guardarConfigVentas, guardarFichaProducto, guardarPolitica, guardarQrVentas,
-  limpiarSecretos, rechazarComprobante, registrarComprobanteVenta, reponerAcceso,
+  limpiarSecretos, listarConversacionesLocal, rechazarComprobante, registrarComprobanteVenta, reponerAcceso,
   resolverReembolso, solicitarReembolso,
 } from "../src/casos-uso/index.ts";
 import {
-  auditoria, avisosAgente, concesiones, ventaComprobantes, ventaEntregas, ventaMovimientos, ventaPedidos,
+  auditoria, avisosAgente, concesiones, conversacionesCanal, ventaComprobantes, ventaEntregas, ventaMovimientos, ventaPedidos,
 } from "../src/datos/esquema.ts";
 import {
   horarioATexto, horarioVacio, puedeModificarOCancelar, todasEntregasEnviadas,
@@ -120,6 +120,12 @@ describe("casos de uso de ventas (F1)", () => {
     });
     expect(ped.totalCentavos).toBe(7500);
 
+    // La lista de chats dice en qué quedó su pedido.
+    const [fila] = await e.db.select().from(ventaPedidos).where(eq(ventaPedidos.id, ped.id));
+    await e.db.insert(conversacionesCanal).values({ conversacionId: "chat-ana", clienteId: fila!.clienteId, estado: "agente", ultimoAutor: "agente", vistaPrevia: "", ultimoEn: e.d.reloj() });
+    const situacion = async () => (await listarConversacionesLocal(e.d, e.admin)).find((c) => c.id === "chat-ana")?.pedido;
+    expect(await situacion()).toEqual({ codigo: ped.codigo, totalCentavos: 7500, situacion: "por_pagar" });
+
     const reg = await registrarComprobanteVenta(e.d, {
       resourceId: "wa:cliente-a",
       pedidoCodigo: ped.codigo,
@@ -130,9 +136,11 @@ describe("casos de uso de ventas (F1)", () => {
     });
     expect(reg.ok).toBe(true);
     if (!reg.ok) return;
+    expect((await situacion())?.situacion).toBe("por_revisar");
 
     const ap = await aprobarComprobante(e.d, e.admin, reg.valor.comprobanteId);
     expect(ap.unidades).toBe(3);
+    expect((await situacion())?.situacion).toBe("pagado");
     expect(ap.entregasIds).toHaveLength(3);
 
     const entregas = await e.db.select().from(ventaEntregas).where(eq(ventaEntregas.pedidoId, ped.id));
