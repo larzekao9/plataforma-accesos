@@ -44,10 +44,12 @@ describe("vista de conversaciones", () => {
     expect(de({ nivel: "tibio", recordatorio: rec({ enviadoEn: ya, navidadEn }) })).toBe("🎄 Mensaje de Navidad a las 23:40");
     expect(de({ nivel: "tibio", recordatorio: rec({ proximoEn: "2026-12-25T12:00:00Z", navidadEn }) })).toBe("🎄 Mensaje de Navidad a las 23:40");
     expect(de({ nivel: "tibio", recordatorio: rec({ proximoEn: "2026-12-24T17:00:00Z", navidadEn }) })).toBe("Recordatorio a las 13:00");
-    expect(de({ nivel: null, recordatorio: rec({ navidadEn }) })).toBe("🎄 Mensaje de Navidad a las 23:40, si queda tibio");
+    expect(de({ nivel: null, recordatorio: rec({ navidadEn }) })).toBe("🎄 Mensaje de Navidad a las 23:40");
     expect(de({ nivel: "tibio", recordatorio: rec({ navidadEn: ya }) })).toBe("🎄 Mensaje de Navidad: sale en unos minutos");
     expect(de({ nivel: "tibio", recordatorio: rec({ enviadoEn: ya, navidadEnviadaEn: ya }) })).toBe("🎄 Mensaje de Navidad enviado 10:59");
-    for (const nivel of ["caliente", "frio"] as const) expect(de({ nivel, recordatorio: rec({ navidadEn }) })).toBe("Sin recordatorio");
+    expect(de({ nivel: "frio", recordatorio: rec({ navidadEn }) })).toBe("Sin recordatorio");
+    expect(de({ nivel: "caliente", recordatorio: rec({ navidadEn }) })).toBe("🎄 Mensaje de Navidad a las 23:40");
+    expect(de({ nivel: "caliente", pedido: pedido("pagado"), recordatorio: rec({ navidadEn }) })).toBe("🎄 Mensaje de Navidad a las 23:40");
     expect(de({ nivel: "tibio", recordatorio: rec({ silenciado: true, navidadEn }) })).toContain("No se le recuerda");
   });
 
