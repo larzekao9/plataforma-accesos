@@ -140,7 +140,7 @@ export interface ConversacionListaPanel {
   nivel?: "caliente" | "tibio" | "frio" | null;
   seguimiento?: "enviado" | "ya_tuvo" | "despues" | "no" | null;
   resumen?: string | null;
-  recordatorio?: { enviadoEn: string | null; proximoEn: string | null; pedidos: string[]; silenciado: boolean } | null;
+  recordatorio?: { enviadoEn: string | null; proximoEn: string | null; navidadEn?: string | null; navidadEnviadaEn?: string | null; pedidos: string[]; silenciado: boolean } | null;
   pedido?: { codigo: string; totalCentavos: number; situacion: "por_revisar" | "por_pagar" | "pagado" } | null;
 }
 

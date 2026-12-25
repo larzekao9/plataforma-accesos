@@ -49,9 +49,16 @@ export function recordatorioDe(c: ConversacionListaPanel, ahora = new Date()): T
   if (r.silenciado) return { tipo: "apagado", texto: "No se le recuerda (lo apagaste)" };
   const g = grupoDe(c);
   const leToca = g === "por_pagar" ? !r.pedidos.includes(c.pedido?.codigo ?? "") : g !== "te_necesita" && g !== "compro" && g !== "frio" && !r.enviadoEn;
+  // El mensaje de Navidad va a los tibios y a los pedidos sin pagar, aunque ya tengan su recordatorio. Se muestra lo que salga primero.
+  const navidad = g === "tibio" || g === "por_pagar" || g === "nuevo" ? r.navidadEn : null;
+  if (navidad && !(leToca && r.proximoEn && new Date(r.proximoEn) < new Date(navidad))) {
+    if (new Date(navidad) <= ahora) return { tipo: "sale", texto: "🎄 Mensaje de Navidad: sale en unos minutos" };
+    return { tipo: "sale", texto: `🎄 Mensaje de Navidad a las ${cuando(navidad, ahora)}${g === "nuevo" ? ", si queda tibio" : ""}` };
+  }
   if (leToca && r.proximoEn) {
     return new Date(r.proximoEn) <= ahora ? { tipo: "sale", texto: "Recordatorio: sale en unos minutos" } : { tipo: "sale", texto: `Recordatorio a las ${cuando(r.proximoEn, ahora)}`.replace("a las mañana", "mañana a las") };
   }
+  if (r.navidadEnviadaEn && r.navidadEnviadaEn === r.enviadoEn) return { tipo: "enviado", texto: `🎄 Mensaje de Navidad enviado ${cuando(r.navidadEnviadaEn, ahora)}` };
   if (r.enviadoEn) return { tipo: "enviado", texto: `Recordatorio enviado ${cuando(r.enviadoEn, ahora)}` };
   return { tipo: "ninguno", texto: "Sin recordatorio" };
 }

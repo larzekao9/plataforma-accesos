@@ -38,6 +38,19 @@ describe("vista de conversaciones", () => {
     expect(recordatorioDe(chat({ recordatorio: null }), AHORA)).toBeNull(); // el agente no respondió
   });
 
+  test("avisa quién recibe el mensaje de Navidad y a qué hora", () => {
+    const de = (x: Partial<ConversacionListaPanel>) => recordatorioDe(chat(x), AHORA)?.texto;
+    const navidadEn = "2026-12-25T03:40:00Z", ya = "2026-12-24T14:59:00Z";
+    expect(de({ nivel: "tibio", recordatorio: rec({ enviadoEn: ya, navidadEn }) })).toBe("🎄 Mensaje de Navidad a las 23:40");
+    expect(de({ nivel: "tibio", recordatorio: rec({ proximoEn: "2026-12-25T12:00:00Z", navidadEn }) })).toBe("🎄 Mensaje de Navidad a las 23:40");
+    expect(de({ nivel: "tibio", recordatorio: rec({ proximoEn: "2026-12-24T17:00:00Z", navidadEn }) })).toBe("Recordatorio a las 13:00");
+    expect(de({ nivel: null, recordatorio: rec({ navidadEn }) })).toBe("🎄 Mensaje de Navidad a las 23:40, si queda tibio");
+    expect(de({ nivel: "tibio", recordatorio: rec({ navidadEn: ya }) })).toBe("🎄 Mensaje de Navidad: sale en unos minutos");
+    expect(de({ nivel: "tibio", recordatorio: rec({ enviadoEn: ya, navidadEnviadaEn: ya }) })).toBe("🎄 Mensaje de Navidad enviado 10:59");
+    for (const nivel of ["caliente", "frio"] as const) expect(de({ nivel, recordatorio: rec({ navidadEn }) })).toBe("Sin recordatorio");
+    expect(de({ nivel: "tibio", recordatorio: rec({ silenciado: true, navidadEn }) })).toContain("No se le recuerda");
+  });
+
   test("el pedido sin pagar tiene su propio recordatorio", () => {
     const base = { pedido: pedido("por_pagar") }, ya = { enviadoEn: "2026-12-24T12:00:00Z", proximoEn: "2026-12-24T17:00:00Z" };
     expect(recordatorioDe(chat({ ...base, recordatorio: rec(ya) }), AHORA)?.texto).toBe("Recordatorio a las 13:00");
